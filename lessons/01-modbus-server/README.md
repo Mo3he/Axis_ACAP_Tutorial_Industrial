@@ -293,4 +293,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-The camera answers a PLC. In lesson 2, coming soon, it turns around and asks: it reads a PLC's registers, and turns a value into a camera event.
+The camera answers a PLC. In [lesson 2](../02-modbus-client/README.md) it turns around and asks: it reads a PLC's registers, and turns a value into a camera event.

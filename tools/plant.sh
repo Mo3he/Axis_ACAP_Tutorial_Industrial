@@ -6,6 +6,7 @@
 #
 #   plant.sh read [PORT] [--once] read lesson 1's registers every second (or once)
 #   plant.sh write VALUE [PORT]   set TooHotAbove, the limit in holding register 0
+#   plant.sh plc                  a simulated PLC on port 5020, for lesson 2
 #
 # The first run builds the image (a minute); later runs start at once.
 
@@ -25,10 +26,9 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 [ $# -ge 1 ] || {
-	sed -n '7,10p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '7,11p' "$0" | sed 's/^# \{0,1\}//'
 	exit 1
 }
-: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
 
 image=acap-tutorial-plant
 # Rebuilds only when the files here changed; otherwise the cached image is used.
@@ -36,11 +36,16 @@ image=acap-tutorial-plant
 
 command=$1
 shift
+tty=
+[ -t 0 ] && tty=-t
 case "$command" in
 read | write)
-	tty=
-	[ -t 0 ] && tty=-t
+	: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
 	exec "$RUNTIME" run --rm --init -i $tty "$image" modbus.py "$command" "$CAM" "$@"
+	;;
+plc)
+	# The camera connects to this computer, so the PLC's port is published.
+	exec "$RUNTIME" run --rm --init -i $tty -p 5020:5020 "$image" plc.py
 	;;
 *)
 	echo "Unknown command: $command" >&2

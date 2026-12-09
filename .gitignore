@@ -5,3 +5,4 @@ build/
 *.eap
 camera.env
 .sdk/
+__pycache__/

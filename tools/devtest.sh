@@ -82,6 +82,11 @@ event_declared() {
 		grep -q "<$1"
 }
 
+# This computer's address as the camera sees it, for servers the camera connects to.
+host_ip() {
+	ip -4 route get "$CAM" 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1
+}
+
 set_param() { api "/axis-cgi/param.cgi?action=update" --get --data-urlencode "root.$1.$2=$3" >/dev/null; }
 # True when setting $2 of app $1 is $3, after giving the app a moment.
 param_is() {
@@ -124,6 +129,26 @@ for spec in "${CAMS[@]}"; do
 			check "refuses a value out of range" sh -c "'$(dirname "$0")/plant.sh' write 999 | grep -q 'exception code 3'"
 			"$(dirname "$0")/plant.sh" write 70 >/dev/null
 			check "declares its event" event_declared ind_modbus
+			;;
+		ind_plc)
+			host=$(host_ip)
+			"$(dirname "$0")/plant.sh" plc >/dev/null 2>&1 &
+			plc=$!
+			sleep 5
+			mark_log ind_plc
+			set_param ind_plc PlcPort 5020
+			set_param ind_plc PlcAddress "$host"
+			check "connects to the PLC" log_has ind_plc "Connected to the PLC at $host:5020" 30
+			check "reads the level" log_has ind_plc "Read [0-9]"
+			mark_log ind_plc
+			set_param ind_plc Register 50
+			check "reports the PLC's refusal" log_has ind_plc "exception 2, illegal data address"
+			set_param ind_plc Register 0
+			kill "$plc"
+			wait "$plc" 2>/dev/null
+			check "notices the PLC is gone" log_has ind_plc "Lost the PLC\|Can't reach the PLC"
+			set_param ind_plc PlcAddress ""
+			check "declares its event" event_declared ind_plc
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1

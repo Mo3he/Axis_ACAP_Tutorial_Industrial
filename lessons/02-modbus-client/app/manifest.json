@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ind_plc",
+      "friendlyName": "Industrial 2 Modbus client",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "paramConfig": [
+        { "name": "PlcAddress", "default": "", "type": "string" },
+        { "name": "PlcPort", "default": "502", "type": "int:min=1;max=65535" },
+        { "name": "UnitId", "default": "1", "type": "int:min=0;max=255" },
+        { "name": "Register", "default": "0", "type": "int:min=0;max=65535" },
+        { "name": "HighAbove", "default": "80", "type": "int:min=0;max=65535" },
+        { "name": "PollSeconds", "default": "1", "type": "int:min=1;max=60" }
+      ]
+    }
+  }
+}

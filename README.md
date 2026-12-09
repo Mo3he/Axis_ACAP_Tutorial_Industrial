@@ -22,8 +22,9 @@ This is the Industrial track of the [ACAP tutorials](https://github.com/Mo3he/Ax
 | Lesson | You learn to |
 | --- | --- |
 | [1. A Modbus TCP server](lessons/01-modbus-server/README.md) | Serve the camera's readings as Modbus registers, take a limit back from a PLC, and send a camera event above it |
+| [2. A Modbus client](lessons/02-modbus-client/README.md) | Read a PLC's register from a thread of its own, turn the value into a camera event, and keep going when the PLC goes away |
 
-Coming in this track: a Modbus client that reads a PLC, an OPC UA server, OPC UA from vision, and camera alarms for the plant.
+Coming in this track: an OPC UA server, OPC UA from vision, and camera alarms for the plant.
 
 ## Compatibility
 
@@ -61,7 +62,7 @@ The apps are configured in the camera's web interface (**Apps -> (app) -> Settin
 ## Ports & security
 
 - Lesson 1 opens **TCP port 1502** (the `Port` setting) for Modbus TCP. Modbus has **no login and no encryption**: anyone who can reach the port can read the registers and change `TooHotAbove`. Use it on a closed control network, as Modbus devices are, and never expose the port to the internet.
-- The apps make no outgoing connections in lesson 1.
+- Lesson 2 connects out to the PLC at `PlcAddress` and `PlcPort` (502 by default), and listens on nothing.
 - All apps run as the camera's unprivileged app user, never as root, which is why they use port 1502 instead of Modbus's own 502.
 
 ## How it works
@@ -78,7 +79,7 @@ Axis_ACAP_Tutorial_Industrial/
 ├── tools/
 │   ├── cam.sh            install, start, stop, logs and settings over VAPIX
 │   ├── devtest.sh        installs every lesson on real cameras and checks it works
-│   ├── plant.sh          the plant side, in a container: a Modbus client, later a PLC and OPC UA
+│   ├── plant.sh          the plant side, in a container: a Modbus client and a simulated PLC
 │   ├── plant/            its Dockerfile and Python scripts
 │   └── build-site.mjs    builds the website in docs/ from the lesson READMEs
 ├── site/                 website config, start page and styles
