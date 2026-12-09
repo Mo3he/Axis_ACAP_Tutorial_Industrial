@@ -1,0 +1,30 @@
+# Third-party notices
+
+The lesson packages (`.eap`) contain code from this repository only. They link at run time against libraries that are part of AXIS OS (GLib, GIO, the C++ standard library, axevent, axparameter), which are not distributed here. Libraries that later lessons build into their packages are listed here, and their notices and licenses are added to the package's `LICENSE`, which the camera shows.
+
+## Used to build the lessons
+
+| Component | License | Use |
+| --- | --- | --- |
+| [AXIS ACAP Native SDK](https://github.com/AxisCommunications/acap-native-sdk) container image | Axis license terms | Compiler, libraries and `acap-build`, downloaded at build time |
+
+## Used by tools/plant.sh (on your computer, not distributed)
+
+Installed in the plant container when `tools/plant.sh` builds it.
+
+| Component | License |
+| --- | --- |
+| [Python](https://www.python.org/) container image | PSF License |
+| [pymodbus](https://github.com/pymodbus-dev/pymodbus) | BSD 3-Clause |
+
+## Used to build the website (development only, not distributed)
+
+| Component | License |
+| --- | --- |
+| [marked](https://github.com/markedjs/marked) | MIT |
+| [Playwright](https://github.com/microsoft/playwright) | Apache-2.0 |
+| [sharp](https://github.com/lovell/sharp) | Apache-2.0 |
+
+## References
+
+The lesson code was written for this tutorial, from the [Modbus specifications](https://www.modbus.org/specs.php). Axis's [modbus-acap](https://github.com/AxisCommunications/modbus-acap) (Apache-2.0) does a similar job with the libmodbus library.

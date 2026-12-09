@@ -1,0 +1,14 @@
+{
+  "repo": "Mo3he/Axis_ACAP_Tutorial_Industrial",
+  "hue": 15,
+  "hub": {
+    "repo": "Mo3he/Axis_ACAP_Tutorials"
+  },
+  "title": "Industrial: Modbus and OPC UA on Axis cameras | Learn ACAP",
+  "shortTitle": "Industrial",
+  "kicker": "Learn ACAP · Industrial track",
+  "heroTitle": "The camera in the <span>plant</span>",
+  "description": "Make the camera talk to PLCs and SCADA systems: serve its readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: a simulated one runs in a container.",
+  "startButton": "Start lesson 1: a Modbus server",
+  "lessonsHeading": "Lessons"
+}
