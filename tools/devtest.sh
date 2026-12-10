@@ -9,6 +9,7 @@
 # Each CAM is user:password@address, optionally https://user:password@address.
 # The tests use tools/plant.sh as the PLC, so Docker or Podman must run here,
 # and the cameras must be reachable on the apps' ports (1502, 4840).
+# Lesson 3 and 4 both use 4840: each app is stopped before the next starts.
 # Packages for an architecture none of the cameras has are recorded as built
 # but not device-tested (static_only).
 
@@ -161,6 +162,14 @@ for spec in "${CAMS[@]}"; do
 			check "refuses a value out of range" sh -c "'$plant' opcua write TooHotAbove 999 2>&1 | grep -q BadOutOfRange"
 			check "refuses to write a reading" sh -c "'$plant' opcua write Uptime 1 2>&1 | grep -q BadNotWritable"
 			"$plant" opcua write TooHotAbove 70 >/dev/null
+			;;
+		ind_light)
+			# Without a stack light in view the app sees "off"; the hub's suite
+			# (tools/devtest/suites/ind_light) tests the lamps with a test screen.
+			plant="$(dirname "$0")/plant.sh"
+			check "listens on its port" log_has ind_light "OPC UA server at opc.tcp://<camera>:4840"
+			check "reads frames" log_has ind_light "Camera 1, frames: [0-9]*x[0-9]* NV12"
+			check "serves the stack light" sh -c "'$plant' opcua browse | grep 'StackLight/State/EnumStrings .*off, red, amber, green' >/dev/null"
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1

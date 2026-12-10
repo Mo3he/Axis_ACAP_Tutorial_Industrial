@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Industrial 4 Stack light</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      .picture {
+        position: relative;
+        line-height: 0;
+      }
+      .picture img {
+        width: 100%;
+        border-radius: 0.4rem;
+      }
+      .picture canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin: 0.8rem 0 0.2rem;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input {
+        background: var(--bg);
+        color: var(--ink);
+        width: 6rem;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        margin: 0.8rem 0.4rem 0 0;
+      }
+      button.plain {
+        background: transparent;
+        color: var(--accent);
+      }
+      input[type="color"] {
+        width: 4rem;
+        height: 2.4rem;
+        padding: 0.15rem;
+        vertical-align: middle;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      .lamps label {
+        display: inline-block;
+        margin-right: 1rem;
+      }
+      .lamps input[type="radio"] {
+        width: auto;
+      }
+      #names {
+        width: 16rem;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Industrial 4 Stack light</h1>
+      <section>
+        <p class="muted">Choose a lamp, then drag a box over it in the picture. Start with the top lamp. Then save.</p>
+        <div class="lamps" id="choose"></div>
+        <div class="picture">
+          <img id="picture" alt="A picture from the camera" />
+          <canvas id="draw"></canvas>
+        </div>
+        <button id="refresh" class="plain" type="button">New picture</button>
+        <button id="clear" class="plain" type="button">Remove the last lamp</button>
+      </section>
+      <section>
+        <label for="names">The lamps' names, top first, separated by commas</label>
+        <input id="names" />
+        <label for="contrast">A lit lamp is at least this many times brighter than the others (1.5 suits most)</label>
+        <input id="contrast" type="number" min="1.05" max="10" step="0.05" />
+        <div>
+          <button id="save" type="button">Save</button>
+        </div>
+      </section>
+      <section>
+        <p class="muted">The app's latest log lines</p>
+        <pre id="log">...</pre>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // As in the OpenCV lessons, this page uses only the camera's own APIs:
+      // param.cgi for the settings, image.cgi for a picture, systemlog.cgi
+      // for the app's log.
+      const APP = "ind_light";
+      const MAX_LAMPS = 6;
+      const $ = (id) => document.getElementById(id);
+      let lamps = []; // [left, top, width, height] in percent, top lamp first
+      let current = 0; // the lamp the next box is for
+      let drag = null;
+      let moved = false;
+
+      async function getParams() {
+        const response = await fetch(`/axis-cgi/param.cgi?action=list&group=root.${APP}`);
+        const params = {};
+        for (const line of (await response.text()).split("\n")) {
+          const match = line.match(/^root\.[^.]+\.([^=]+)=(.*)$/);
+          if (match) params[match[1]] = match[2];
+        }
+        return params;
+      }
+
+      async function setParams(values) {
+        const query = new URLSearchParams({ action: "update" });
+        for (const [name, value] of Object.entries(values)) query.append(`root.${APP}.${name}`, value);
+        const text = await (await fetch(`/axis-cgi/param.cgi?${query}`)).text();
+        if (!text.startsWith("OK")) throw new Error(text);
+      }
+
+      // The same view and size as the app's frames (FrameSize, Camera).
+      let frameSize = "640x360";
+      let camera = "1";
+      function newPicture() {
+        $("picture").src = `/axis-cgi/jpg/image.cgi?camera=${camera}&resolution=${frameSize}&t=${Date.now()}`;
+      }
+
+      function names() {
+        return $("names").value.split(",").map((n) => n.trim());
+      }
+
+      // The radio buttons: one per lamp so far, and one for a new lamp.
+      function showChoices() {
+        const n = names();
+        const count = Math.min(lamps.length + 1, MAX_LAMPS);
+        current = Math.min(current, count - 1);
+        $("choose").innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const label = document.createElement("label");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "lamp";
+          radio.checked = i === current;
+          radio.onchange = () => (current = i);
+          label.append(radio, ` ${i + 1}. ${i < lamps.length ? n[i] || "lamp " + (i + 1) : "a new lamp"}`);
+          $("choose").append(label);
+        }
+      }
+
+      function drawLamps() {
+        const canvas = $("draw");
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.font = "bold 14px system-ui, sans-serif";
+        lamps.forEach((lamp, i) => {
+          const [x, y, w, h] = lamp.map((v, j) => (v * (j % 2 ? canvas.height : canvas.width)) / 100);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#000";
+          ctx.strokeRect(x, y, w, h);
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = "#fff";
+          ctx.strokeRect(x, y, w, h);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(String(i + 1), x + 4, y + 16);
+        });
+      }
+
+      function percent(event) {
+        const box = $("draw").getBoundingClientRect();
+        const x = ((event.clientX - box.left) / box.width) * 100;
+        const y = ((event.clientY - box.top) / box.height) * 100;
+        return [Math.min(Math.max(x, 0), 100), Math.min(Math.max(y, 0), 100)];
+      }
+
+      $("draw").onpointerdown = (event) => {
+        drag = percent(event);
+        moved = false;
+        $("draw").setPointerCapture(event.pointerId);
+      };
+      $("draw").onpointermove = (event) => {
+        if (!drag) return;
+        const [x, y] = percent(event);
+        if (Math.abs(x - drag[0]) + Math.abs(y - drag[1]) < 1) return;
+        moved = true;
+        lamps[current] = [Math.min(x, drag[0]), Math.min(y, drag[1]), Math.abs(x - drag[0]), Math.abs(y - drag[1])];
+        drawLamps();
+      };
+      $("draw").onpointerup = () => {
+        drag = null;
+        if (!moved) return;
+        lamps = lamps.filter((lamp) => lamp && lamp[2] >= 1 && lamp[3] >= 1);
+        // The next box is for the next lamp.
+        current = Math.min(current + 1, lamps.length, MAX_LAMPS - 1);
+        showChoices();
+        drawLamps();
+      };
+      $("clear").onclick = () => {
+        lamps.pop();
+        showChoices();
+        drawLamps();
+      };
+      $("names").oninput = showChoices;
+
+      async function load() {
+        try {
+          const params = await getParams();
+          if ((params.FrameSize && params.FrameSize !== frameSize) || (params.Camera && params.Camera !== camera)) {
+            frameSize = params.FrameSize || frameSize;
+            camera = params.Camera || camera;
+            newPicture();
+          }
+          lamps = (params.Lamps || "")
+            .split(";")
+            .filter(Boolean)
+            .map((box) => box.split(",").map(Number));
+          $("names").value = params.Names;
+          $("contrast").value = params.MinContrast;
+          current = 0;
+          showChoices();
+          drawLamps();
+        } catch (error) {
+          $("error").textContent = "Could not read the settings: " + error.message;
+        }
+      }
+
+      $("save").onclick = async () => {
+        if (lamps.length < 2) {
+          $("error").textContent = "Draw a box over at least two lamps: the app compares them.";
+          return;
+        }
+        try {
+          await setParams({
+            Lamps: lamps.map((lamp) => lamp.map((v) => v.toFixed(1)).join(",")).join(";"),
+            Names: names().slice(0, lamps.length).join(","),
+            MinContrast: $("contrast").value,
+          });
+          $("error").textContent = "";
+        } catch (error) {
+          $("error").textContent = "Could not save: " + error.message;
+        }
+      };
+      $("refresh").onclick = newPicture;
+      $("picture").onload = drawLamps;
+      window.onresize = drawLamps;
+
+      async function showLog() {
+        try {
+          const text = await (await fetch(`/axis-cgi/admin/systemlog.cgi?appname=${APP}`)).text();
+          const lines = text.trim().split("\n").filter((line) => line.includes(`${APP}[`) && !line.includes("Last message"));
+          $("log").textContent = lines.slice(-6).map((line) => line.replace(/^.*?\]: /, "")).join("\n") || "(nothing yet)";
+        } catch (error) {
+          $("log").textContent = "Could not read the log: " + error.message;
+        }
+      }
+
+      newPicture();
+      load();
+      showLog();
+      setInterval(showLog, 2000);
+    </script>
+  </body>
+</html>

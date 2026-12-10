@@ -1,15 +1,17 @@
 # Third-party notices
 
-The lesson packages (`.eap`) link at run time against libraries that are part of AXIS OS (GLib, GIO, the C++ standard library, axevent, axparameter), which are not distributed here. Libraries that lessons build into their packages are listed here, and their notices and licenses are added to the package's `LICENSE`, which the camera shows.
+The lesson packages (`.eap`) link at run time against libraries that are part of AXIS OS (GLib, GIO, the C++ standard library, axevent, axparameter, vdostream), which are not distributed here. Libraries that lessons build into their packages are listed here, and their notices and licenses are added to the package's `LICENSE`, which the camera shows.
 
 ## Built into the lesson packages
 
 | Component | License | In |
 | --- | --- | --- |
-| [open62541](https://github.com/open62541/open62541) 1.5.10, unchanged | MPL-2.0 | Lesson 3 |
-| Libraries bundled with open62541 in its `deps/` folder: base64, cj5, dtoa, itoa, libc_time (musl), mp_printf, musl_inet_pton, parse_num, pcg_basic, utf8, yxml, ziptree, queue.h (OpenBSD) | BSD, MIT, Boost, Apache-2.0 (pcg_basic) and MPL-2.0; each file's notice is in the package's `LICENSE` | Lesson 3 |
+| [open62541](https://github.com/open62541/open62541) 1.5.10, unchanged | MPL-2.0 | Lessons 3 and 4 |
+| Libraries bundled with open62541 in its `deps/` folder: base64, cj5, dtoa, itoa, libc_time (musl), mp_printf, musl_inet_pton, parse_num, pcg_basic, utf8, yxml, ziptree, queue.h (OpenBSD) | BSD, MIT, Boost, Apache-2.0 (pcg_basic) and MPL-2.0; each file's notice is in the package's `LICENSE` | Lessons 3 and 4 |
+| [OpenCV](https://github.com/opencv/opencv) 4.11.0, modules core and imgproc, unchanged | Apache-2.0 | Lesson 4 |
+| zlib, bundled with OpenCV | zlib License | Lesson 4 |
 
-open62541 is downloaded from its release at build time, checked against its SHA-256 checksum, and built with the SDK. Its source is at the address above; this repository doesn't change it.
+open62541 and OpenCV are downloaded from their releases at build time, checked against their SHA-256 checksums, and built with the SDK. Their sources are at the addresses above; this repository doesn't change them.
 
 ## Used to build the lessons
 

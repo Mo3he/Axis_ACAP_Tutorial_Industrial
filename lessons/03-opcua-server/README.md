@@ -330,4 +330,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-The camera serves its own state over OPC UA. In lesson 4, coming soon, it serves what it *sees*: a value read from the video with OpenCV, such as a gauge or a light, for the SCADA system.
+The camera serves its own state over OPC UA. In [lesson 4](../04-stack-light/README.md) it serves what it *sees*: a machine's stack light, read from the video with OpenCV, with a status that says how sure it is.

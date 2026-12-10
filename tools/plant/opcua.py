@@ -27,21 +27,39 @@ async def variables(node, path=""):
         here = f"{path}/{name}" if path else name
         if await child.read_node_class() == ua.NodeClass.Variable:
             found.append((here, child))
-        else:
-            found.extend(await variables(child, here))
+        # Objects hold variables, and a variable can hold properties, such as
+        # the names of a multi-state value's states (EnumStrings).
+        found.extend(await variables(child, here))
     return found
 
 
 def show(value):
+    if isinstance(value, list):  # such as a multi-state value's names
+        return "[" + ", ".join(show(v) for v in value) + "]"
+    if isinstance(value, ua.LocalizedText):
+        return value.Text or ""
     return f"{value:.2f}" if isinstance(value, float) else str(value)
 
 
+def quality(status):
+    """Nothing when the value is Good; otherwise the status code's name, which
+    says how far to trust the value."""
+    return "" if status.is_good() else f"  ({status.name})"
+
+
 async def browse(client):
+    rows = []
     for path, node in await variables(client.nodes.objects):
-        data = await node.read_data_value()
+        # Read the value even when its status isn't Good: the status is part of the answer.
+        data = await node.read_data_value(raise_on_bad_status=False)
         writable = ua.AccessLevel.CurrentWrite in await node.get_access_level()
-        print(f"{path:22} {data.Value.VariantType.name:8} {show(data.Value.Value):>10}"
-              f"  {'writable ' if writable else ''}{node.nodeid.to_string()}")
+        rows.append((path, data.Value.VariantType.name, show(data.Value.Value),
+                     f"{'writable ' if writable else ''}{node.nodeid.to_string()}{quality(data.StatusCode)}"))
+    # Columns as wide as their longest entry, and at least 22 and 8 characters.
+    wide = max([22] + [len(r[0]) + 1 for r in rows])
+    kind = max([8] + [len(r[1]) for r in rows])
+    for path, type_name, value, rest in rows:
+        print(f"{path:{wide}} {type_name:{kind}} {value:>10}  {rest}")
 
 
 class Printer:
@@ -49,10 +67,10 @@ class Printer:
         self.names = names
 
     def datachange_notification(self, node, value, data):
-        stamp = data.monitored_item.Value.SourceTimestamp
+        seen = data.monitored_item.Value
         # The time the value changed, from the server; in UTC, as the container has no time zone.
-        when = stamp.strftime("%H:%M:%S UTC") if stamp else "--:--:--"
-        print(f"{when}  {self.names[node.nodeid]} = {show(value)}")
+        when = seen.SourceTimestamp.strftime("%H:%M:%S UTC") if seen.SourceTimestamp else "--:--:--"
+        print(f"{when}  {self.names[node.nodeid]} = {show(value)}{quality(seen.StatusCode)}")
 
 
 async def watch(client):
