@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
+- Lesson apps in this release: Modbus server, Modbus client, OPC UA server, Stack light, Gauge, Alarms and OPC UA alarms, all 1.0.0.
 - Industrial lesson 1: the camera as a Modbus TCP server. Its temperature, CPU load and uptime as input registers, a temperature limit as a holding register that a PLC can change and the app keeps as its setting, and a discrete input and a camera event, Too hot, above the limit. Written from the Modbus specification, without a library.
 - Industrial lesson 2: the camera as a Modbus client. A thread of its own reads a PLC's holding register every PollSeconds and hands it to the main loop, which switches a camera event, Value high, above HighAbove. It logs a PLC's refusal by name, reconnects when the PLC is back, and logs each problem once.
 - Industrial lesson 3: the camera as an OPC UA server, with open62541 1.5.10, built from source in the Dockerfile and linked statically, its license and those of its bundled libraries added to the package's LICENSE. A Camera object holds Temperature, CpuLoad, Uptime, TooHot, the writable TooHotAbove, which the app keeps as its setting and checks (BadOutOfRange, BadTypeMismatch), and an InputN variable for each digital input. The server runs on the main loop, without threads.
