@@ -38,7 +38,19 @@ def show(value):
         return "[" + ", ".join(show(v) for v in value) + "]"
     if isinstance(value, ua.LocalizedText):
         return value.Text or ""
+    if isinstance(value, ua.Range):  # an analog value's scale (EURange)
+        return f"{show(value.Low)} to {show(value.High)}"
+    if isinstance(value, ua.EUInformation):  # its unit, and the unit's UNECE code, from the unit id
+        code = value.UnitId.to_bytes(4, "big").lstrip(b"\0").decode(errors="replace") if value.UnitId > 0 else "?"
+        return f"{value.DisplayName.Text} ({code})"
     return f"{value:.2f}" if isinstance(value, float) else str(value)
+
+
+def type_name(variant):
+    """The value's type; for a structure, such as a Range, its own name."""
+    if variant.VariantType == ua.VariantType.ExtensionObject and variant.Value is not None:
+        return type(variant.Value).__name__
+    return variant.VariantType.name
 
 
 def quality(status):
@@ -53,13 +65,13 @@ async def browse(client):
         # Read the value even when its status isn't Good: the status is part of the answer.
         data = await node.read_data_value(raise_on_bad_status=False)
         writable = ua.AccessLevel.CurrentWrite in await node.get_access_level()
-        rows.append((path, data.Value.VariantType.name, show(data.Value.Value),
+        rows.append((path, type_name(data.Value), show(data.Value.Value),
                      f"{'writable ' if writable else ''}{node.nodeid.to_string()}{quality(data.StatusCode)}"))
     # Columns as wide as their longest entry, and at least 22 and 8 characters.
     wide = max([22] + [len(r[0]) + 1 for r in rows])
     kind = max([8] + [len(r[1]) for r in rows])
-    for path, type_name, value, rest in rows:
-        print(f"{path:{wide}} {type_name:{kind}} {value:>10}  {rest}")
+    for path, kind_name, value, rest in rows:
+        print(f"{path:{wide}} {kind_name:{kind}} {value:>10}  {rest}")
 
 
 class Printer:

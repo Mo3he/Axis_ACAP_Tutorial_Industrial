@@ -343,4 +343,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-The camera reads a light, a state. In lesson 5, coming soon, it reads a number: a gauge's needle, served as a standard OPC UA analog value, with its range and units.
+The camera reads a light, a state. In [lesson 5](../05-gauge/README.md) it reads a number: a gauge's needle, served as a standard OPC UA analog value, with its range and unit.

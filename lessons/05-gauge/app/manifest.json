@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "2.0.0",
+  "resources": {
+    "linux": {
+      "user": {
+        "groups": ["video"]
+      }
+    }
+  },
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ind_gauge",
+      "friendlyName": "Industrial 5 Gauge",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        { "name": "Port", "default": "4840", "type": "int:min=1024;max=65535" },
+        { "name": "Camera", "default": "1", "type": "int:min=1;max=8" },
+        { "name": "FrameSize", "default": "640x360", "type": "string" },
+        { "name": "Center", "default": "50,50", "type": "string" },
+        { "name": "Min", "default": "35,70", "type": "string" },
+        { "name": "Max", "default": "65,70", "type": "string" },
+        { "name": "Clockwise", "default": "yes", "type": "bool:no,yes" },
+        { "name": "MinValue", "default": "0", "type": "string" },
+        { "name": "MaxValue", "default": "10", "type": "string" },
+        { "name": "Unit", "default": "BAR", "type": "string" },
+        { "name": "AlarmAbove", "default": "8", "type": "string" }
+      ]
+    }
+  }
+}

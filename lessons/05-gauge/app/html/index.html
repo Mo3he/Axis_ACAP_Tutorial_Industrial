@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Industrial 5 Gauge</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      .picture {
+        position: relative;
+        line-height: 0;
+      }
+      .picture img {
+        width: 100%;
+        border-radius: 0.4rem;
+      }
+      .picture canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin: 0.8rem 0 0.2rem;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input {
+        background: var(--bg);
+        color: var(--ink);
+        width: 6rem;
+      }
+      input[type="checkbox"] {
+        width: auto;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.5rem;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        margin: 0.8rem 0.4rem 0 0;
+      }
+      button.plain {
+        background: transparent;
+        color: var(--accent);
+      }
+      .swatch {
+        display: inline-block;
+        width: 1.6rem;
+        height: 1.6rem;
+        border-radius: 0.3rem;
+        border: 1px solid var(--line);
+        vertical-align: middle;
+        margin-right: 0.5rem;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Industrial 5 Gauge</h1>
+      <section>
+        <p class="muted" id="step">...</p>
+        <div class="picture">
+          <img id="picture" alt="A picture from the camera" />
+          <canvas id="draw"></canvas>
+        </div>
+        <button id="refresh" class="plain" type="button">New picture</button>
+        <button id="again" class="plain" type="button">Click the points again</button>
+      </section>
+      <section>
+        <div class="row">
+          <div>
+            <label for="minValue">Value at the lowest mark</label>
+            <input id="minValue" />
+          </div>
+          <div>
+            <label for="maxValue">Value at the highest mark</label>
+            <input id="maxValue" />
+          </div>
+          <div>
+            <label for="unit">Unit (UNECE code)</label>
+            <input id="unit" list="units" />
+            <datalist id="units">
+              <option value="BAR">bar</option>
+              <option value="MBR">mbar</option>
+              <option value="KPA">kPa</option>
+              <option value="MPA">MPa</option>
+              <option value="PS">psi</option>
+              <option value="CEL">°C</option>
+              <option value="FAH">°F</option>
+              <option value="P1">%</option>
+              <option value="L2">l/min</option>
+              <option value="MQH">m³/h</option>
+            </datalist>
+          </div>
+          <div>
+            <label for="alarm">AboveAlarm when above</label>
+            <input id="alarm" />
+          </div>
+        </div>
+        <label><input id="clockwise" type="checkbox" /> The needle goes clockwise from the lowest to the highest mark</label>
+        <button id="save" type="button">Save</button>
+      </section>
+      <section>
+        <p class="muted">The app's latest log lines</p>
+        <pre id="log">...</pre>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // This page talks to the camera's own APIs, as in Foundations lesson 2: param.cgi
+      // for the settings, image.cgi for a picture, systemlog.cgi for the log.
+      const APP = "ind_gauge";
+      const NAMES = ["Center", "Min", "Max"];
+      const STEPS = ["Click the center of the gauge.", "Click the lowest mark on the scale.", "Click the highest mark on the scale.", "Done. Check the values below, then save."];
+      const $ = (id) => document.getElementById(id);
+      let points = []; // [x, y] in percent, in the order of NAMES
+
+      async function getParams() {
+        const response = await fetch(`/axis-cgi/param.cgi?action=list&group=root.${APP}`);
+        const params = {};
+        for (const line of (await response.text()).split("\n")) {
+          const match = line.match(/^root\.[^.]+\.([^=]+)=(.*)$/);
+          if (match) params[match[1]] = match[2];
+        }
+        return params;
+      }
+
+      async function setParams(values) {
+        const query = new URLSearchParams({ action: "update" });
+        for (const [name, value] of Object.entries(values)) query.append(`root.${APP}.${name}`, value);
+        const text = await (await fetch(`/axis-cgi/param.cgi?${query}`)).text();
+        if (!text.startsWith("OK")) throw new Error(text);
+      }
+
+      // The app saves the size of its frames as FrameSize. Asking for a
+      // picture of the same size shows the same view as the app sees.
+      // Camera is the view the app looks at, so the page shows the same one.
+      let frameSize = "640x360";
+      let camera = "1";
+      function newPicture() {
+        $("picture").src = `/axis-cgi/jpg/image.cgi?camera=${camera}&resolution=${frameSize}&t=${Date.now()}`;
+      }
+
+      function drawPoints() {
+        const canvas = $("draw");
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        const ctx = canvas.getContext("2d");
+        const px = ([x, y]) => [(x * canvas.width) / 100, (y * canvas.height) / 100];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (points.length > 1) {
+          const [cx, cy] = px(points[0]);
+          for (const point of points.slice(1)) {
+            const [x, y] = px(point);
+            for (const [width, color] of [[4, "#000"], [2, "#fff"]]) {
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(x, y);
+              ctx.lineWidth = width;
+              ctx.strokeStyle = color;
+              ctx.stroke();
+            }
+          }
+        }
+        ctx.font = "bold 14px system-ui, sans-serif";
+        points.forEach((point, i) => {
+          const [x, y] = px(point);
+          ctx.beginPath();
+          ctx.arc(x, y, 5, 0, 2 * Math.PI);
+          ctx.fillStyle = "#ffd400";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#000";
+          ctx.stroke();
+          ctx.strokeText(NAMES[i], x + 8, y - 8);
+          ctx.fillStyle = "#fff";
+          ctx.fillText(NAMES[i], x + 8, y - 8);
+        });
+        $("step").textContent = STEPS[points.length];
+      }
+
+      $("draw").onclick = (event) => {
+        if (points.length === 3) return;
+        const box = $("draw").getBoundingClientRect();
+        points.push([((event.clientX - box.left) / box.width) * 100, ((event.clientY - box.top) / box.height) * 100]);
+        drawPoints();
+      };
+      $("again").onclick = () => {
+        points = [];
+        drawPoints();
+      };
+
+      async function load() {
+        try {
+          const params = await getParams();
+          if ((params.FrameSize && params.FrameSize !== frameSize) || (params.Camera && params.Camera !== camera)) {
+            frameSize = params.FrameSize || frameSize;
+            camera = params.Camera || camera;
+            newPicture();
+          }
+          points = NAMES.map((name) => params[name].split(",").map(Number));
+          $("minValue").value = params.MinValue;
+          $("maxValue").value = params.MaxValue;
+          $("alarm").value = params.AlarmAbove;
+          $("unit").value = params.Unit;
+          $("clockwise").checked = params.Clockwise === "yes";
+          drawPoints();
+        } catch (error) {
+          $("error").textContent = "Could not read the settings: " + error.message;
+        }
+      }
+
+      $("save").onclick = async () => {
+        if (points.length < 3) {
+          $("error").textContent = "Click all three points first.";
+          return;
+        }
+        const values = { MinValue: $("minValue").value, MaxValue: $("maxValue").value, AlarmAbove: $("alarm").value, Unit: $("unit").value.trim().toUpperCase(), Clockwise: $("clockwise").checked ? "yes" : "no" };
+        points.forEach((point, i) => (values[NAMES[i]] = point.map((v) => v.toFixed(1)).join(",")));
+        try {
+          await setParams(values);
+          $("error").textContent = "";
+        } catch (error) {
+          $("error").textContent = "Could not save: " + error.message;
+        }
+      };
+      $("refresh").onclick = newPicture;
+      $("picture").onload = drawPoints;
+      window.onresize = drawPoints;
+
+      async function showLog() {
+        try {
+          const text = await (await fetch(`/axis-cgi/admin/systemlog.cgi?appname=${APP}`)).text();
+          const lines = text.trim().split("\n").filter((line) => line.includes(`${APP}[`) && !line.includes("Last message"));
+          $("log").textContent = lines.slice(-6).map((line) => line.replace(/^.*?\]: /, "")).join("\n") || "(nothing yet)";
+        } catch (error) {
+          $("log").textContent = "Could not read the log: " + error.message;
+        }
+      }
+
+      newPicture();
+      load();
+      showLog();
+      setInterval(showLog, 2000);
+    </script>
+  </body>
+</html>

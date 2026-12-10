@@ -171,6 +171,18 @@ for spec in "${CAMS[@]}"; do
 			check "reads frames" log_has ind_light "Camera 1, frames: [0-9]*x[0-9]* NV12"
 			check "serves the stack light" sh -c "'$plant' opcua browse | grep 'StackLight/State/EnumStrings .*off, red, amber, green' >/dev/null"
 			;;
+		ind_gauge)
+			# Without a gauge in view the value stays uncertain or bad; the hub's
+			# suite (tools/devtest/suites/ind_gauge) reads a test screen's gauge.
+			plant="$(dirname "$0")/plant.sh"
+			check "listens on its port" log_has ind_gauge "OPC UA server at opc.tcp://<camera>:4840"
+			check "reads frames" log_has ind_gauge "Camera 1, frames: [0-9]*x[0-9]* NV12"
+			check "serves the gauge's scale" sh -c "'$plant' opcua browse | grep 'Gauge/Value/EURange .*0.00 to 10.00' >/dev/null"
+			check "serves the gauge's unit" sh -c "'$plant' opcua browse | grep 'Gauge/Value/EngineeringUnits .*bar (BAR)' >/dev/null"
+			check "accepts a new alarm limit" sh -c "'$plant' opcua write AlarmAbove 7.5 | grep -q 'AlarmAbove is now 7.50'"
+			check "refuses a limit off the scale" sh -c "'$plant' opcua write AlarmAbove 12 2>&1 | grep -q BadOutOfRange"
+			"$plant" opcua write AlarmAbove 8 >/dev/null
+			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1
 	done

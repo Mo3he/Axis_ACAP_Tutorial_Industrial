@@ -25,8 +25,9 @@ This is the Industrial track of the [ACAP tutorials](https://github.com/Mo3he/Ax
 | [2. A Modbus client](lessons/02-modbus-client/README.md) | Read a PLC's register from a thread of its own, turn the value into a camera event, and keep going when the PLC goes away |
 | [3. An OPC UA server](lessons/03-opcua-server/README.md) | Serve the camera's readings and inputs as named OPC UA variables with open62541, take a limit back, and refuse bad writes with a status code |
 | [4. A stack light over OPC UA](lessons/04-stack-light/README.md) | Read a stack light with OpenCV, steady or blinking, and serve it as a standard multi-state value with a status: Good, Uncertain or Bad |
+| [5. A gauge over OPC UA](lessons/05-gauge/README.md) | Read a dial gauge's needle and serve it as a standard analog value, with its scale, its unit as a UNECE code, and a status when the needle is off the scale or hidden |
 
-Coming in this track: a gauge over OPC UA, and camera alarms for the plant.
+Coming in this track: camera alarms for the plant.
 
 ## Compatibility
 
@@ -65,7 +66,7 @@ The apps are configured in the camera's web interface (**Apps -> (app) -> Settin
 
 - Lesson 1 opens **TCP port 1502** (the `Port` setting) for Modbus TCP. Modbus has **no login and no encryption**: anyone who can reach the port can read the registers and change `TooHotAbove`. Use it on a closed control network, as Modbus devices are, and never expose the port to the internet.
 - Lesson 2 connects out to the PLC at `PlcAddress` and `PlcPort` (502 by default), and listens on nothing.
-- Lessons 3 and 4 open **TCP port 4840** (the `Port` setting) for OPC UA, with security mode **None** and **anonymous** access: like Modbus, anyone who can reach the port can read the values and change `TooHotAbove`, and nothing is encrypted. The same rules apply: a closed control network only.
+- Lessons 3 to 5 open **TCP port 4840** (the `Port` setting) for OPC UA, with security mode **None** and **anonymous** access: like Modbus, anyone who can reach the port can read the values and change `TooHotAbove` or `AlarmAbove`, and nothing is encrypted. The same rules apply: a closed control network only.
 - All apps run as the camera's unprivileged app user, never as root, which is why they use port 1502 instead of Modbus's own 502.
 
 ## How it works
