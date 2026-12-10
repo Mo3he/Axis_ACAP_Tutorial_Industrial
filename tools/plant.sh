@@ -7,6 +7,9 @@
 #   plant.sh read [PORT] [--once] read lesson 1's registers every second (or once)
 #   plant.sh write VALUE [PORT]   set TooHotAbove, the limit in holding register 0
 #   plant.sh plc                  a simulated PLC on port 5020, for lesson 2
+#   plant.sh opcua browse [PORT]  list the camera's OPC UA nodes and values
+#   plant.sh opcua watch [PORT]   print each change, as a SCADA system sees it
+#   plant.sh opcua write NAME VALUE [PORT]  write a variable, such as TooHotAbove
 #
 # The first run builds the image (a minute); later runs start at once.
 
@@ -26,7 +29,7 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 [ $# -ge 1 ] || {
-	sed -n '7,11p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '7,14p' "$0" | sed 's/^# \{0,1\}//'
 	exit 1
 }
 
@@ -42,6 +45,16 @@ case "$command" in
 read | write)
 	: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
 	exec "$RUNTIME" run --rm --init -i $tty "$image" modbus.py "$command" "$CAM" "$@"
+	;;
+opcua)
+	: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
+	[ $# -ge 1 ] || {
+		echo "Usage: plant.sh opcua browse|watch|write ..." >&2
+		exit 1
+	}
+	sub=$1
+	shift
+	exec "$RUNTIME" run --rm --init -i $tty "$image" opcua.py "$sub" "$CAM" "$@"
 	;;
 plc)
 	# The camera connects to this computer, so the PLC's port is published.

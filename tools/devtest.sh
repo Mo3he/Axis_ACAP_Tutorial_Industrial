@@ -8,7 +8,7 @@
 #
 # Each CAM is user:password@address, optionally https://user:password@address.
 # The tests use tools/plant.sh as the PLC, so Docker or Podman must run here,
-# and the cameras must be reachable on the apps' ports (1502).
+# and the cameras must be reachable on the apps' ports (1502, 4840).
 # Packages for an architecture none of the cameras has are recorded as built
 # but not device-tested (static_only).
 
@@ -149,6 +149,18 @@ for spec in "${CAMS[@]}"; do
 			check "notices the PLC is gone" log_has ind_plc "Lost the PLC\|Can't reach the PLC"
 			set_param ind_plc PlcAddress ""
 			check "declares its event" event_declared ind_plc
+			;;
+		ind_opcua)
+			plant="$(dirname "$0")/plant.sh"
+			check "listens on its port" log_has ind_opcua "OPC UA server at opc.tcp://<camera>:4840"
+			check "can be browsed" sh -c "'$plant' opcua browse | grep 'Camera/TooHotAbove .*writable' >/dev/null"
+			mark_log ind_opcua
+			check "takes a limit from OPC UA" sh -c "'$plant' opcua write TooHotAbove 0 | grep -q 'is now 0'"
+			check "keeps it as its setting" param_is ind_opcua TooHotAbove 0
+			check "logs it" log_has ind_opcua "TooHotAbove set to 0 °C by an OPC UA client"
+			check "refuses a value out of range" sh -c "'$plant' opcua write TooHotAbove 999 2>&1 | grep -q BadOutOfRange"
+			check "refuses to write a reading" sh -c "'$plant' opcua write Uptime 1 2>&1 | grep -q BadNotWritable"
+			"$plant" opcua write TooHotAbove 70 >/dev/null
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1

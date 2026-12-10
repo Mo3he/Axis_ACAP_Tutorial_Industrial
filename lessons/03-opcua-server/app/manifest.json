@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ind_opcua",
+      "friendlyName": "Industrial 3 OPC UA server",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "paramConfig": [
+        { "name": "Port", "default": "4840", "type": "int:min=1024;max=65535" },
+        { "name": "TooHotAbove", "default": "70", "type": "int:min=0;max=150" }
+      ]
+    }
+  }
+}

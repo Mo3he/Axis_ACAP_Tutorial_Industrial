@@ -294,4 +294,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-The camera reads and is read over Modbus. In lesson 3, coming soon, it joins the plant's OPC UA address space: values with names, units and timestamps, that a SCADA system can browse.
+The camera reads and is read over Modbus. In [lesson 3](../03-opcua-server/README.md) it joins the plant's OPC UA address space: values with names, types and timestamps, that a SCADA system can browse.

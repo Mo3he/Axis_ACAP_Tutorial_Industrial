@@ -1,0 +1,333 @@
+---
+title: An OPC UA server
+summary: Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.
+time: 60 to 120 minutes
+needs: Lesson 1
+code: yes
+---
+
+# Lesson 3: An OPC UA server
+
+## What you'll learn
+
+- What **OPC UA** is: an address space of named, typed nodes, that a client browses, reads, subscribes to and writes
+- How to add an open-source **library** that the SDK doesn't have, open62541, by building it in the Dockerfile, and how to ship its license
+- How to run a server on the app's **main loop**, without threads
+- How a client's **write** is checked, refused with a status code, or saved as a setting
+- Why an open OPC UA server, like Modbus, is only for a trusted network
+
+## The idea
+
+Modbus, in lessons 1 and 2, is numbers at addresses: what register 0 means is in a table on paper. **OPC UA** is the newer standard that plants, machines and MES systems use, and it carries the meaning with the data. A server has an **address space**: a tree of **nodes**, each with a name, a type, a description and a timestamp. A client connects, browses the tree, and finds what it needs by name.
+
+| | Modbus (lessons 1 and 2) | OPC UA (this lesson) |
+| --- | --- | --- |
+| Data | Numbers at addresses | Named nodes, in a tree |
+| Types | 16-bit registers, bits | Double, Int32, Boolean, strings, structures, ... |
+| Finding things | The register map, on paper | Browse the server |
+| Changes | The client asks, again and again | The client subscribes; the server sends changes |
+| Security | None | Optional: certificates, encryption, users |
+| Port | 502 | 4840 |
+
+This app's address space, under the standard **Objects** folder:
+
+```text
+Objects
+└── Camera
+    ├── Temperature   Double    the chip temperature, °C
+    ├── CpuLoad       Double    the 1-minute average
+    ├── Uptime        UInt32    seconds
+    ├── TooHotAbove   Int32     the temperature limit, °C: writable, the app's setting
+    ├── TooHot        Boolean   the temperature is above TooHotAbove
+    └── Input1, ...   Boolean   the camera's digital inputs
+```
+
+Writing OPC UA yourself, as lesson 1 did with Modbus, would take months: the standard has thousands of pages. So this app uses **open62541**, an open-source OPC UA library in C, under the Mozilla Public License 2.0. The SDK doesn't include it, so the lesson's Dockerfile builds it.
+
+![1, an OPC UA client, such as plant.sh opcua or UaExpert on your computer, connects to the camera's port 4840, browses the address space, reads, subscribes and writes. 2, inside the camera, the open62541 server holds the Camera object and its variables, and runs on the app's main loop, which gives it a turn every 50 ms and writes new readings every second. 3, a write to TooHotAbove is saved as the app's setting, and a change of the settings is applied. 4, the camera's digital input events become the Input variables.](images/how-it-works.webp)
+
+## Build, install and run
+
+Load your camera settings in the terminal, as in lesson 1:
+
+```sh
+. ~/acap/Axis_ACAP_Tutorials/camera.env
+```
+
+The first build takes a minute or two longer than usual, because it downloads and builds open62541 first. Later builds reuse it.
+
+<!-- tabs:install -->
+### cam.sh
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/03-opcua-server
+./build.sh
+cam.sh install build/Industrial_3_OPC_UA_server_1_0_0_aarch64.eap
+cam.sh start ind_opcua
+cam.sh follow ind_opcua
+```
+
+### curl
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/03-opcua-server
+./build.sh
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_3_OPC_UA_server_1_0_0_aarch64.eap \
+  "http://$CAM/axis-cgi/applications/upload.cgi"
+curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_opcua"
+# cam.sh follow repeats this every 2 seconds and prints only new lines
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i ind_opcua
+```
+<!-- /tabs -->
+
+## Browse it like a SCADA system
+
+`tools/plant.sh` has an OPC UA client too. In a second terminal (load `camera.env` there too), browse the camera:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial
+tools/plant.sh opcua browse
+```
+
+It walks the tree from **Objects** and lists every variable, with its type, its value, and its **node ID**, the address a client uses for it:
+
+```text
+Camera/Temperature     Double        52.00  ns=2;s=Temperature
+Camera/CpuLoad         Double         1.19  ns=2;s=CpuLoad
+Camera/Uptime          UInt32       162032  ns=2;s=Uptime
+Camera/TooHot          Boolean       False  ns=2;s=TooHot
+Camera/TooHotAbove     Int32            70  writable ns=2;s=TooHotAbove
+Camera/Input1          Boolean       False  ns=2;s=Input1
+```
+
+`ns=2` is the app's **namespace**, `s=` means the ID is a string. The client didn't know any of this before it asked: that's the difference from Modbus.
+
+Now watch it, as a SCADA screen would. The client **subscribes**, and the camera sends each change, with the time it happened:
+
+```sh
+tools/plant.sh opcua watch
+```
+
+In the first terminal, set the limit below the temperature, and back:
+
+```sh
+tools/plant.sh opcua write TooHotAbove 40
+tools/plant.sh opcua write TooHotAbove 70
+```
+
+The watch shows the limit change, and a second later, at the next reading, `TooHot`:
+
+```text
+Watching 6 variables; Ctrl+C stops.
+07:15:35 UTC  Camera/Temperature = 53.00
+07:15:35 UTC  Camera/CpuLoad = 1.08
+07:15:35 UTC  Camera/Uptime = 162053
+07:15:35 UTC  Camera/TooHot = False
+07:15:35 UTC  Camera/TooHotAbove = 70
+07:15:07 UTC  Camera/Input1 = False
+07:15:36 UTC  Camera/Temperature = 52.00
+07:15:36 UTC  Camera/Uptime = 162054
+...
+07:15:40 UTC  Camera/TooHotAbove = 40
+07:15:41 UTC  Camera/TooHot = True
+07:15:41 UTC  Camera/Uptime = 162059
+```
+
+Only what changed is sent: the temperature only when it changes, `Input1` not at all, so its time is still when the app started. The times are in UTC, because the container has no time zone.
+
+Then try what a server should refuse:
+
+```sh
+tools/plant.sh opcua write TooHotAbove 200
+tools/plant.sh opcua write Temperature 3
+```
+
+```text
+The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
+The camera said no: BadNotWritable, The access level does not allow writing to the Node.(BadNotWritable)
+```
+
+Any OPC UA client works the same way, such as UaExpert, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to `opc.tcp://<camera address>:4840`, with security **None** and an **anonymous** user.
+
+## What you should see
+
+```text
+ind_opcua[528332]: open62541: AccessControl: Unconfigured AccessControl. Users have all permissions.
+ind_opcua[528332]: open62541: x509 Certificate Authentication configured, but no encrypting SecurityPolicy. This can leak credentials on the network.
+ind_opcua[528332]: OPC UA server at opc.tcp://<camera>:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
+ind_opcua[528332]: Too hot above 70 °C
+ind_opcua[528332]: TooHotAbove set to 40 °C by an OPC UA client
+ind_opcua[528332]: TooHotAbove set to 70 °C by an OPC UA client
+```
+
+The two warnings come from open62541, and they're true: anyone who can reach the port may read and write, and nothing is encrypted. See [*Security*](#7-security), below.
+
+As in lesson 1, the limit shows on the app's settings page, and a change there shows in the client. Change `Port` there, and the server moves to the new port without a restart.
+
+Cameras without a chip temperature sensor, such as the AXIS M3098-LV and the AXIS D6310, read 0 °C. Cameras without digital inputs have no `Input` variables.
+
+## How the code works
+
+The app is [`app/main.cpp`](app/main.cpp), in C++17, like lessons 1 and 2.
+
+### 1. A library from source
+
+The SDK has GLib, curl, OpenSSL and a few more, but not OPC UA. The [`Dockerfile`](Dockerfile) builds open62541 before the app, in the same container, with the SDK's compiler:
+
+```dockerfile
+RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v${OPEN62541_VERSION}.tar.gz" && \
+    echo "${OPEN62541_SHA256}  open62541.tar.gz" | sha256sum -c - && \
+```
+
+The version is fixed, and the download is checked against its **checksum**, so the build is the same every time, and a changed file stops it. CMake builds a **static** library, `libopen62541.a`, into the SDK's sysroot. The [`Makefile`](app/Makefile) asks `pkg-config --static` for its flags, and the library becomes part of the app's program: there's no extra file to install on the camera.
+
+Linking someone's code into your app means shipping their license. The camera shows the package's `LICENSE` file under **Apps**, so the Dockerfile appends open62541's license, and the notices of the small libraries it bundles, after the app's own.
+
+### 2. The server on the main loop
+
+A server usually waits for connections in a loop of its own. open62541 can also take one short **turn** at a time: accept a connection, answer what's waiting, and return. The app gives it a turn every 50 ms from a GLib timer, so the server runs on the main loop, beside the settings and events, with no threads and no locks:
+
+```cpp
+static gboolean on_iterate(gpointer user_data) {
+    App& app = *static_cast<App*>(user_data);
+    if (app.server) {
+        UA_Server_run_iterate(app.server, false);
+    }
+    return G_SOURCE_CONTINUE;
+}
+```
+
+`false` means "don't wait": the turn returns at once if there's nothing to do. Lesson 1 needed a thread per client and a mutex, because its clients block while they read. Here nothing blocks, so it's simpler. The cost is up to 50 ms before an answer, which is fine for a SCADA system that asks every second.
+
+`start_server()` creates the server with `UA_ServerConfig_setMinimal()`, a basic configuration on the given port, and adds the nodes. A new `Port` stops the server and starts a new one.
+
+### 3. Adding nodes
+
+The **Camera** object goes in the standard Objects folder, and each variable under it. `add_variable()` fills in the attributes a client sees when it browses:
+
+```cpp
+attributes.displayName = UA_LOCALIZEDTEXT(text("en-US"), text(name.c_str()));
+attributes.description = UA_LOCALIZEDTEXT(text("en-US"), text(description));
+attributes.dataType    = type->typeId;
+```
+
+Every node has a **node ID**: the namespace, from `UA_Server_addNamespace()`, and here a string, the variable's name. Once a second, `on_tick()` reads the temperature, load and uptime, as in lesson 1, and writes them with `UA_Server_writeValue()`. The server compares, stamps the time, and tells each subscribed client what changed.
+
+open62541's C helpers take `char*`, though they don't change the text, so `text()` turns a `const char*` into one. It's a common sight when C++ calls a C library.
+
+### 4. Saying no, with a reason
+
+`TooHotAbove` doesn't hold a value of its own. It has two **callbacks** instead: a read returns the app's limit, and a write is checked first:
+
+```cpp
+if (!value->hasValue || !UA_Variant_hasScalarType(&value->value, &UA_TYPES[UA_TYPES_INT32])) {
+    return UA_STATUSCODE_BADTYPEMISMATCH;
+}
+UA_Int32 degrees = *static_cast<UA_Int32*>(value->value.data);
+if (degrees < 0 || degrees > 150) {
+    return UA_STATUSCODE_BADOUTOFRANGE;  // the client sees why
+}
+```
+
+A **status code** goes back to the client, which shows it: `BadOutOfRange`, as you saw. It does the same job as a Modbus exception, with a name instead of a number. A good value is saved as the setting with `ax_parameter_set()`, directly, because the server runs on the main loop. In lesson 1, the client threads had to hand that over with `g_idle_add()`.
+
+The other variables have no write bit in their **access level**, so the server itself refuses them, with `BadNotWritable`. `TooHotAbove` also has the timestamp-write bit, because some clients, such as Python's asyncua, send the time with every write, and the server refuses that without the bit.
+
+### 5. The inputs, from events
+
+The camera reports its digital inputs as events, as in Inputs and outputs [lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-inputs/). `subscribe_inputs()` subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the camera; later events change its value. The event counts ports from 0, and people from 1, so port 0 is `Input1`.
+
+### 6. The library's log
+
+open62541 writes its own log lines, through a **logger** the app gives it. `log_to_syslog()` sends warnings and errors to the app's log, and leaves out the rest: at the info level, the library logs every connection and more. It formats each line with open62541's own formatter, `UA_String_vformat()`, because the library's messages use codes that `printf` doesn't know, such as `%N` for a node ID.
+
+### 7. Security
+
+OPC UA can sign and encrypt everything, with certificates, and ask for a user and a password. This server does neither: it's `setMinimal()`, the same as Modbus, and the warnings in the log say so. On a network you trust, such as a separate machine network behind a firewall, that's how many plants run. On any other network, anyone who reaches port 4840 can read the values and change the limit.
+
+A secure server needs open62541 built with encryption, a certificate for the camera, the plant's certificates as trusted, and users. That's a lesson of its own.
+
+## Try it yourself
+
+1. **Units.** OPC UA can say "this is in degrees Celsius" in a standard way, with an **EngineeringUnits** property. Until then, the description says it. Add free memory in MB, read from `/proc/meminfo` (MemAvailable), as a new variable, and say its unit in the description.
+2. **A second object.** Add an object **Settings** under Camera, and move `TooHotAbove` into it. What changes in `plant.sh opcua browse`? Does `plant.sh opcua write TooHotAbove 65` still work, and why?
+3. **Slower turns.** Change the 50 ms in `g_timeout_add(50, on_iterate, ...)` to 2000. What happens to `browse`? Why doesn't the watch stop?
+4. **Two clients.** Run `plant.sh opcua watch` in two terminals, and write the limit from a third. Both watches show the change. Lesson 1 had `MAX_CLIENTS`: what limits clients here?
+
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain how lessons/03-opcua-server/app/main.cpp runs the open62541 server without threads, and what happens when a client writes TooHotAbove.
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/03-opcua-server, add a variable FreeMemory (Double, MB) under Camera, read from MemAvailable in /proc/meminfo once a second in on_tick(). Build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- `FreeMemory` is added in `add_nodes()`, so it comes back when the port changes.
+- It's read in `on_tick()`, with `set_value()`, like the others, not in a callback of its own.
+- `tools/plant.sh opcua browse` lists it, and `write FreeMemory 1` is refused with `BadNotWritable`.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+plant.sh shows this error:
+<paste the lines>
+```
+
+## If something goes wrong
+
+<details>
+<summary><code>Could not connect to opc.tcp://... Is the app running, and is the port right?</code></summary>
+
+Check that the app runs (`cam.sh list` shows it as running) and that its log says `OPC UA server at opc.tcp://<camera>:4840`. If you changed `Port`, give `plant.sh` the new one: `tools/plant.sh opcua browse 4841`.
+
+</details>
+
+<details>
+<summary><code>Could not start the OPC UA server on port 4840: BadInternalError</code></summary>
+
+open62541 says why a few lines before: `Error binding the socket ... (Address already in use)` means another app on the camera, such as Axis's own OPC UA server, already uses the port. Stop it, or set `Port` to another number, from 1024 up. If it happens when the app starts, the app stops; start it again after the change.
+
+</details>
+
+<details>
+<summary>A client can't connect, or asks for a certificate</summary>
+
+Choose the endpoint with security **None**, and log in as **anonymous**. Some clients offer only secure endpoints at first; this server has only the unsecured one.
+
+</details>
+
+<details>
+<summary><code>BadTypeMismatch</code> when writing TooHotAbove</summary>
+
+The client sent a different type, such as a Double or a string. Write an Int32, a whole number. Most clients pick the type from the node; some need it set by hand.
+
+</details>
+
+<details>
+<summary>There are no Input variables</summary>
+
+The camera has no digital inputs, or they haven't reported yet. They appear when the camera sends the input's first event, which it does at start for each input.
+
+</details>
+
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`opc-ua-server-acap`](https://github.com/AxisCommunications/opc-ua-server-acap): an OPC UA server with open62541, that serves the temperature and the I/O ports, read over D-Bus.
+
+## Next
+
+The camera serves its own state over OPC UA. In lesson 4, coming soon, it serves what it *sees*: a value read from the video with OpenCV, such as a gauge or a light, for the SCADA system.

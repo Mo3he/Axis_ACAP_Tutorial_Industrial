@@ -1,6 +1,15 @@
 # Third-party notices
 
-The lesson packages (`.eap`) contain code from this repository only. They link at run time against libraries that are part of AXIS OS (GLib, GIO, the C++ standard library, axevent, axparameter), which are not distributed here. Libraries that later lessons build into their packages are listed here, and their notices and licenses are added to the package's `LICENSE`, which the camera shows.
+The lesson packages (`.eap`) link at run time against libraries that are part of AXIS OS (GLib, GIO, the C++ standard library, axevent, axparameter), which are not distributed here. Libraries that lessons build into their packages are listed here, and their notices and licenses are added to the package's `LICENSE`, which the camera shows.
+
+## Built into the lesson packages
+
+| Component | License | In |
+| --- | --- | --- |
+| [open62541](https://github.com/open62541/open62541) 1.5.10, unchanged | MPL-2.0 | Lesson 3 |
+| Libraries bundled with open62541 in its `deps/` folder: base64, cj5, dtoa, itoa, libc_time (musl), mp_printf, musl_inet_pton, parse_num, pcg_basic, utf8, yxml, ziptree, queue.h (OpenBSD) | BSD, MIT, Boost, Apache-2.0 (pcg_basic) and MPL-2.0; each file's notice is in the package's `LICENSE` | Lesson 3 |
+
+open62541 is downloaded from its release at build time, checked against its SHA-256 checksum, and built with the SDK. Its source is at the address above; this repository doesn't change it.
 
 ## Used to build the lessons
 
@@ -16,6 +25,7 @@ Installed in the plant container when `tools/plant.sh` builds it.
 | --- | --- |
 | [Python](https://www.python.org/) container image | PSF License |
 | [pymodbus](https://github.com/pymodbus-dev/pymodbus) | BSD 3-Clause |
+| [asyncua](https://github.com/FreeOpcUa/opcua-asyncio) | LGPL-3.0-or-later |
 
 ## Used to build the website (development only, not distributed)
 
@@ -27,4 +37,4 @@ Installed in the plant container when `tools/plant.sh` builds it.
 
 ## References
 
-The lesson code was written for this tutorial, from the [Modbus specifications](https://www.modbus.org/specs.php). Axis's [modbus-acap](https://github.com/AxisCommunications/modbus-acap) (Apache-2.0) does a similar job with the libmodbus library.
+The lesson code was written for this tutorial, from the [Modbus specifications](https://www.modbus.org/specs.php). Axis's [modbus-acap](https://github.com/AxisCommunications/modbus-acap) (Apache-2.0) does a similar job with the libmodbus library, and [opc-ua-server-acap](https://github.com/AxisCommunications/opc-ua-server-acap) with open62541.

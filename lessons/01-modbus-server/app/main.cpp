@@ -305,6 +305,7 @@ static bool listen_on(App& app, int port) {
         // Usually another app already uses the port.
         syslog(LOG_ERR, "Could not listen on port %d: %s", port, error->message);
         g_error_free(error);
+        app.port = 0;  // so setting any port, even the old one, tries again
         return false;
     }
     g_signal_connect(app.service, "run", G_CALLBACK(on_client), &app);

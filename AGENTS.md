@@ -11,7 +11,8 @@ Foundations lesson 6 (<https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/>) expl
 - Network clients are served by a `GThreadedSocketService`, one thread per connection. Those threads may block, but must never touch settings or events: they read shared values through a class with a mutex, and hand changes to the main loop with `g_idle_add()`.
 - Lesson 1's Modbus TCP code is written from the specification, without a library: the 7-byte MBAP header, then the PDU; big-endian 16-bit values; exceptions 1 (function), 2 (address), 3 (value). Keep the register map in the comment at the top of `main.cpp` and in the lesson README in step with the code.
 - Apps can't use ports below 1024 (they don't run as root): Modbus uses 1502, OPC UA 4840, both from a `Port` setting.
-- `tools/plant.sh` runs the plant side (a Modbus client, later a simulated PLC and an OPC UA client) in a container built from `tools/plant/`. Test a change with it before you call it done.
+- Lesson 3's OPC UA server uses open62541, built from source in the lesson's `Dockerfile` (a fixed version, checked against its SHA-256) and linked statically. The server runs on the main loop: `UA_Server_run_iterate()` from a GLib timer, no threads. Its variables have string node IDs in the app's namespace; a writable one validates in a callback value source and returns a status code such as `UA_STATUSCODE_BADOUTOFRANGE`. If you link more of open62541's `deps/`, add their notices to the `LICENSE` step in the Dockerfile.
+- `tools/plant.sh` runs the plant side (a Modbus client, a simulated PLC and an OPC UA client) in a container built from `tools/plant/`. Test a change with it before you call it done.
 
 ## How the apps are built
 

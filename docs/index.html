@@ -96,6 +96,7 @@
       <ol class="lesson-cards">
 <li><a href="01-modbus-server/"><span class="num">1</span><strong>A Modbus TCP server</strong><span>Make the camera a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends a camera event above it.</span><small>45 to 90 minutes</small></a></li>
 <li><a href="02-modbus-client/"><span class="num">2</span><strong>A Modbus client</strong><span>The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.</span><small>45 to 90 minutes</small></a></li>
+<li><a href="03-opcua-server/"><span class="num">3</span><strong>An OPC UA server</strong><span>Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.</span><small>60 to 120 minutes</small></a></li>
       </ol>
     </section>
     
