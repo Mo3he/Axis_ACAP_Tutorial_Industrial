@@ -405,6 +405,9 @@ function build() {
   }
   const siteImages = path.join(ROOT, "site/images");
   if (fs.existsSync(siteImages)) fs.cpSync(siteImages, path.join(OUT, "images"), { recursive: true });
+  // The control panel for the camera to look at: a page of its own, as it is.
+  const panel = path.join(ROOT, "site/panel");
+  if (fs.existsSync(panel)) fs.cpSync(panel, path.join(OUT, "panel"), { recursive: true });
 
   // Lesson pages
   lessons.forEach((lesson, i) => {
