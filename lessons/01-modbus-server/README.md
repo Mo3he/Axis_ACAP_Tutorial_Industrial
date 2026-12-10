@@ -278,7 +278,6 @@ cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 With the TODOs open, the exercise builds, with warnings such as `unused parameter 'p'` that point at them. The app starts, but answers no PLC: until TODO 2, `get16()` reads every length as 0, so the app logs `sent something that isn't Modbus TCP; hanging up`, and `plant.sh read` says the connection ended. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).

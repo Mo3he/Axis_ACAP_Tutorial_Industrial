@@ -315,7 +315,6 @@ cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/03-opcua-server/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 With the TODOs open, the exercise builds, with warnings such as `unused variable 'load'` that point at them. The app starts and logs its address, but `plant.sh opcua browse` can't connect: until TODO 5, the server never gets a turn to answer. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).

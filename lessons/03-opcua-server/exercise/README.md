@@ -50,7 +50,6 @@ This is the lesson's app with 6 pieces taken out. Fill in each TODO, then build 
 
    </details>
 
-
 To compare your files with the lesson's, run `./check.sh` in this folder. It shows only the lines that differ.
 
 This folder is generated from the lesson by `tools/exercises.mjs`; change the lesson and `exercise.json`, not these files.

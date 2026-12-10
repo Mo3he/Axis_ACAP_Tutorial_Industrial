@@ -88,8 +88,11 @@ function makeExercise(lessonDir) {
   }
 
   const hint = (s) =>
-    s.hint ? `\n\n   <details><summary>Hint</summary>\n\n   ${s.hint}\n\n   </details>\n` : "";
-  const steps = spec.steps.map((s, i) => `${i + 1}. \`${s.file}\`: ${s.todo}${hint(s)}`).join("\n");
+    s.hint ? `\n\n   <details><summary>Hint</summary>\n\n   ${s.hint}\n\n   </details>` : "";
+  // With hints, a blank line ends each folded block before the next step.
+  const steps = spec.steps
+    .map((s, i) => `${i + 1}. \`${s.file}\`: ${s.todo}${hint(s)}`)
+    .join(spec.steps.some((s) => s.hint) ? "\n\n" : "\n");
   writeCheck(out, [...new Set(spec.steps.map((s) => s.file))]);
 
   // The lesson's "Build it yourself" section lists the same steps, between markers.
