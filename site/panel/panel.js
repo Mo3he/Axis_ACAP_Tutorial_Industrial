@@ -19,7 +19,7 @@
 // of our test camera, so what the lessons show is what is tested.
 (function () {
   let g, state;
-  const defaults = {show: "both", light: "green", blink: 0, gauge: 50, display: "", panel: "#b9bdb8", unlit: 0.25,
+  const defaults = {show: "both", light: "green", blink: 0, gauge: 50, display: "", panel: "#b9bdb8", unlit: 0.12,
                     glare: 0, flicker: 0, tilt: 0};
 
   // Each lamp's lit color. Unlit, a tinted lens: dim but visible, as on a real

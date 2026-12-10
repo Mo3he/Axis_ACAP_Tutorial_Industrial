@@ -26,8 +26,8 @@ A number alone isn't enough, though. 4.2 of what? On a scale of 0 to 10, or 0 to
 Objects
 └── Gauge
     ├── Value            AnalogItem, Double: the reading
-    │   ├── EURange          the scale: 0 to 100
-    │   └── EngineeringUnits the unit: kPa, as the UNECE code KPA
+    │   ├── EURange          the scale: 0 to 10
+    │   └── EngineeringUnits the unit: bar, as the UNECE code BAR
     ├── AboveAlarm       Boolean: the value is above AlarmAbove
     └── AlarmAbove       Double, writable: the alarm limit, the app's setting
 ```
@@ -45,7 +45,7 @@ As in lesson 4, every value comes with a status:
 
 The needle reading is [OpenCV lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/03-gauge/)'s; the OPC UA server and the video thread are lesson 4's.
 
-![1, the camera sees a dial gauge on the machine. 2, inside the camera, the video thread gets 5 frames a second and finds the needle's angle between the lowest and highest marks. It hands the reading to the main loop. 3, the main loop takes the middle reading of the last second, turns it into a value on the gauge's scale, such as 41.2 kPa, and decides how sure it is. 4, it writes the Value and its status into the open62541 server, whose Value also carries the scale (EURange) and the unit. 5, an OPC UA client, such as a SCADA system or plant.sh opcua, reads and subscribes over port 4840, and can write AlarmAbove.](images/how-it-works.webp)
+![1, the camera sees a dial gauge on the machine. 2, inside the camera, the video thread gets 5 frames a second and finds the needle's angle between the lowest and highest marks. It hands the reading to the main loop. 3, the main loop takes the middle reading of the last second, turns it into a value on the gauge's scale, such as 4.18 bar, and decides how sure it is. 4, it writes the Value and its status into the open62541 server, whose Value also carries the scale (EURange) and the unit. 5, an OPC UA client, such as a SCADA system or plant.sh opcua, reads and subscribes over port 4840, and can write AlarmAbove.](images/how-it-works.webp)
 
 ## Build, install and run
 
@@ -89,23 +89,23 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-At first the app looks for a needle in the middle of the picture, where there may be none. On the test camera it found something dark there and said `Gauge: 6.3 bar (good)`: a reading of nothing. Show it the gauge first.
+At first the app looks for a needle in the middle of the picture, where there may be none. On the test camera it said `No needle found (best ray 43% dark): check the three points`, and served `BadNoData`. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.
 
 ## Show it the gauge
 
-You need a dial gauge in the camera's view, with a dark needle on a light face. A real one is best. Without one, show a picture of one on a phone or a screen, about 1 to 2 m from the camera, and move the needle by changing the picture. Light the room, as in lesson 4.
+You need a dial gauge in the camera's view, with a dark needle on a light face. A real one is best. Without one, open the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It has a pressure gauge of 0 to 10 bar: tap the screen for its controls and move the needle with the slider, or choose **Auto**, and the pressure drifts by itself, now and then into the red zone. Light the room, as in lesson 4. If your camera can zoom, or has view areas, frame the panel so the gauge is big in the picture: the more pixels the needle has, the closer the reading.
 
 Open the app's settings page: in the camera's web page, go to **Apps**, and click **Open** on **Industrial 5 Gauge**. Or go straight to `http://<camera address>/local/ind_gauge/index.html`. Click three points on the gauge, as in OpenCV lesson 3: its center, the lowest mark, the highest mark. Then type the values at the lowest and highest marks, the unit, and the alarm limit, and save.
 
-![The settings page: a picture from the camera, of a laptop showing a stack light and a gauge with a scale of 0 to 100. Three points are clicked on the gauge: Center on its middle, Min on the 0 mark and Max on the 100 mark. Below: lowest value 0, highest 100, unit KPA, AboveAlarm when above 80, and the app's latest log lines.](images/page.webp)
+![The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge of 0 to 10 bar and a display showing 1284. Three points are clicked on the gauge: Center on its middle, Min on the 0 mark and Max on the 10 mark. Below: lowest value 0, highest 10, unit BAR, AboveAlarm when above 8, and the app's latest log lines.](images/page.webp)
 
-The unit is a **UNECE code**, the United Nations' list of unit codes that OPC UA uses: `BAR` bar, `KPA` kilopascal, `PS` psi, `CEL` degree Celsius, `P1` percent, and many more. The page suggests the common ones. The gauge on the test screen has no unit printed on it; here it's a gauge of 0 to 100 kPa.
+The unit is a **UNECE code**, the United Nations' list of unit codes that OPC UA uses: `BAR` bar, `KPA` kilopascal, `PS` psi, `CEL` degree Celsius, `P1` percent, and many more. The page suggests the common ones. The panel's gauge says bar on its face, so the unit is `BAR`, and the red zone starts at 8, so the alarm limit is 8.
 
 ## What you should see
 
 ```text
-ind_gauge[927856]: Scale 0 to 100 kPa, clockwise; alarm above 80
-ind_gauge[927856]: Gauge: 41.2 kPa (good)
+ind_gauge[1048605]: Scale 0 to 10 bar, clockwise; alarm above 8
+ind_gauge[1048605]: Gauge: 4.18 bar (good)
 ```
 
 The app logs a reading when it moves by 2% of the scale, or when its status changes. Browse it, as in lessons 3 and 4:
@@ -116,14 +116,14 @@ tools/plant.sh opcua browse
 ```
 
 ```text
-Gauge/Value                   Double             41.20  ns=2;s=Value
-Gauge/Value/EURange           Range         0.00 to 100.00  ns=2;i=50001
-Gauge/Value/EngineeringUnits  EUInformation  kPa (KPA)  ns=2;i=50009
+Gauge/Value                   Double              4.18  ns=2;s=Value
+Gauge/Value/EURange           Range         0.00 to 10.00  ns=2;i=50001
+Gauge/Value/EngineeringUnits  EUInformation  bar (BAR)  ns=2;i=50009
 Gauge/AboveAlarm              Boolean            False  ns=2;s=AboveAlarm
-Gauge/AlarmAbove              Double             80.00  writable ns=2;s=AlarmAbove
+Gauge/AlarmAbove              Double              8.00  writable ns=2;s=AlarmAbove
 ```
 
-`Value` is just a number; its two properties say what it means. Now watch it while the needle moves: to 55, to 85, back to 60, past the end of the scale, to 50, then the gauge hidden, and back.
+`Value` is just a number; its two properties say what it means. Now watch it while the needle moves: to 5.5 bar, into the red zone at 8.5, back to 6, past the end of the scale, to 5, then the gauge hidden, and back.
 
 ```sh
 tools/plant.sh opcua watch
@@ -131,35 +131,37 @@ tools/plant.sh opcua watch
 
 ```text
 Watching 5 variables; Ctrl+C stops.
-10:43:44 UTC  Gauge/Value = 41.20
-10:43:44 UTC  Gauge/Value/EURange = 0.00 to 100.00
-10:43:44 UTC  Gauge/Value/EngineeringUnits = kPa (KPA)
-10:43:44 UTC  Gauge/AboveAlarm = False
-10:43:44 UTC  Gauge/AlarmAbove = 80.00
-10:43:47 UTC  Gauge/Value = 56.40
-10:43:51 UTC  Gauge/Value = 85.40
-10:43:51 UTC  Gauge/AboveAlarm = True
-10:43:55 UTC  Gauge/AboveAlarm = False
-10:43:55 UTC  Gauge/Value = 61.30
-10:43:59 UTC  Gauge/AboveAlarm = True  (UncertainEngineeringUnitsExceeded)
-10:43:59 UTC  Gauge/Value = 104.10  (UncertainEngineeringUnitsExceeded)
-10:44:03 UTC  Gauge/AboveAlarm = False
-10:44:03 UTC  Gauge/Value = 51.40
-10:44:08 UTC  Gauge/AboveAlarm = False  (UncertainLastUsableValue)
-10:44:08 UTC  Gauge/Value = 51.40  (UncertainLastUsableValue)
-10:44:12 UTC  Gauge/AboveAlarm = False
-10:44:12 UTC  Gauge/Value = 51.40
+11:52:08 UTC  Gauge/Value = 4.18
+11:52:08 UTC  Gauge/Value/EURange = 0.00 to 10.00
+11:52:08 UTC  Gauge/Value/EngineeringUnits = bar (BAR)
+11:52:08 UTC  Gauge/AboveAlarm = False
+11:52:08 UTC  Gauge/AlarmAbove = 8.00
+11:52:11 UTC  Gauge/Value = 5.63
+11:52:15 UTC  Gauge/Value = 8.62
+11:52:15 UTC  Gauge/AboveAlarm = True
+11:52:19 UTC  Gauge/Value = 6.17
+11:52:19 UTC  Gauge/AboveAlarm = False
+11:52:23 UTC  Gauge/Value = 10.51  (UncertainEngineeringUnitsExceeded)
+11:52:23 UTC  Gauge/AboveAlarm = True  (UncertainEngineeringUnitsExceeded)
+11:52:27 UTC  Gauge/Value = 5.12
+11:52:27 UTC  Gauge/AboveAlarm = False
+11:52:32 UTC  Gauge/Value = 5.12  (UncertainLastUsableValue)
+11:52:32 UTC  Gauge/AboveAlarm = False  (UncertainLastUsableValue)
+11:52:36 UTC  Gauge/Value = 5.12
+11:52:36 UTC  Gauge/AboveAlarm = False
 ```
 
-The app read 56.4 for 55, 85.4 for 85 and 61.3 for 60. Across the whole scale, it was within 1.5 of the right value, out of 100. Most of that comes from where the three points were clicked; click them carefully, on the marks' ends. Past the end of the scale, it still says 104.1, its best guess, but marks it. With the gauge hidden, it keeps 51.4 and says it's old. The log says the same:
+The app read 5.63 for 5.5, 8.62 for 8.5 and 6.17 for 6. Across the whole scale, it was within 0.17 bar of the right value, and read 0 and 10 exactly. Most of the difference comes from where the three points were clicked; click them carefully, on the marks' ends. Past the end of the scale, it still says 10.51, its best guess, but marks it. With the gauge hidden, it keeps 5.12 and says it's old. The log says the same:
 
 ```text
-ind_gauge[927856]: Above the alarm limit: 85.4 kPa (AlarmAbove 80)
-ind_gauge[927856]: Back below the alarm limit: 61.3 kPa (AlarmAbove 80)
-ind_gauge[927856]: The needle is past the highest end of the scale
-ind_gauge[927856]: Gauge: 104.1 kPa (uncertain)
-ind_gauge[927856]: No needle found (best ray 0% dark): check the three points
-ind_gauge[927856]: Gauge: 51.4 kPa (uncertain)
+ind_gauge[1048605]: Above the alarm limit: 8.62 bar (AlarmAbove 8)
+ind_gauge[1048605]: Back below the alarm limit: 6.17 bar (AlarmAbove 8)
+ind_gauge[1048605]: Above the alarm limit: 10.51 bar (AlarmAbove 8)
+ind_gauge[1048605]: The needle is past the highest end of the scale
+ind_gauge[1048605]: Gauge: 10.51 bar (uncertain)
+ind_gauge[1048605]: Back below the alarm limit: 5.12 bar (AlarmAbove 8)
+ind_gauge[1048605]: No needle found (best ray 0% dark): check the three points
+ind_gauge[1048605]: Gauge: 5.12 bar (uncertain)
 ```
 
 The plant can set the alarm limit, as lesson 3's `TooHotAbove`. It must be on the gauge's scale:
@@ -173,8 +175,6 @@ tools/plant.sh opcua write AlarmAbove 12
 AlarmAbove is now 7.50
 The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
 ```
-
-That was with the app's first settings, 0 to 10 bar.
 
 ## How the code works
 
@@ -206,7 +206,7 @@ UA_Range range = {app.min_value, app.max_value};
 write_property(app, "Value", "EURange", &range, &UA_TYPES[UA_TYPES_RANGE]);
 ```
 
-A SCADA system that knows the type shows "41.2 kPa" on a bar from 0 to 100, with no setup. New settings are written in place: connected clients stay connected. `write_property()` also makes the properties read-only: the scale is the app's to say, not a client's to change.
+A SCADA system that knows the type shows "4.18 bar" on a scale from 0 to 10, with no setup. New settings are written in place: connected clients stay connected. `write_property()` also makes the properties read-only: the scale is the app's to say, not a client's to change.
 
 ### 4. Units as numbers
 
@@ -228,7 +228,7 @@ int side = fraction < -OFF_SCALE ? -1 : fraction > 1 + OFF_SCALE ? 1 : 0;
 app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSCODE_GOOD;
 ```
 
-Within 2% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.4. Further out, the value is still the app's best guess, and the status says so.
+Within 3% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.2. The 3% is a little more than the reading's own error: at first it was 2%, and the test gauge at 0 read -0.22 bar, off the scale. Further out, the value is still the app's best guess, and the status says so.
 
 ### 6. Rounding
 
@@ -236,7 +236,7 @@ A camera reads a gauge to about a thousandth of its scale, so the app rounds to 
 
 ### How we tested it
 
-A laptop screen in front of an AXIS P1465-LE shows a gauge, beside lesson 4's stack light, and the tests move its needle over HTTP, so they know the right answer each time. The tests find the gauge in the camera's picture themselves: they compare a picture with the gauge and one without, and the white face is what changed. From its center and size they work out the three points. Then they check readings across the scale, the alarm, a needle past both ends, a hidden gauge, new scales and units, and writes to `AlarmAbove`. Testing changed the app four times: it rounds in decimal steps, after 30.7 came out as 30.700000000000003; the `EURange` the server adds was writable, and is now read-only; `EngineeringUnits` was in OPC UA's own namespace, and is now in the app's; and a needle going from one end of the scale to the other now gets a log line for each end.
+A laptop screen in front of an AXIS P1465-LE shows the track's control panel, and the tests move its needle over HTTP, so they know the right answer each time. The tests find the gauge in the camera's picture themselves: they compare a picture with the gauge and one without, and the gauge, its dark bezel and white face, is what changed. From its center and size they work out the three points. Then they check readings across the scale, the alarm, a needle past both ends, a hidden gauge, new scales and units, and writes to `AlarmAbove`. Testing changed the app five times: it rounds in decimal steps, after 30.7 came out as 30.700000000000003; the `EURange` the server adds was writable, and is now read-only; `EngineeringUnits` was in OPC UA's own namespace, and is now in the app's; a needle going from one end of the scale to the other now gets a log line for each end; and a needle at 0 read -0.22 bar and was called off the scale, so the margin grew from 2% to 3%.
 
 ## Try it yourself
 

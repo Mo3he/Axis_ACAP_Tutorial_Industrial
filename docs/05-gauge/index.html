@@ -59,8 +59,8 @@
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Objects
 └── Gauge
     ├── Value            AnalogItem, Double: the reading
-    │   ├── EURange          the scale: 0 to 100
-    │   └── EngineeringUnits the unit: kPa, as the UNECE code KPA
+    │   ├── EURange          the scale: 0 to 10
+    │   └── EngineeringUnits the unit: bar, as the UNECE code BAR
     ├── AboveAlarm       Boolean: the value is above AlarmAbove
     └── AlarmAbove       Double, writable: the alarm limit, the app&#39;s setting</code></pre></div>
 <p>As in lesson 4, every value comes with a status:</p>
@@ -175,57 +175,58 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_gauge</code></pre></div>
-</div></div><p>At first the app looks for a needle in the middle of the picture, where there may be none. On the test camera it found something dark there and said <code>Gauge:&nbsp;6.3&nbsp;bar&nbsp;(good)</code>: a reading of nothing. Show it the gauge first.</p>
+</div></div><p>At first the app looks for a needle in the middle of the picture, where there may be none. On the test camera it said <code>No needle found (best ray 43% dark): check the three points</code>, and served <code>BadNoData</code>. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.</p>
 <h2 id="show-it-the-gauge"><a class="anchor" href="#show-it-the-gauge" aria-hidden="true">#</a>Show it the gauge</h2>
-<p>You need a dial gauge in the camera&#39;s view, with a dark needle on a light face. A real one is best. Without one, show a picture of one on a phone or a screen, about 1 to 2 m from the camera, and move the needle by changing the picture. Light the room, as in lesson 4.</p>
+<p>You need a dial gauge in the camera&#39;s view, with a dark needle on a light face. A real one is best. Without one, open the track&#39;s <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It has a pressure gauge of 0 to 10 bar: tap the screen for its controls and move the needle with the slider, or choose <strong>Auto</strong>, and the pressure drifts by itself, now and then into the red zone. Light the room, as in lesson 4. If your camera can zoom, or has view areas, frame the panel so the gauge is big in the picture: the more pixels the needle has, the closer the reading.</p>
 <p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 5 Gauge</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_gauge/index.html</code>. Click three points on the gauge, as in OpenCV lesson 3: its center, the lowest mark, the highest mark. Then type the values at the lowest and highest marks, the unit, and the alarm limit, and save.</p>
-<figure><img src="images/page.webp?v=6d71f8f27f" alt="The settings page: a picture from the camera, of a laptop showing a stack light and a gauge with a scale of 0 to 100. Three points are clicked on the gauge: Center on its middle, Min on the 0 mark and Max on the 100 mark. Below: lowest value 0, highest 100, unit KPA, AboveAlarm when above 80, and the app&#39;s latest log lines." loading="lazy"></figure>
-<p>The unit is a <strong>UNECE code</strong>, the United Nations&#39; list of unit codes that OPC UA uses: <code>BAR</code> bar, <code>KPA</code> kilopascal, <code>PS</code> psi, <code>CEL</code> degree Celsius, <code>P1</code> percent, and many more. The page suggests the common ones. The gauge on the test screen has no unit printed on it; here it&#39;s a gauge of 0 to 100 kPa.</p>
+<figure><img src="images/page.webp?v=949e7ff368" alt="The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge of 0 to 10 bar and a display showing 1284. Three points are clicked on the gauge: Center on its middle, Min on the 0 mark and Max on the 10 mark. Below: lowest value 0, highest 10, unit BAR, AboveAlarm when above 8, and the app&#39;s latest log lines." loading="lazy"></figure>
+<p>The unit is a <strong>UNECE code</strong>, the United Nations&#39; list of unit codes that OPC UA uses: <code>BAR</code> bar, <code>KPA</code> kilopascal, <code>PS</code> psi, <code>CEL</code> degree Celsius, <code>P1</code> percent, and many more. The page suggests the common ones. The panel&#39;s gauge says bar on its face, so the unit is <code>BAR</code>, and the red zone starts at 8, so the alarm limit is 8.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_gauge[927856]: Scale 0 to 100 kPa, clockwise; alarm above 80
-ind_gauge[927856]: Gauge: 41.2 kPa (good)</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_gauge[1048605]: Scale 0 to 10 bar, clockwise; alarm above 8
+ind_gauge[1048605]: Gauge: 4.18 bar (good)</code></pre></div>
 <p>The app logs a reading when it moves by 2% of the scale, or when its status changes. Browse it, as in lessons 3 and 4:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua browse</code></pre></div>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Gauge/Value                   Double             41.20  ns=2;s=Value
-Gauge/Value/EURange           Range         0.00 to 100.00  ns=2;i=50001
-Gauge/Value/EngineeringUnits  EUInformation  kPa (KPA)  ns=2;i=50009
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Gauge/Value                   Double              4.18  ns=2;s=Value
+Gauge/Value/EURange           Range         0.00 to 10.00  ns=2;i=50001
+Gauge/Value/EngineeringUnits  EUInformation  bar (BAR)  ns=2;i=50009
 Gauge/AboveAlarm              Boolean            False  ns=2;s=AboveAlarm
-Gauge/AlarmAbove              Double             80.00  writable ns=2;s=AlarmAbove</code></pre></div>
-<p><code>Value</code> is just a number; its two properties say what it means. Now watch it while the needle moves: to 55, to 85, back to 60, past the end of the scale, to 50, then the gauge hidden, and back.</p>
+Gauge/AlarmAbove              Double              8.00  writable ns=2;s=AlarmAbove</code></pre></div>
+<p><code>Value</code> is just a number; its two properties say what it means. Now watch it while the needle moves: to 5.5 bar, into the red zone at 8.5, back to 6, past the end of the scale, to 5, then the gauge hidden, and back.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua watch</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Watching 5 variables; Ctrl+C stops.
-10:43:44 UTC  Gauge/Value = 41.20
-10:43:44 UTC  Gauge/Value/EURange = 0.00 to 100.00
-10:43:44 UTC  Gauge/Value/EngineeringUnits = kPa (KPA)
-10:43:44 UTC  Gauge/AboveAlarm = False
-10:43:44 UTC  Gauge/AlarmAbove = 80.00
-10:43:47 UTC  Gauge/Value = 56.40
-10:43:51 UTC  Gauge/Value = 85.40
-10:43:51 UTC  Gauge/AboveAlarm = True
-10:43:55 UTC  Gauge/AboveAlarm = False
-10:43:55 UTC  Gauge/Value = 61.30
-10:43:59 UTC  Gauge/AboveAlarm = True  (UncertainEngineeringUnitsExceeded)
-10:43:59 UTC  Gauge/Value = 104.10  (UncertainEngineeringUnitsExceeded)
-10:44:03 UTC  Gauge/AboveAlarm = False
-10:44:03 UTC  Gauge/Value = 51.40
-10:44:08 UTC  Gauge/AboveAlarm = False  (UncertainLastUsableValue)
-10:44:08 UTC  Gauge/Value = 51.40  (UncertainLastUsableValue)
-10:44:12 UTC  Gauge/AboveAlarm = False
-10:44:12 UTC  Gauge/Value = 51.40</code></pre></div>
-<p>The app read 56.4 for 55, 85.4 for 85 and 61.3 for 60. Across the whole scale, it was within 1.5 of the right value, out of 100. Most of that comes from where the three points were clicked; click them carefully, on the marks&#39; ends. Past the end of the scale, it still says 104.1, its best guess, but marks it. With the gauge hidden, it keeps 51.4 and says it&#39;s old. The log says the same:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_gauge[927856]: Above the alarm limit: 85.4 kPa (AlarmAbove 80)
-ind_gauge[927856]: Back below the alarm limit: 61.3 kPa (AlarmAbove 80)
-ind_gauge[927856]: The needle is past the highest end of the scale
-ind_gauge[927856]: Gauge: 104.1 kPa (uncertain)
-ind_gauge[927856]: No needle found (best ray 0% dark): check the three points
-ind_gauge[927856]: Gauge: 51.4 kPa (uncertain)</code></pre></div>
+11:52:08 UTC  Gauge/Value = 4.18
+11:52:08 UTC  Gauge/Value/EURange = 0.00 to 10.00
+11:52:08 UTC  Gauge/Value/EngineeringUnits = bar (BAR)
+11:52:08 UTC  Gauge/AboveAlarm = False
+11:52:08 UTC  Gauge/AlarmAbove = 8.00
+11:52:11 UTC  Gauge/Value = 5.63
+11:52:15 UTC  Gauge/Value = 8.62
+11:52:15 UTC  Gauge/AboveAlarm = True
+11:52:19 UTC  Gauge/Value = 6.17
+11:52:19 UTC  Gauge/AboveAlarm = False
+11:52:23 UTC  Gauge/Value = 10.51  (UncertainEngineeringUnitsExceeded)
+11:52:23 UTC  Gauge/AboveAlarm = True  (UncertainEngineeringUnitsExceeded)
+11:52:27 UTC  Gauge/Value = 5.12
+11:52:27 UTC  Gauge/AboveAlarm = False
+11:52:32 UTC  Gauge/Value = 5.12  (UncertainLastUsableValue)
+11:52:32 UTC  Gauge/AboveAlarm = False  (UncertainLastUsableValue)
+11:52:36 UTC  Gauge/Value = 5.12
+11:52:36 UTC  Gauge/AboveAlarm = False</code></pre></div>
+<p>The app read 5.63 for 5.5, 8.62 for 8.5 and 6.17 for 6. Across the whole scale, it was within 0.17 bar of the right value, and read 0 and 10 exactly. Most of the difference comes from where the three points were clicked; click them carefully, on the marks&#39; ends. Past the end of the scale, it still says 10.51, its best guess, but marks it. With the gauge hidden, it keeps 5.12 and says it&#39;s old. The log says the same:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_gauge[1048605]: Above the alarm limit: 8.62 bar (AlarmAbove 8)
+ind_gauge[1048605]: Back below the alarm limit: 6.17 bar (AlarmAbove 8)
+ind_gauge[1048605]: Above the alarm limit: 10.51 bar (AlarmAbove 8)
+ind_gauge[1048605]: The needle is past the highest end of the scale
+ind_gauge[1048605]: Gauge: 10.51 bar (uncertain)
+ind_gauge[1048605]: Back below the alarm limit: 5.12 bar (AlarmAbove 8)
+ind_gauge[1048605]: No needle found (best ray 0% dark): check the three points
+ind_gauge[1048605]: Gauge: 5.12 bar (uncertain)</code></pre></div>
 <p>The plant can set the alarm limit, as lesson 3&#39;s <code>TooHotAbove</code>. It must be on the gauge&#39;s scale:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua write AlarmAbove 7.5
 tools/plant.sh opcua write AlarmAbove 12</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>AlarmAbove is now 7.50
 The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)</code></pre></div>
-<p>That was with the app&#39;s first settings, 0 to 10 bar.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/05-gauge/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, in C++17, with <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/05-gauge/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a> as its settings page. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/05-gauge/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> is lesson 4&#39;s.</p>
 <h3 id="1-reading-the-needle"><a class="anchor" href="#1-reading-the-needle" aria-hidden="true">#</a>1. Reading the needle</h3>
@@ -240,7 +241,7 @@ double fraction = found[found.size() / 2];</code></pre></div>
 <p><code>Value</code> is added with the standard type <code>AnalogItemType</code>. The server adds its <code>EURange</code> property by itself; <code>EngineeringUnits</code> is optional in the type, so the app adds it, as a property of <code>Value</code>. <code>describe_scale()</code> fills both in, through <code>write_property()</code>, which finds a property by its name, as lesson 4&#39;s <code>name_states()</code> does:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_Range range = {app.min_value, app.max_value};
 write_property(app, &quot;Value&quot;, &quot;EURange&quot;, &amp;range, &amp;UA_TYPES[UA_TYPES_RANGE]);</code></pre></div>
-<p>A SCADA system that knows the type shows &quot;41.2 kPa&quot; on a bar from 0 to 100, with no setup. New settings are written in place: connected clients stay connected. <code>write_property()</code> also makes the properties read-only: the scale is the app&#39;s to say, not a client&#39;s to change.</p>
+<p>A SCADA system that knows the type shows &quot;4.18 bar&quot; on a scale from 0 to 10, with no setup. New settings are written in place: connected clients stay connected. <code>write_property()</code> also makes the properties read-only: the scale is the app&#39;s to say, not a client&#39;s to change.</p>
 <h3 id="4-units-as-numbers"><a class="anchor" href="#4-units-as-numbers" aria-hidden="true">#</a>4. Units as numbers</h3>
 <p>OPC UA doesn&#39;t send a unit as text, which could be &quot;kPa&quot;, &quot;KPa&quot; or &quot;kilopascal&quot;. It uses the UNECE code, turned into a number one letter at a time:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>for (char c : code) {
@@ -251,11 +252,11 @@ write_property(app, &quot;Value&quot;, &quot;EURange&quot;, &amp;range, &amp;UA_
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>int side = fraction &lt; -OFF_SCALE ? -1 : fraction &gt; 1 + OFF_SCALE ? 1 : 0;
 ...
 app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSCODE_GOOD;</code></pre></div>
-<p>Within 2% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.4. Further out, the value is still the app&#39;s best guess, and the status says so.</p>
+<p>Within 3% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.2. The 3% is a little more than the reading&#39;s own error: at first it was 2%, and the test gauge at 0 read -0.22 bar, off the scale. Further out, the value is still the app&#39;s best guess, and the status says so.</p>
 <h3 id="6-rounding"><a class="anchor" href="#6-rounding" aria-hidden="true">#</a>6. Rounding</h3>
 <p>A camera reads a gauge to about a thousandth of its scale, so the app rounds to that, in decimal steps: 0.1 on a scale of 100. A value that doesn&#39;t change isn&#39;t sent to subscribers again, so a still needle doesn&#39;t flood the plant with new values.</p>
 <h3 id="how-we-tested-it"><a class="anchor" href="#how-we-tested-it" aria-hidden="true">#</a>How we tested it</h3>
-<p>A laptop screen in front of an AXIS P1465-LE shows a gauge, beside lesson 4&#39;s stack light, and the tests move its needle over HTTP, so they know the right answer each time. The tests find the gauge in the camera&#39;s picture themselves: they compare a picture with the gauge and one without, and the white face is what changed. From its center and size they work out the three points. Then they check readings across the scale, the alarm, a needle past both ends, a hidden gauge, new scales and units, and writes to <code>AlarmAbove</code>. Testing changed the app four times: it rounds in decimal steps, after 30.7 came out as 30.700000000000003; the <code>EURange</code> the server adds was writable, and is now read-only; <code>EngineeringUnits</code> was in OPC UA&#39;s own namespace, and is now in the app&#39;s; and a needle going from one end of the scale to the other now gets a log line for each end.</p>
+<p>A laptop screen in front of an AXIS P1465-LE shows the track&#39;s control panel, and the tests move its needle over HTTP, so they know the right answer each time. The tests find the gauge in the camera&#39;s picture themselves: they compare a picture with the gauge and one without, and the gauge, its dark bezel and white face, is what changed. From its center and size they work out the three points. Then they check readings across the scale, the alarm, a needle past both ends, a hidden gauge, new scales and units, and writes to <code>AlarmAbove</code>. Testing changed the app five times: it rounds in decimal steps, after 30.7 came out as 30.700000000000003; the <code>EURange</code> the server adds was writable, and is now read-only; <code>EngineeringUnits</code> was in OPC UA&#39;s own namespace, and is now in the app&#39;s; a needle going from one end of the scale to the other now gets a log line for each end; and a needle at 0 read -0.22 bar and was called off the scale, so the margin grew from 2% to 3%.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A counterclockwise gauge.</strong> Some gauges go from right to left. Untick <em>The needle goes clockwise</em> and click the lowest mark on the right. Does the value still go up when the needle moves towards the highest mark?</li>

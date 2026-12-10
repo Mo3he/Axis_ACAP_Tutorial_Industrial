@@ -88,21 +88,21 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## Show it the lamps
 
-You need a stack light in the camera's view. A real one is best. Without one, show a picture of one on a phone or a screen, about 1 to 2 m from the camera, and switch the lamps by changing the picture. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white.
+You need a stack light in the camera's view. A real one is best. Without one, open the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It shows a machine's panel with a stack light tower: tap the screen for its controls, and choose the lit lamp, blinking, or **Auto**, which runs a machine by itself. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white. If your camera can zoom, or has view areas, frame the panel so it fills the picture.
 
 Open the app's settings page: in the camera's web page, go to **Apps**, and click **Open** on **Industrial 4 Stack light**. Or go straight to `http://<camera address>/local/ind_light/index.html`. Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp. Type the lamps' names, top first, and save.
 
-![The settings page: a picture from the camera, of a laptop showing a stack light and a gauge, with a numbered box drawn over each of the three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp.](images/page.webp)
+![The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower's three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp.](images/page.webp)
 
 The names `red`, `amber` (or `orange`), `yellow`, `green`, `blue` and `white` are colors the app can check. Any other name, such as `stop`, works too, without the color check.
 
 ## What you should see
 
 ```text
-ind_light[817939]: OPC UA server at opc.tcp://<camera>:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
-ind_light[817939]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
-ind_light[817939]: Camera 1, frames: 1920x1080 NV12
-ind_light[817939]: Stack light: green, steady (good)
+ind_light[1029767]: OPC UA server at opc.tcp://<camera>:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
+ind_light[1029767]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
+ind_light[1029767]: Camera 1, frames: 1920x1080 NV12
+ind_light[1029767]: Stack light: green, steady (good)
 ```
 
 The app asks for 640x360 frames. AXIS OS 11 may give bigger ones, as on this AXIS P1465-LE, which is fine: the boxes are in percent of the picture.
@@ -131,47 +131,48 @@ tools/plant.sh opcua watch
 
 ```text
 Watching 6 variables; Ctrl+C stops.
-09:52:08 UTC  StackLight/State = 3
-09:52:08 UTC  StackLight/State/EnumStrings = [off, red, amber, green]
-09:52:08 UTC  StackLight/StateName = green
-09:52:08 UTC  StackLight/Blinking = False
-09:52:08 UTC  StackLight/ColorMatches = True
-09:52:08 UTC  StackLight/Contrast = 2.10
-09:52:12 UTC  StackLight/State = 3  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/StateName = green  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/Contrast = 2.10  (UncertainLastUsableValue)
-09:52:13 UTC  StackLight/State = 2
-09:52:13 UTC  StackLight/StateName = amber
-09:52:13 UTC  StackLight/Blinking = False
-09:52:13 UTC  StackLight/ColorMatches = True
-09:52:13 UTC  StackLight/Contrast = 2.00
-09:52:18 UTC  StackLight/State = 2  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/Contrast = 2.00  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/StateName = amber  (UncertainLastUsableValue)
-09:52:22 UTC  StackLight/State = 1
-09:52:22 UTC  StackLight/ColorMatches = True
-09:52:22 UTC  StackLight/Contrast = 2.10
-09:52:22 UTC  StackLight/Blinking = True
-09:52:22 UTC  StackLight/StateName = red
-09:52:29 UTC  StackLight/State = 0
-09:52:29 UTC  StackLight/Contrast = 0.00
-09:52:29 UTC  StackLight/Blinking = False
-09:52:29 UTC  StackLight/StateName = off
+11:44:48 UTC  StackLight/State = 3
+11:44:48 UTC  StackLight/State/EnumStrings = [off, red, amber, green]
+11:44:48 UTC  StackLight/StateName = green
+11:44:48 UTC  StackLight/Blinking = False
+11:44:48 UTC  StackLight/ColorMatches = True
+11:44:48 UTC  StackLight/Contrast = 2.10
+11:44:49 UTC  StackLight/Contrast = 2.20
+11:44:52 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/Contrast = 2.20  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/StateName = green  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/State = 3  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/ColorMatches = True
+11:44:52 UTC  StackLight/Contrast = 2.00
+11:44:52 UTC  StackLight/Blinking = False
+11:44:52 UTC  StackLight/StateName = amber
+11:44:52 UTC  StackLight/State = 2
+11:45:01 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/Contrast = 2.00  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/StateName = amber  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/State = 2  (UncertainLastUsableValue)
+11:45:05 UTC  StackLight/ColorMatches = True
+11:45:05 UTC  StackLight/Contrast = 2.00
+11:45:05 UTC  StackLight/Blinking = True
+11:45:05 UTC  StackLight/StateName = red
+11:45:05 UTC  StackLight/State = 1
+11:45:13 UTC  StackLight/Contrast = 0.00
+11:45:13 UTC  StackLight/Blinking = False
+11:45:13 UTC  StackLight/StateName = off
+11:45:13 UTC  StackLight/State = 0
 ```
 
-Each change starts with a second of `UncertainLastUsableValue`: the light is changing, so the app keeps the last value and says so. Red blinking takes about 4 seconds, the time the app needs to see it go on and off and on. `plant.sh` prints the status only when it isn't `Good`.
+Each change starts with a moment of `UncertainLastUsableValue`: the light is changing, so the app keeps the last value and says so. Red blinking takes about 4 seconds, the time the app needs to see it go on and off and on. `plant.sh` prints the status only when it isn't `Good`.
 
 Some clients, such as Python's asyncua, treat any status but `Good` as an error when they read, unless you ask them not to. That's a choice of the client: the value is there, with its status.
 
 Now name the lamps in the wrong order on the settings page, `green, amber, red`, with green lit:
 
 ```text
-ind_light[819224]: The red lamp looks the wrong color (hue 117 degrees): check the lamp boxes
-ind_light[819224]: Stack light: red, steady (uncertain)
+ind_light[1029767]: The red lamp looks the wrong color (hue 119 degrees): check the lamp boxes
+ind_light[1029767]: Stack light: red, steady (uncertain)
 ```
 
 ```text
@@ -259,7 +260,7 @@ A subscriber gets a new status like a new value: that's how the watch above show
 
 ### How we tested it
 
-A laptop screen in front of an AXIS P1465-LE shows a stack light, with a gauge beside it, and the tests switch its lamps over HTTP, so they know the right answer each time. The tests find the lamps in the camera's picture themselves, light each one in turn, and check steady, blinking at 0.5, 1 and 2 flashes a second, off, wrong names, new names and night mode. Watching real frames changed the app five times: the window grew from 2 to 4 seconds to see slow blinks; the color check got wide ranges, because red looks orange; it skips clipped frames, because a bright lamp looks yellow; changing the names stopped restarting the server; and in night mode, where the app saw `off` with green lit, it now marks its values `Uncertain`. The light in the room matters as much: in the dark, the screen set the camera's exposure and lit lamps turned white; with the room lit, they kept their colors.
+A laptop screen in front of an AXIS P1465-LE shows the track's control panel, and the tests switch its lamps over HTTP, so they know the right answer each time. The tests find the lamps in the camera's picture themselves, light each one in turn, and check steady, blinking at 0.5, 1 and 2 flashes a second, off, wrong names, new names and night mode. Watching real frames changed the app five times: the window grew from 2 to 4 seconds to see slow blinks; the color check got wide ranges, because red looks orange; it skips clipped frames, because a bright lamp looks yellow; changing the names stopped restarting the server; and in night mode, where the app saw `off` with green lit, it now marks its values `Uncertain`. The light in the room matters as much: in the dark, the screen set the camera's exposure and lit lamps turned white; with the room lit, they kept their colors.
 
 ## Try it yourself
 

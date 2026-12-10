@@ -62,7 +62,7 @@
 #define RAY_POINTS 30
 #define MIN_DARK 0.7    // at least this part of the ray must be dark to count as the needle
 #define PAST_END 15     // degrees past both ends of the scale to look for the needle
-#define OFF_SCALE 0.02  // further past an end than this part of the scale is off the scale
+#define OFF_SCALE 0.03  // further past an end than this part of the scale is off the scale
 
 // Where the gauge is in the picture, in percent. Shared by the main loop,
 // which reads the settings, and the video thread, which reads the gauge.

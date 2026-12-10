@@ -169,15 +169,15 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_light</code></pre></div>
 </div></div><h2 id="show-it-the-lamps"><a class="anchor" href="#show-it-the-lamps" aria-hidden="true">#</a>Show it the lamps</h2>
-<p>You need a stack light in the camera&#39;s view. A real one is best. Without one, show a picture of one on a phone or a screen, about 1 to 2 m from the camera, and switch the lamps by changing the picture. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white.</p>
+<p>You need a stack light in the camera&#39;s view. A real one is best. Without one, open the track&#39;s <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It shows a machine&#39;s panel with a stack light tower: tap the screen for its controls, and choose the lit lamp, blinking, or <strong>Auto</strong>, which runs a machine by itself. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white. If your camera can zoom, or has view areas, frame the panel so it fills the picture.</p>
 <p>Open the app&#39;s settings page: in the camera&#39;s web page, go to <strong>Apps</strong>, and click <strong>Open</strong> on <strong>Industrial 4 Stack light</strong>. Or go straight to <code>http://&lt;camera address&gt;/local/ind_light/index.html</code>. Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp. Type the lamps&#39; names, top first, and save.</p>
-<figure><img src="images/page.webp?v=acf4450d7f" alt="The settings page: a picture from the camera, of a laptop showing a stack light and a gauge, with a numbered box drawn over each of the three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp." loading="lazy"></figure>
+<figure><img src="images/page.webp?v=582033c6d8" alt="The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower&#39;s three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp." loading="lazy"></figure>
 <p>The names <code>red</code>, <code>amber</code> (or <code>orange</code>), <code>yellow</code>, <code>green</code>, <code>blue</code> and <code>white</code> are colors the app can check. Any other name, such as <code>stop</code>, works too, without the color check.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[817939]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
-ind_light[817939]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
-ind_light[817939]: Camera 1, frames: 1920x1080 NV12
-ind_light[817939]: Stack light: green, steady (good)</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1029767]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
+ind_light[1029767]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
+ind_light[1029767]: Camera 1, frames: 1920x1080 NV12
+ind_light[1029767]: Stack light: green, steady (good)</code></pre></div>
 <p>The app asks for 640x360 frames. AXIS OS 11 may give bigger ones, as on this AXIS P1465-LE, which is fine: the boxes are in percent of the picture.</p>
 <p>Browse it, as in lesson 3:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
@@ -191,41 +191,42 @@ StackLight/Contrast           Double              2.10  ns=2;s=Contrast</code></
 <p><code>State</code> is 3, and its <code>EnumStrings</code> say what 3 means. Now watch it while the light changes: here from green to amber, then red blinking, then off.</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>tools/plant.sh opcua watch</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Watching 6 variables; Ctrl+C stops.
-09:52:08 UTC  StackLight/State = 3
-09:52:08 UTC  StackLight/State/EnumStrings = [off, red, amber, green]
-09:52:08 UTC  StackLight/StateName = green
-09:52:08 UTC  StackLight/Blinking = False
-09:52:08 UTC  StackLight/ColorMatches = True
-09:52:08 UTC  StackLight/Contrast = 2.10
-09:52:12 UTC  StackLight/State = 3  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/StateName = green  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
-09:52:12 UTC  StackLight/Contrast = 2.10  (UncertainLastUsableValue)
-09:52:13 UTC  StackLight/State = 2
-09:52:13 UTC  StackLight/StateName = amber
-09:52:13 UTC  StackLight/Blinking = False
-09:52:13 UTC  StackLight/ColorMatches = True
-09:52:13 UTC  StackLight/Contrast = 2.00
-09:52:18 UTC  StackLight/State = 2  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/Contrast = 2.00  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
-09:52:18 UTC  StackLight/StateName = amber  (UncertainLastUsableValue)
-09:52:22 UTC  StackLight/State = 1
-09:52:22 UTC  StackLight/ColorMatches = True
-09:52:22 UTC  StackLight/Contrast = 2.10
-09:52:22 UTC  StackLight/Blinking = True
-09:52:22 UTC  StackLight/StateName = red
-09:52:29 UTC  StackLight/State = 0
-09:52:29 UTC  StackLight/Contrast = 0.00
-09:52:29 UTC  StackLight/Blinking = False
-09:52:29 UTC  StackLight/StateName = off</code></pre></div>
-<p>Each change starts with a second of <code>UncertainLastUsableValue</code>: the light is changing, so the app keeps the last value and says so. Red blinking takes about 4 seconds, the time the app needs to see it go on and off and on. <code>plant.sh</code> prints the status only when it isn&#39;t <code>Good</code>.</p>
+11:44:48 UTC  StackLight/State = 3
+11:44:48 UTC  StackLight/State/EnumStrings = [off, red, amber, green]
+11:44:48 UTC  StackLight/StateName = green
+11:44:48 UTC  StackLight/Blinking = False
+11:44:48 UTC  StackLight/ColorMatches = True
+11:44:48 UTC  StackLight/Contrast = 2.10
+11:44:49 UTC  StackLight/Contrast = 2.20
+11:44:52 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/Contrast = 2.20  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/StateName = green  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/State = 3  (UncertainLastUsableValue)
+11:44:52 UTC  StackLight/ColorMatches = True
+11:44:52 UTC  StackLight/Contrast = 2.00
+11:44:52 UTC  StackLight/Blinking = False
+11:44:52 UTC  StackLight/StateName = amber
+11:44:52 UTC  StackLight/State = 2
+11:45:01 UTC  StackLight/ColorMatches = True  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/Contrast = 2.00  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/Blinking = False  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/StateName = amber  (UncertainLastUsableValue)
+11:45:01 UTC  StackLight/State = 2  (UncertainLastUsableValue)
+11:45:05 UTC  StackLight/ColorMatches = True
+11:45:05 UTC  StackLight/Contrast = 2.00
+11:45:05 UTC  StackLight/Blinking = True
+11:45:05 UTC  StackLight/StateName = red
+11:45:05 UTC  StackLight/State = 1
+11:45:13 UTC  StackLight/Contrast = 0.00
+11:45:13 UTC  StackLight/Blinking = False
+11:45:13 UTC  StackLight/StateName = off
+11:45:13 UTC  StackLight/State = 0</code></pre></div>
+<p>Each change starts with a moment of <code>UncertainLastUsableValue</code>: the light is changing, so the app keeps the last value and says so. Red blinking takes about 4 seconds, the time the app needs to see it go on and off and on. <code>plant.sh</code> prints the status only when it isn&#39;t <code>Good</code>.</p>
 <p>Some clients, such as Python&#39;s asyncua, treat any status but <code>Good</code> as an error when they read, unless you ask them not to. That&#39;s a choice of the client: the value is there, with its status.</p>
 <p>Now name the lamps in the wrong order on the settings page, <code>green,&nbsp;amber,&nbsp;red</code>, with green lit:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[819224]: The red lamp looks the wrong color (hue 117 degrees): check the lamp boxes
-ind_light[819224]: Stack light: red, steady (uncertain)</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1029767]: The red lamp looks the wrong color (hue 119 degrees): check the lamp boxes
+ind_light[1029767]: Stack light: red, steady (uncertain)</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>StackLight/StateName          String               red  ns=2;s=StateName  (Uncertain)
 StackLight/ColorMatches       Boolean            False  ns=2;s=ColorMatches  (Uncertain)</code></pre></div>
 <p>The app still says what it sees, the bottom lamp, but marks it <code>Uncertain</code>, so nobody acts on a red light that is really green.</p>
@@ -272,7 +273,7 @@ dv.hasSourceTimestamp = true;
 UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <p>A subscriber gets a new status like a new value: that&#39;s how the watch above shows <code>(UncertainLastUsableValue)</code> while the value itself stays the same. The time is when the app got the frame, not when the client asked.</p>
 <h3 id="how-we-tested-it"><a class="anchor" href="#how-we-tested-it" aria-hidden="true">#</a>How we tested it</h3>
-<p>A laptop screen in front of an AXIS P1465-LE shows a stack light, with a gauge beside it, and the tests switch its lamps over HTTP, so they know the right answer each time. The tests find the lamps in the camera&#39;s picture themselves, light each one in turn, and check steady, blinking at 0.5, 1 and 2 flashes a second, off, wrong names, new names and night mode. Watching real frames changed the app five times: the window grew from 2 to 4 seconds to see slow blinks; the color check got wide ranges, because red looks orange; it skips clipped frames, because a bright lamp looks yellow; changing the names stopped restarting the server; and in night mode, where the app saw <code>off</code> with green lit, it now marks its values <code>Uncertain</code>. The light in the room matters as much: in the dark, the screen set the camera&#39;s exposure and lit lamps turned white; with the room lit, they kept their colors.</p>
+<p>A laptop screen in front of an AXIS P1465-LE shows the track&#39;s control panel, and the tests switch its lamps over HTTP, so they know the right answer each time. The tests find the lamps in the camera&#39;s picture themselves, light each one in turn, and check steady, blinking at 0.5, 1 and 2 flashes a second, off, wrong names, new names and night mode. Watching real frames changed the app five times: the window grew from 2 to 4 seconds to see slow blinks; the color check got wide ranges, because red looks orange; it skips clipped frames, because a bright lamp looks yellow; changing the names stopped restarting the server; and in night mode, where the app saw <code>off</code> with green lit, it now marks its values <code>Uncertain</code>. The light in the room matters as much: in the dark, the screen set the camera&#39;s exposure and lit lamps turned white; with the room lit, they kept their colors.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>A fourth lamp.</strong> Many stack lights have a blue or white lamp on top. Add one on the settings page. What does <code>State</code> count up to now, and what&#39;s in <code>EnumStrings</code>?</li>
