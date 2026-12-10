@@ -260,7 +260,7 @@ Check that the app runs (`cam.sh list` shows it as running) and that its log say
 <details>
 <summary><code>Could not listen on port 1502</code></summary>
 
-Usually another app on the camera already uses the port; the rest of the line says why. Set `Port` to another number, from 1024 up.
+The rest of the line says why. `Address already in use` means something else on the device already uses the port: another app, or the device itself: on our AXIS D6310 Air Quality Sensor, port 1502 was taken. The app keeps running without a server; set `Port` to another number, from 1024 up, such as 1503, and it starts listening at once.
 
 </details>
 

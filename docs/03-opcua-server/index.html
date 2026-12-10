@@ -286,7 +286,7 @@ if (degrees &lt; 0 || degrees &gt; 150) {
 <details>
 <summary><code>Could not connect to opc.tcp://... Is the app running, and is the port right?</code></summary><p>Check that the app runs (<code>cam.sh&nbsp;list</code> shows it as running) and that its log says <code>OPC UA server at opc.tcp://&lt;camera&gt;:4840</code>. If you changed <code>Port</code>, give <code>plant.sh</code> the new one: <code>tools/plant.sh opcua browse 4841</code>.</p>
 </details><details>
-<summary><code>Could not start the OPC UA server on port 4840: BadInternalError</code></summary><p>open62541 says why a few lines before: <code>Error binding the socket ... (Address already in use)</code> means another app on the camera, such as Axis&#39;s own OPC UA server, already uses the port. Stop it, or set <code>Port</code> to another number, from 1024 up. If it happens when the app starts, the app stops; start it again after the change.</p>
+<summary><code>Could not start the OPC UA server on port 4840: BadInternalError</code></summary><p>open62541 says why a few lines before: <code>Error binding the socket ... (Address already in use)</code> means something else on the device, such as Axis&#39;s own OPC UA server, already uses the port. The app keeps running without a server: stop the other one, or set <code>Port</code> to another number, from 1024 up, and it starts at once.</p>
 </details><details>
 <summary>A client can't connect, or asks for a certificate</summary><p>Choose the endpoint with security <strong>None</strong>, and log in as <strong>anonymous</strong>. Some clients offer only secure endpoints at first; this server has only the unsecured one.</p>
 </details><details>

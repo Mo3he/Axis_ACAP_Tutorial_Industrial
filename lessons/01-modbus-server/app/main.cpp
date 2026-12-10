@@ -302,8 +302,9 @@ static bool listen_on(App& app, int port) {
     app.service   = g_threaded_socket_service_new(MAX_CLIENTS);
     GError* error = nullptr;
     if (!g_socket_listener_add_inet_port(G_SOCKET_LISTENER(app.service), port, nullptr, &error)) {
-        // Usually another app already uses the port.
-        syslog(LOG_ERR, "Could not listen on port %d: %s", port, error->message);
+        // Usually something else on the device already uses the port. The app
+        // keeps running, so a new Port in the settings fixes it without a reinstall.
+        syslog(LOG_ERR, "Could not listen on port %d: %s. Set Port to another number.", port, error->message);
         g_error_free(error);
         app.port = 0;  // so setting any port, even the old one, tries again
         return false;
@@ -376,9 +377,6 @@ int main() {
     }
 
     apply_settings(&app);
-    if (app.port == 0) {  // couldn't listen
-        return EXIT_FAILURE;
-    }
     // The event's first state, once the declaration is in place (Foundations 3).
     g_timeout_add_seconds(2, [](gpointer data) -> gboolean {
         App& app = *static_cast<App*>(data);

@@ -297,7 +297,7 @@ Check that the app runs (`cam.sh list` shows it as running) and that its log say
 <details>
 <summary><code>Could not start the OPC UA server on port 4840: BadInternalError</code></summary>
 
-open62541 says why a few lines before: `Error binding the socket ... (Address already in use)` means another app on the camera, such as Axis's own OPC UA server, already uses the port. Stop it, or set `Port` to another number, from 1024 up. If it happens when the app starts, the app stops; start it again after the change.
+open62541 says why a few lines before: `Error binding the socket ... (Address already in use)` means something else on the device, such as Axis's own OPC UA server, already uses the port. The app keeps running without a server: stop the other one, or set `Port` to another number, from 1024 up, and it starts at once.
 
 </details>
 
