@@ -24,7 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SKIP = new Set(["README.md", "build", "images", "exercise", "exercise.json"]);
+const SKIP = new Set(["README.md", "build", "images", "exercise", "exercise.json", "legacy"]);
 
 function commentFor(file) {
   const name = path.basename(file);
