@@ -46,17 +46,18 @@
   <main class="wrap landing">
     <article class="prose wide">
 <h2 id="what-youll-build"><a class="anchor" href="#what-youll-build" aria-hidden="true">#</a>What you&#39;ll build</h2>
-<p>Six apps that connect the camera to factory and building systems:</p>
+<p>Seven apps that connect the camera to factory and building systems:</p>
 <ol>
 <li><strong>A Modbus TCP server.</strong> The camera as a Modbus device: a PLC reads its temperature, load and uptime, and sets a limit that switches a camera event.</li>
 <li><strong>A Modbus client.</strong> The camera reads a PLC and turns a value into a camera event.</li>
 <li><strong>An OPC UA server.</strong> The camera&#39;s readings and inputs in the plant&#39;s OPC UA address space.</li>
 <li><strong>A stack light over OPC UA.</strong> The camera reads a machine&#39;s stack light, which lamp, steady or blinking, and serves it as a standard multi-state value, with a status that says how sure it is.</li>
 <li><strong>A gauge over OPC UA.</strong> The camera reads a gauge&#39;s needle and serves it as a standard analog value, with its range and units.</li>
-<li><strong>Alarms.</strong> Camera events, such as motion, inputs and tampering, as Modbus inputs and OPC UA values and events, for alarm lists.</li>
+<li><strong>Alarms over Modbus.</strong> Any camera events, such as inputs, tampering or a failed disk, chosen from the camera&#39;s own list, as Modbus discrete inputs and counters.</li>
+<li><strong>Alarms over OPC UA.</strong> Camera events as OPC UA values and events, for a SCADA system&#39;s alarm list.</li>
 </ol>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
-<p>Do <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lessons 4 and 5 reuse the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/">OpenCV track</a>.</p>
+<p>Do <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lessons 4 and 5 reuse the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/">OpenCV track</a>, and look at the track&#39;s <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> if you have no machine in view.</p>
 <p>You don&#39;t need a PLC. <code>tools/plant.sh</code> runs the plant side, a Modbus client, a simulated PLC and an OPC UA client, in a container with the Docker or Podman you already have.</p>
 <p>Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use <code>https://</code> and <code>-k</code> in the <code>curl</code> commands, as <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/">Foundations lesson 0</a> explains.</p>
 <h2 id="modbus-or-opc-ua"><a class="anchor" href="#modbus-or-opc-ua" aria-hidden="true">#</a>Modbus or OPC UA?</h2>
@@ -64,8 +65,8 @@
 <thead>
 <tr>
 <th></th>
-<th>Modbus TCP (lessons 1, 2)</th>
-<th>OPC UA (lessons 3 to 6)</th>
+<th>Modbus TCP (lessons 1, 2, 6)</th>
+<th>OPC UA (lessons 3 to 5, 7)</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -100,6 +101,7 @@
 <li><a href="03-opcua-server/"><span class="num">3</span><strong>An OPC UA server</strong><span>Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.</span><small>60 to 120 minutes</small></a></li>
 <li><a href="04-stack-light/"><span class="num">4</span><strong>A stack light over OPC UA</strong><span>Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.</span><small>1 to 2 hours</small></a></li>
 <li><a href="05-gauge/"><span class="num">5</span><strong>A gauge over OPC UA</strong><span>Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.</span><small>1 to 2 hours</small></a></li>
+<li><a href="06-alarms/"><span class="num">6</span><strong>Camera alarms over Modbus</strong><span>Serve any of the camera&#39;s events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera&#39;s own events.</span><small>1 to 2 hours</small></a></li>
       </ol>
     </section>
     

@@ -2,6 +2,7 @@
 
     modbus.py read  CAMERA [PORT] [--once]   read lesson 1's registers every second
     modbus.py write CAMERA VALUE [PORT]      set TooHotAbove (holding register 0)
+    modbus.py alarms CAMERA [PORT] [--once]  poll lesson 6's alarms and print each change
 """
 import argparse
 import sys
@@ -46,17 +47,54 @@ def write(client, value):
         print(f"TooHotAbove is now {value} °C")
 
 
+def how_many(client):
+    """How many events the camera serves: the first address it refuses."""
+    for n in range(1, 2001):
+        if client.read_input_registers(n - 1, count=1).isError():
+            return n - 1
+    return 2000
+
+
+def alarms(client, once):
+    """Poll like a PLC: each event's state (discrete input N) and count
+    (input register N), twice a second, and print what changed."""
+    n = how_many(client)
+    if n == 0:
+        sys.exit("The camera serves no events: choose some on the app's settings page.")
+    print(f"The camera serves {n} events, at addresses 0 to {n - 1}.")
+    before = None
+    while True:
+        di = client.read_discrete_inputs(0, count=n)
+        ir = client.read_input_registers(0, count=n)
+        if di.isError() or ir.isError():
+            # The events changed on the settings page: count them again.
+            n = how_many(client)
+            before = None
+            print(f"The camera now serves {n} events.")
+            time.sleep(1)
+            continue
+        now = [(int(di.bits[i]), ir.registers[i]) for i in range(n)]
+        when = time.strftime("%H:%M:%S")
+        for i, (state, count) in enumerate(now):
+            if before is None or now[i] != before[i]:
+                print(f"{when}  address {i}: state {state}, count {count}")
+        before = now
+        if once:
+            return
+        time.sleep(0.5)
+
+
 def main():
     parser = argparse.ArgumentParser(usage=__doc__)
-    parser.add_argument("command", choices=["read", "write"])
+    parser.add_argument("command", choices=["read", "write", "alarms"])
     parser.add_argument("camera")
     parser.add_argument("rest", nargs="*")
     parser.add_argument("--once", action="store_true", help="read once and stop")
     args = parser.parse_args()
-    if args.command == "read":
+    if args.command in ("read", "alarms"):
         port = int(args.rest[0]) if args.rest else 1502
         try:
-            read(connect(args.camera, port), args.once)
+            (read if args.command == "read" else alarms)(connect(args.camera, port), args.once)
         except KeyboardInterrupt:
             pass
     else:

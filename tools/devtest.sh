@@ -183,6 +183,14 @@ for spec in "${CAMS[@]}"; do
 			check "refuses a limit off the scale" sh -c "'$plant' opcua write AlarmAbove 12 2>&1 | grep -q BadOutOfRange"
 			"$plant" opcua write AlarmAbove 8 >/dev/null
 			;;
+		ind_alarms)
+			# The default events; the hub's suite (tools/devtest/suites/ind_alarms)
+			# switches virtual inputs and, with a test screen, raises tampering.
+			plant="$(dirname "$0")/plant.sh"
+			check "lists its register map" log_has ind_alarms "Address 2: Camera tampering (count only, channel 1)"
+			check "listens on its port" log_has ind_alarms "Modbus TCP server on port 1502"
+			check "serves three events" sh -c "'$plant' alarms --once | grep -q 'serves 3 events'"
+			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1
 	done

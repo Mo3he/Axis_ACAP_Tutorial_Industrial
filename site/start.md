@@ -4,18 +4,19 @@ title: Industrial
 
 ## What you'll build
 
-Six apps that connect the camera to factory and building systems:
+Seven apps that connect the camera to factory and building systems:
 
 1. **A Modbus TCP server.** The camera as a Modbus device: a PLC reads its temperature, load and uptime, and sets a limit that switches a camera event.
 2. **A Modbus client.** The camera reads a PLC and turns a value into a camera event.
 3. **An OPC UA server.** The camera's readings and inputs in the plant's OPC UA address space.
 4. **A stack light over OPC UA.** The camera reads a machine's stack light, which lamp, steady or blinking, and serves it as a standard multi-state value, with a status that says how sure it is.
 5. **A gauge over OPC UA.** The camera reads a gauge's needle and serves it as a standard analog value, with its range and units.
-6. **Alarms.** Camera events, such as motion, inputs and tampering, as Modbus inputs and OPC UA values and events, for alarm lists.
+6. **Alarms over Modbus.** Any camera events, such as inputs, tampering or a failed disk, chosen from the camera's own list, as Modbus discrete inputs and counters.
+7. **Alarms over OPC UA.** Camera events as OPC UA values and events, for a SCADA system's alarm list.
 
 ## Before you start
 
-Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. Lessons 4 and 5 reuse the [OpenCV track](https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/).
+Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. Lessons 4 and 5 reuse the [OpenCV track](https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/), and look at the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) if you have no machine in view.
 
 You don't need a PLC. `tools/plant.sh` runs the plant side, a Modbus client, a simulated PLC and an OPC UA client, in a container with the Docker or Podman you already have.
 
@@ -23,7 +24,7 @@ Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts H
 
 ## Modbus or OPC UA?
 
-| | Modbus TCP (lessons 1, 2) | OPC UA (lessons 3 to 6) |
+| | Modbus TCP (lessons 1, 2, 6) | OPC UA (lessons 3 to 5, 7) |
 | --- | --- | --- |
 | What's on the wire | Numbers at addresses; meaning comes from a register map | Named, typed values with units and timestamps, browsable |
 | Found in | Almost every PLC, meter and drive, old and new | Newer PLCs, SCADA, MES and Industry 4.0 systems |

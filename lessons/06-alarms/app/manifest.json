@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ind_alarms",
+      "friendlyName": "Industrial 6 Alarms",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "paramConfig": [
+        { "name": "Port", "default": "1502", "type": "int:min=1024;max=65535" },
+        {
+          "name": "Events",
+          "default": "Virtual input 1|tns1:Device/tnsaxis:IO/VirtualInput|port:int=1|active;Live stream accessed|tns1:VideoSource/tnsaxis:LiveStreamAccessed||accessed;Camera tampering|tns1:VideoSource/tnsaxis:Tampering|channel:int=1|",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

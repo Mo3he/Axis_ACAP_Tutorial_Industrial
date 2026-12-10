@@ -26,8 +26,11 @@ This is the Industrial track of the [ACAP tutorials](https://github.com/Mo3he/Ax
 | [3. An OPC UA server](lessons/03-opcua-server/README.md) | Serve the camera's readings and inputs as named OPC UA variables with open62541, take a limit back, and refuse bad writes with a status code |
 | [4. A stack light over OPC UA](lessons/04-stack-light/README.md) | Read a stack light with OpenCV, steady or blinking, and serve it as a standard multi-state value with a status: Good, Uncertain or Bad |
 | [5. A gauge over OPC UA](lessons/05-gauge/README.md) | Read a dial gauge's needle and serve it as a standard analog value, with its scale, its unit as a UNECE code, and a status when the needle is off the scale or hidden |
+| [6. Camera alarms over Modbus](lessons/06-alarms/README.md) | Serve any camera events, chosen from the camera's own list, as Modbus discrete inputs and counters a polling PLC never misses |
 
-Coming in this track: camera alarms for the plant.
+Coming in this track: camera alarms over OPC UA.
+
+The vision lessons need something to look at. The track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) is a machine's panel on a phone, a tablet or a second screen, with a stack light, a pressure gauge and a display, and an Auto mode that runs a machine by itself.
 
 ## Compatibility
 
@@ -64,7 +67,7 @@ The apps are configured in the camera's web interface (**Apps -> (app) -> Settin
 
 ## Ports & security
 
-- Lesson 1 opens **TCP port 1502** (the `Port` setting) for Modbus TCP. Modbus has **no login and no encryption**: anyone who can reach the port can read the registers and change `TooHotAbove`. Use it on a closed control network, as Modbus devices are, and never expose the port to the internet.
+- Lessons 1 and 6 open **TCP port 1502** (the `Port` setting) for Modbus TCP. Modbus has **no login and no encryption**: anyone who can reach the port can read the registers, and in lesson 1 change `TooHotAbove`. Use it on a closed control network, as Modbus devices are, and never expose the port to the internet.
 - Lesson 2 connects out to the PLC at `PlcAddress` and `PlcPort` (502 by default), and listens on nothing.
 - Lessons 3 to 5 open **TCP port 4840** (the `Port` setting) for OPC UA, with security mode **None** and **anonymous** access: like Modbus, anyone who can reach the port can read the values and change `TooHotAbove` or `AlarmAbove`, and nothing is encrypted. The same rules apply: a closed control network only.
 - All apps run as the camera's unprivileged app user, never as root, which is why they use port 1502 instead of Modbus's own 502.

@@ -320,4 +320,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-The camera reads a light and a gauge. In lesson 6, coming soon, it raises alarms: the camera's own events, such as motion or a tampered view, as Modbus inputs and OPC UA values a PLC or SCADA system can act on.
+The camera reads a light and a gauge. In [lesson 6](../06-alarms/README.md) it raises alarms: any of the camera's own events, such as an input or a tampered view, as Modbus inputs a PLC can act on.
