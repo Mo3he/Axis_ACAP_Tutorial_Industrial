@@ -43,6 +43,7 @@
 #include <string>
 #include <syslog.h>
 #include <vdo-buffer.h>
+#include <vdo-channel.h>
 #include <vdo-error.h>
 #include <vdo-map.h>
 #include <vdo-stream.h>
@@ -211,15 +212,47 @@ struct Delivery {
     Reading reading;
 };
 
+// VDO gives the sizes the camera offers. Ask for the smallest one at least
+// WIDTH x HEIGHT, in the same 16:9 shape: asked for a size it doesn't offer,
+// a camera may give a much bigger one, such as 1920x1080, which takes longer
+// to look at. If the camera lists no sizes, ask for WIDTH x HEIGHT.
+static VdoPair32u choose_size(unsigned channel) {
+    VdoPair32u size          = {.w = WIDTH, .h = HEIGHT};
+    g_autoptr(GError) error  = nullptr;
+    g_autoptr(VdoChannel) ch = vdo_channel_get(channel, &error);
+    g_autoptr(VdoMap) filter = vdo_map_new();
+    vdo_map_set_uint32(filter, "format", VDO_FORMAT_YUV);
+    vdo_map_set_string(filter, "subformat", "NV12");
+    vdo_map_set_string(filter, "aspect_ratio", "16:9");
+    VdoResolutionSet* set = ch ? vdo_channel_get_resolutions(ch, filter, &error) : nullptr;
+    if (!set) {
+        syslog(LOG_WARNING, "Could not list the camera's sizes (%s); asking for %dx%d", error->message, WIDTH, HEIGHT);
+        return size;
+    }
+    guint best = 0;  // the smallest area that fits, in pixels
+    for (gsize i = 0; i < set->count; i++) {
+        VdoResolution r = set->resolutions[i];
+        if (r.width >= WIDTH && r.height >= HEIGHT && (best == 0 || r.width * r.height < best)) {
+            best   = r.width * r.height;
+            size.w = r.width;
+            size.h = r.height;
+        }
+    }
+    syslog(LOG_INFO, "The camera offers %zu sizes in 16:9; the smallest from %dx%d is %ux%u", set->count, WIDTH, HEIGHT,
+           size.w, size.h);
+    g_free(set);
+    return size;
+}
+
 // The video thread, as in lesson 4: it waits for frames, reads the gauge and
 // hands the reading to the main loop. It never touches the OPC UA server.
 static gpointer watch_video(gpointer data) {
     App& app      = *static_cast<App*>(data);
     GError* error = nullptr;
 
-    VdoMap* settings      = vdo_map_new();
-    VdoPair32u resolution = {.w = WIDTH, .h = HEIGHT};
+    VdoMap* settings = vdo_map_new();
     vdo_map_set_uint32(settings, "channel", app.camera);
+    VdoPair32u resolution = choose_size(app.camera);
     vdo_map_set_uint32(settings, "format", VDO_FORMAT_YUV);
     vdo_map_set_string(settings, "subformat", "NV12");
     vdo_map_set_pair32u(settings, "resolution", resolution);

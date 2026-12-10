@@ -42,7 +42,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Industrial</a>
-      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li class="current"><a href="../05-gauge/" aria-current="page"><span class="num">5</span>A gauge over OPC UA</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#show-it-the-gauge">Show it the gauge</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li></ol>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li class="current"><a href="../05-gauge/" aria-current="page"><span class="num">5</span>A gauge over OPC UA</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#show-it-the-gauge">Show it the gauge</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -263,6 +263,7 @@ app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSC
 <li><strong>A wide or narrow window.</strong> Change <code>WINDOW</code> to <code>(3&nbsp;*&nbsp;FPS)</code>. Hold a hand in front of the gauge for a second: which status do you see now? What&#39;s the cost?</li>
 <li><strong>A low alarm.</strong> Add <code>AlarmBelow</code> and <code>BelowAlarm</code>, like <code>AlarmAbove</code> and <code>AboveAlarm</code>. A pressure that drops can matter as much as one that climbs.</li>
 <li><strong>The instrument&#39;s range.</strong> OPC UA&#39;s <code>AnalogItemType</code> can also have an <code>InstrumentRange</code>: the range the instrument itself can show, which can be wider than <code>EURange</code>, the normal range. Add one, from two new settings.</li>
+<li><strong>A light needle.</strong> Some gauges have a light needle on a dark face, which <code>read_gauge()</code> can&#39;t see: it looks for dark rays. Add a setting that uses <code>THRESH_BINARY</code> instead of <code>THRESH_BINARY_INV</code>, as in OpenCV lesson 3&#39;s exercises. Axis&#39;s gauge reader, below, checks whether the face is dark and turns the picture around by itself: try that too.</li>
 </ol>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> shows how. Do the exercise yourself first, then try it with the assistant and compare.</p>
@@ -279,6 +280,8 @@ app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSC
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>plant.sh shows this error:
 &lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot used one pair of callbacks for both limits, telling them apart by their node, instead of a pair of their own; it works the same. <code>write&nbsp;AlarmBelow&nbsp;5</code> saved the setting, and <code>AlarmBelow&nbsp;500</code> was refused with <code>BadOutOfRange</code>.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>No needle found</code>, and the value is uncertain or <code>BadNoData</code></summary><p>The three points don&#39;t match the gauge, or the needle is too thin or too light. Click the points again on the settings page, on a fresh picture. The log says how dark the best ray was: well below 70% means the app found nothing like a needle.</p>
@@ -295,6 +298,7 @@ app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSC
 <ul>
 <li><a href="https://github.com/AxisCommunications/opc-ua-server-acap" target="_blank" rel="noopener"><code>opc-ua-server-acap</code></a>: an OPC UA server with open62541.</li>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/using-opencv" target="_blank" rel="noopener"><code>using-opencv</code></a>: building OpenCV and filtering frames with it.</li>
+<li><a href="https://github.com/AxisCommunications/opc-ua-gaugereader-acap" target="_blank" rel="noopener"><code>opc-ua-gaugereader-acap</code></a>: reads an analog gauge with video analytics, and serves the value over OPC UA.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>The camera reads a light and a gauge. In <a href="../06-alarms/">lesson 6</a> it raises alarms: any of the camera&#39;s own events, such as an input or a tampered view, as Modbus inputs a PLC can act on.</p>

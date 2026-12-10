@@ -248,6 +248,9 @@ plant.sh shows this error:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Copilot's first build failed: it made the register array five long but not the function that stores it, and fixed that from the compiler's error. On our camera register 4 read `422` (MB), and asking for 6 registers still got exception 2.
+
 ## If something goes wrong
 
 <details>

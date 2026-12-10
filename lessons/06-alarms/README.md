@@ -216,6 +216,9 @@ plant.sh shows this error:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Copilot noticed that `plant.sh alarms` counts the events by their input registers, which the new ones would break, and changed it to count discrete inputs. On our camera, virtual input 1, on for 5 seconds, read `5`, and Live stream accessed, on since the start, `15`.
+
 ## If something goes wrong
 
 <details>
@@ -251,7 +254,9 @@ It asks for more addresses than there are events. The log's `Address` lines, or 
 Axis's own example code for the parts, to compare with:
 
 - [`axevent`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent): sending and subscribing to events; `subscribe_to_events` subscribes to several, as this app does.
+- [`modbus-acap`](https://github.com/AxisCommunications/modbus-acap): sends AXIS Object Analytics events over Modbus, as a client or a server, with the libmodbus library.
+- [`opc-ua-vmd-events-acap`](https://github.com/AxisCommunications/opc-ua-vmd-events-acap): the same idea over OPC UA: the alarm states of Axis's analytics apps, such as AXIS Object Analytics, as OPC UA values.
 
 ## Next
 
-The camera's alarms reach a PLC as bits and counts. In lesson 7, coming soon, they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system's alarm list can show them as they are.
+The camera's alarms reach a PLC as bits and counts. In [lesson 7](../07-opcua-alarms/README.md), they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system's alarm list can show them as they are.

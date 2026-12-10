@@ -11,11 +11,14 @@
 #   plant.sh opcua browse [PORT]  list the camera's OPC UA nodes and values
 #   plant.sh opcua watch [PORT]   print each change, as a SCADA system sees it
 #   plant.sh opcua write NAME VALUE [PORT]  write a variable, such as TooHotAbove
+#   plant.sh opcua alarms [PORT] [--once]  lesson 7: the alarm list, then each alarm event
+#   plant.sh opcua ack NAME [PORT]  lesson 7: acknowledge an alarm
 #
 # The first run builds the image (a minute); later runs start at once.
 
 set -eu
 
+self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 cd "$(dirname "$0")/plant"
 RUNTIME=${RUNTIME:-}
 if [ -z "$RUNTIME" ]; then
@@ -30,7 +33,7 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 [ $# -ge 1 ] || {
-	sed -n '7,15p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '7,17p' "$self" | sed 's/^# \{0,1\}//'
 	exit 1
 }
 
@@ -50,7 +53,7 @@ read | write | alarms)
 opcua)
 	: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
 	[ $# -ge 1 ] || {
-		echo "Usage: plant.sh opcua browse|watch|write ..." >&2
+		echo "Usage: plant.sh opcua browse|watch|write|alarms|ack ..." >&2
 		exit 1
 	}
 	sub=$1

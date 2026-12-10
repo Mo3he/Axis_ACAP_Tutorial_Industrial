@@ -27,8 +27,7 @@ This is the Industrial track of the [ACAP tutorials](https://github.com/Mo3he/Ax
 | [4. A stack light over OPC UA](lessons/04-stack-light/README.md) | Read a stack light with OpenCV, steady or blinking, and serve it as a standard multi-state value with a status: Good, Uncertain or Bad |
 | [5. A gauge over OPC UA](lessons/05-gauge/README.md) | Read a dial gauge's needle and serve it as a standard analog value, with its scale, its unit as a UNECE code, and a status when the needle is off the scale or hidden |
 | [6. Camera alarms over Modbus](lessons/06-alarms/README.md) | Serve any camera events, chosen from the camera's own list, as Modbus discrete inputs and counters a polling PLC never misses |
-
-Coming in this track: camera alarms over OPC UA.
+| [7. Camera alarms over OPC UA](lessons/07-opcua-alarms/README.md) | Serve camera events as OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system's alarm list until an operator acknowledges them |
 
 The vision lessons need something to look at. The track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) is a machine's panel on a phone, a tablet or a second screen, with a stack light, a pressure gauge and a display, and an Auto mode that runs a machine by itself.
 

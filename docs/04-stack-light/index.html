@@ -42,7 +42,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Industrial</a>
-      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li class="current"><a href="../04-stack-light/" aria-current="page"><span class="num">4</span>A stack light over OPC UA</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#show-it-the-lamps">Show it the lamps</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li></ol>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li class="current"><a href="../04-stack-light/" aria-current="page"><span class="num">4</span>A stack light over OPC UA</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#show-it-the-lamps">Show it the lamps</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li><a href="../06-alarms/"><span class="num">6</span>Camera alarms over Modbus</a></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -174,11 +174,12 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <figure><img src="images/page.webp?v=582033c6d8" alt="The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower&#39;s three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp." loading="lazy"></figure>
 <p>The names <code>red</code>, <code>amber</code> (or <code>orange</code>), <code>yellow</code>, <code>green</code>, <code>blue</code> and <code>white</code> are colors the app can check. Any other name, such as <code>stop</code>, works too, without the color check.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1029767]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
-ind_light[1029767]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
-ind_light[1029767]: Camera 1, frames: 1920x1080 NV12
-ind_light[1029767]: Stack light: green, steady (good)</code></pre></div>
-<p>The app asks for 640x360 frames. AXIS OS 11 may give bigger ones, as on this AXIS P1465-LE, which is fine: the boxes are in percent of the picture.</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_light[1279111]: OPC UA server at opc.tcp://&lt;camera&gt;:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
+ind_light[1279111]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
+ind_light[1279111]: The camera offers 2 sizes in 16:9; the smallest from 640x360 is 1920x1080
+ind_light[1279111]: Camera 1, frames: 1920x1080 NV12
+ind_light[1279111]: Stack light: green, steady (good)</code></pre></div>
+<p>The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on this AXIS P1465-LE, with AXIS OS 11.11, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.</p>
 <p>Browse it, as in lesson 3:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua browse</code></pre></div>
@@ -258,7 +259,7 @@ cv::cvtColor(pixel, hsv, cv::COLOR_BGR2HSV);</code></pre></div>
 <p>5 frames a second sees blinks up to about 2.5 a second; 4 seconds catches slow ones, down to one flash every 2 seconds. The cost is that a blink that stops is seen up to 4 seconds late.</p>
 <h3 id="6-checking-the-color"><a class="anchor" href="#6-checking-the-color" aria-hidden="true">#</a>6. Checking the color</h3>
 <p>Position says which lamp is lit; color checks it. <code>color_fits()</code> has a wide range of hues for each name: red is 330 to 40 degrees, because <strong>a bright red lamp looks orange to a camera</strong>, around 30 degrees. The check catches a clearly wrong color, such as boxes in the wrong order, not a shade.</p>
-<p>It only uses frames where the lamp isn&#39;t <strong>clipped</strong>: when two of the camera&#39;s colors reach the top, a red lamp looks yellow and any lamp white, whatever its color. If every frame is clipped, the app can&#39;t tell, and doesn&#39;t say the color is wrong. The fix for that is the camera&#39;s exposure, or less light on the lamp, not the code.</p>
+<p>Bright pixels can be <strong>clipped</strong>: when two of the camera&#39;s colors reach the top, a red lamp looks yellow there, and any lamp white, whatever its color. So <code>measure()</code> counts them, and takes the lamp&#39;s color from the other pixels only. If most of a lamp is clipped, the frame isn&#39;t used for the color check at all. If every frame is clipped, the app can&#39;t tell, and doesn&#39;t say the color is wrong. The fix for that is the camera&#39;s exposure, or less light on the lamp, not the code.</p>
 <h3 id="7-a-standard-multi-state-value"><a class="anchor" href="#7-a-standard-multi-state-value" aria-hidden="true">#</a>7. A standard multi-state value</h3>
 <p><code>State</code> is added with the standard type <code>MultiStateDiscreteType</code>. The server adds its <code>EnumStrings</code> property by itself, and <code>name_states()</code> fills in the names:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>UA_QualifiedName property   = UA_QUALIFIEDNAME(0, text(&quot;EnumStrings&quot;));
@@ -296,6 +297,8 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>plant.sh shows this error:
 &lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot also published SecondsInState once a second between frames, so it counts while nothing changes. In front of the control panel it counted 9, then 13 on green, and started again at 0 for red, and again when red started to blink.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The state stays <code>off</code> while a lamp is lit</summary><p>The lit lamp isn&#39;t 1.5 times brighter than the others in the camera&#39;s picture. Check that each box is inside its lamp, on the settings page. In a very bright room, or with lamps that are dim when lit, lower <em>A lit lamp is at least this many times brighter</em> to 1.3. The <code>Contrast</code> variable shows how much brighter the lit lamp is.</p>
@@ -312,6 +315,7 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);</code></pre></div>
 <ul>
 <li><a href="https://github.com/AxisCommunications/opc-ua-server-acap" target="_blank" rel="noopener"><code>opc-ua-server-acap</code></a>: an OPC UA server with open62541.</li>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/using-opencv" target="_blank" rel="noopener"><code>using-opencv</code></a>: building OpenCV and filtering frames with it.</li>
+<li><a href="https://github.com/AxisCommunications/opc-ua-colorchecker-acap" target="_blank" rel="noopener"><code>opc-ua-colorchecker-acap</code></a>: checks whether an area of the view has a color, and serves the answer over OPC UA, as a Boolean.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>The camera reads a light, a state. In <a href="../05-gauge/">lesson 5</a> it reads a number: a gauge&#39;s needle, served as a standard OPC UA analog value, with its range and unit.</p>

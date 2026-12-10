@@ -42,7 +42,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">Industrial</a>
-      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li class="current"><a href="../06-alarms/" aria-current="page"><span class="num">6</span>Camera alarms over Modbus</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#read-it-like-a-plc">Read it like a PLC</a></li><li><a href="#choose-your-own-events">Choose your own events</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-modbus-server/"><span class="num">1</span>A Modbus TCP server</a></li><li><a href="../02-modbus-client/"><span class="num">2</span>A Modbus client</a></li><li><a href="../03-opcua-server/"><span class="num">3</span>An OPC UA server</a></li><li><a href="../04-stack-light/"><span class="num">4</span>A stack light over OPC UA</a></li><li><a href="../05-gauge/"><span class="num">5</span>A gauge over OPC UA</a></li><li class="current"><a href="../06-alarms/" aria-current="page"><span class="num">6</span>Camera alarms over Modbus</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#read-it-like-a-plc">Read it like a PLC</a></li><li><a href="#choose-your-own-events">Choose your own events</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../07-opcua-alarms/"><span class="num">7</span>Camera alarms over OPC UA</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -222,6 +222,8 @@ ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>plant.sh shows this error:
 &lt;paste the lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot noticed that <code>plant.sh&nbsp;alarms</code> counts the events by their input registers, which the new ones would break, and changed it to count discrete inputs. On our camera, virtual input 1, on for 5 seconds, read <code>5</code>, and Live stream accessed, on since the start, <code>15</code>.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not listen on port 1502</code></summary><p>Lesson 1&#39;s app, or something else on the device, already uses the port. Stop it with <code>cam.sh&nbsp;stop&nbsp;ind_modbus</code>, or set <code>Port</code> to another number. The app keeps running and listens on the new port at once.</p>
@@ -235,13 +237,15 @@ ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: sending and subscribing to events; <code>subscribe_to_events</code> subscribes to several, as this app does.</li>
+<li><a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a>: sends AXIS Object Analytics events over Modbus, as a client or a server, with the libmodbus library.</li>
+<li><a href="https://github.com/AxisCommunications/opc-ua-vmd-events-acap" target="_blank" rel="noopener"><code>opc-ua-vmd-events-acap</code></a>: the same idea over OPC UA: the alarm states of Axis&#39;s analytics apps, such as AXIS Object Analytics, as OPC UA values.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera&#39;s alarms reach a PLC as bits and counts. In lesson 7, coming soon, they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system&#39;s alarm list can show them as they are.</p>
+<p>The camera&#39;s alarms reach a PLC as bits and counts. In <a href="../07-opcua-alarms/">lesson 7</a>, they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system&#39;s alarm list can show them as they are.</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../05-gauge/"><small>Previous</small>A gauge over OPC UA</a>
-        <span></span>
+        <a class="next" href="../07-opcua-alarms/"><small>Next</small>Camera alarms over OPC UA</a>
       </nav>
     </article>
   </main>

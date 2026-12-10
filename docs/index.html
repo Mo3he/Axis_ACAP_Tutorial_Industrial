@@ -54,7 +54,7 @@
 <li><strong>A stack light over OPC UA.</strong> The camera reads a machine&#39;s stack light, which lamp, steady or blinking, and serves it as a standard multi-state value, with a status that says how sure it is.</li>
 <li><strong>A gauge over OPC UA.</strong> The camera reads a gauge&#39;s needle and serves it as a standard analog value, with its range and units.</li>
 <li><strong>Alarms over Modbus.</strong> Any camera events, such as inputs, tampering or a failed disk, chosen from the camera&#39;s own list, as Modbus discrete inputs and counters.</li>
-<li><strong>Alarms over OPC UA.</strong> Camera events as OPC UA values and events, for a SCADA system&#39;s alarm list.</li>
+<li><strong>Alarms over OPC UA.</strong> Camera events as OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</li>
 </ol>
 <h2 id="before-you-start"><a class="anchor" href="#before-you-start" aria-hidden="true">#</a>Before you start</h2>
 <p>Do <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Foundations lessons</a> 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, <code>build.sh</code>, <code>cam.sh</code> and <code>camera.env</code>, and builds on settings and events. Lessons 4 and 5 reuse the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/">OpenCV track</a>, and look at the track&#39;s <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/">control panel</a> if you have no machine in view.</p>
@@ -102,6 +102,7 @@
 <li><a href="04-stack-light/"><span class="num">4</span><strong>A stack light over OPC UA</strong><span>Read a machine&#39;s stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.</span><small>1 to 2 hours</small></a></li>
 <li><a href="05-gauge/"><span class="num">5</span><strong>A gauge over OPC UA</strong><span>Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.</span><small>1 to 2 hours</small></a></li>
 <li><a href="06-alarms/"><span class="num">6</span><strong>Camera alarms over Modbus</strong><span>Serve any of the camera&#39;s events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera&#39;s own events.</span><small>1 to 2 hours</small></a></li>
+<li><a href="07-opcua-alarms/"><span class="num">7</span><strong>Camera alarms over OPC UA</strong><span>Serve the camera&#39;s events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system&#39;s alarm list until an operator acknowledges them.</span><small>1 to 2 hours</small></a></li>
       </ol>
     </section>
     

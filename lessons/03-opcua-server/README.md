@@ -285,6 +285,9 @@ plant.sh shows this error:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Copilot's change was small and correct: `plant.sh opcua browse` showed `Camera/FreeMemory  Double  408.48`, and writing it was refused with `BadNotWritable`.
+
 ## If something goes wrong
 
 <details>
@@ -327,6 +330,7 @@ The camera has no digital inputs, or they haven't reported yet. They appear when
 Axis's own example code for the same thing, to compare with:
 
 - [`opc-ua-server-acap`](https://github.com/AxisCommunications/opc-ua-server-acap): an OPC UA server with open62541, that serves the temperature and the I/O ports, read over D-Bus.
+- [`opc-ua-plugin-server`](https://github.com/AxisCommunications/opc-ua-plugin-server): a framework for OPC UA server apps, with plugins for the I/O ports, virtual inputs, thermal cameras and OPC UA events.
 
 ## Next
 

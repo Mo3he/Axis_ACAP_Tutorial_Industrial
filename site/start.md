@@ -12,7 +12,7 @@ Seven apps that connect the camera to factory and building systems:
 4. **A stack light over OPC UA.** The camera reads a machine's stack light, which lamp, steady or blinking, and serves it as a standard multi-state value, with a status that says how sure it is.
 5. **A gauge over OPC UA.** The camera reads a gauge's needle and serves it as a standard analog value, with its range and units.
 6. **Alarms over Modbus.** Any camera events, such as inputs, tampering or a failed disk, chosen from the camera's own list, as Modbus discrete inputs and counters.
-7. **Alarms over OPC UA.** Camera events as OPC UA values and events, for a SCADA system's alarm list.
+7. **Alarms over OPC UA.** Camera events as OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system's alarm list until an operator acknowledges them.
 
 ## Before you start
 

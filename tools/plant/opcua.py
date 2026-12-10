@@ -3,6 +3,8 @@
     opcua.py browse CAMERA [PORT]          list the server's nodes and values
     opcua.py watch  CAMERA [PORT]          subscribe, and print each change
     opcua.py write  CAMERA NAME VALUE [PORT]  write a variable, such as TooHotAbove
+    opcua.py alarms CAMERA [PORT] [--once]  the alarm list, then each alarm event
+    opcua.py ack    CAMERA NAME [PORT]     acknowledge an alarm, as an operator does
 
 It finds the nodes by browsing from Objects, so it works with any server, not
 only the lessons' apps.
@@ -74,6 +76,18 @@ async def browse(client):
         print(f"{path:{wide}} {kind_name:{kind}} {value:>10}  {rest}")
 
 
+async def until_lost(client):
+    """Waits, checking once a second that the camera still answers. If it
+    doesn't, such as when the app restarts, there is nothing more to see."""
+    state = client.get_node(ua.ObjectIds.Server_ServerStatus_State)
+    while True:
+        await asyncio.sleep(1)
+        try:
+            await state.read_value()
+        except (ConnectionError, OSError, asyncio.TimeoutError, ua.UaError):
+            sys.exit("Lost the connection to the camera. Did the app restart? Run the command again.")
+
+
 class Printer:
     def __init__(self, names):
         self.names = names
@@ -93,8 +107,7 @@ async def watch(client):
     subscription = await client.create_subscription(500, Printer(names))
     await subscription.subscribe_data_change([node for _, node in found])
     print(f"Watching {len(found)} variables; Ctrl+C stops.")
-    while True:
-        await asyncio.sleep(1)
+    await until_lost(client)
 
 
 async def write(client, name, text):
@@ -112,18 +125,97 @@ async def write(client, name, text):
     print(f"{name} is now {show(await node.read_value())}")
 
 
+# The alarm fields to ask for. Each event of an alarm (a condition) carries
+# them; the last one is the alarm's own node, which Acknowledge is called on.
+ALARM_FIELDS = ["EventId", "Time", "Message", "Severity", "Retain", "ActiveState/Id", "AckedState/Id"]
+
+
+def alarm_filter():
+    f = ua.EventFilter()
+    clauses = [(ua.ObjectIds.BaseEventType, path, ua.AttributeIds.Value) for path in ALARM_FIELDS]
+    clauses += [(ua.ObjectIds.ConditionType, "ConditionName", ua.AttributeIds.Value),
+                (ua.ObjectIds.ConditionType, "", ua.AttributeIds.NodeId)]
+    for type_id, path, attribute in clauses:
+        f.SelectClauses.append(ua.SimpleAttributeOperand(
+            TypeDefinitionId=ua.NodeId(type_id), AttributeId=attribute,
+            BrowsePath=[ua.QualifiedName(p, 0) for p in path.split("/") if p]))
+    return f
+
+
+class Alarms:
+    """The latest event of each alarm, by name; prints each one if asked."""
+
+    def __init__(self, show):
+        self.latest = {}
+        self.show = show
+
+    def event_notification(self, event):
+        name = getattr(event, "ConditionName", None)
+        if not name:  # the start and end marks of a refresh
+            return
+        self.latest[name] = event
+        if self.show:
+            active, acked = getattr(event, "ActiveState/Id"), getattr(event, "AckedState/Id")
+            state = ("ACTIVE" if active else "inactive") + (", acknowledged" if acked else ", not acknowledged")
+            listed = "" if event.Retain else "  (off the list)"
+            when = event.Time.strftime("%H:%M:%S UTC") if event.Time else "--:--:--"
+            print(f"{when}  {name}  severity {event.Severity}  {state}  {event.Message.Text!r}{listed}", flush=True)
+
+
+async def subscribe_alarms(client, handler):
+    subscription = await client.create_subscription(200, handler)
+    await subscription.subscribe_events(client.nodes.server, ua.ObjectIds.OffNormalAlarmType, evfilter=alarm_filter())
+    # ConditionRefresh: the server sends the alarms on its list again, so a
+    # client that has just connected knows them.
+    await client.get_node(ua.ObjectIds.ConditionType).call_method(
+        ua.NodeId(ua.ObjectIds.ConditionType_ConditionRefresh),
+        ua.Variant(subscription.subscription_id, ua.VariantType.UInt32))
+    await asyncio.sleep(1)
+
+
+async def alarms(client, once):
+    handler = Alarms(show=True)
+    print("The alarms on the list now:")
+    await subscribe_alarms(client, handler)
+    if not handler.latest:
+        print("  (none)")
+    if once:
+        return
+    print("Watching for alarm events; Ctrl+C stops.")
+    await until_lost(client)
+
+
+async def acknowledge(client, name):
+    handler = Alarms(show=False)
+    await subscribe_alarms(client, handler)
+    event = handler.latest.get(name)
+    if event is None:
+        names = ", ".join(handler.latest) or "none"
+        sys.exit(f"No alarm named {name} on the list (on the list: {names}).")
+    try:
+        await client.get_node(event.NodeId).call_method(
+            ua.NodeId(ua.ObjectIds.AcknowledgeableConditionType_Acknowledge),
+            ua.Variant(event.EventId, ua.VariantType.ByteString), ua.LocalizedText("Acknowledged from plant.sh"))
+    except ua.UaStatusCodeError as error:
+        sys.exit(f"The camera said no: {type(error).__name__}, {error}")
+    print(f"{name} acknowledged")
+
+
 async def main():
-    logging.getLogger("asyncua").setLevel(logging.ERROR)  # it notes routine details as warnings
+    logging.getLogger("asyncua").setLevel(logging.CRITICAL)  # until_lost() says what matters
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["browse", "watch", "write"])
+    parser.add_argument("command", choices=["browse", "watch", "write", "alarms", "ack"])
     parser.add_argument("camera")
     parser.add_argument("rest", nargs="*")
+    parser.add_argument("--once", action="store_true", help="alarms: show the list, then stop")
     args = parser.parse_args()
     rest = args.rest
     if args.command == "write" and len(rest) < 2:
         sys.exit("Usage: write NAME VALUE [PORT]")
-    port = rest[2] if args.command == "write" and len(rest) > 2 else (
-        rest[0] if args.command != "write" and rest else "4840")
+    if args.command == "ack" and not rest:
+        sys.exit("Usage: ack NAME [PORT]")
+    after = {"write": 2, "ack": 1}.get(args.command, 0)  # the arguments before PORT
+    port = rest[after] if len(rest) > after else "4840"
     url = f"opc.tcp://{args.camera}:{port}"
     try:
         async with Client(url, timeout=5) as client:
@@ -131,6 +223,10 @@ async def main():
                 await browse(client)
             elif args.command == "watch":
                 await watch(client)
+            elif args.command == "alarms":
+                await alarms(client, args.once)
+            elif args.command == "ack":
+                await acknowledge(client, rest[0])
             else:
                 await write(client, rest[0], rest[1])
     except (OSError, asyncio.TimeoutError) as error:

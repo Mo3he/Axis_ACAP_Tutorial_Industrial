@@ -40,6 +40,7 @@
 #include <string>
 #include <syslog.h>
 #include <vdo-buffer.h>
+#include <vdo-channel.h>
 #include <vdo-error.h>
 #include <vdo-map.h>
 #include <vdo-stream.h>
@@ -142,19 +143,26 @@ static void measure(const cv::Mat& gray, const cv::Mat& uv, cv::Rect box, double
     cv::cvtColorTwoPlane(gray(box), uv(cv::Rect(box.x / 2, box.y / 2, box.width / 2, box.height / 2)), bgr,
                          cv::COLOR_YUV2BGR_NV12);
     cv::Scalar mean = cv::mean(bgr);
-    // The average color, as hue, saturation and value; OpenCV gives the hue
-    // in degrees for a picture of floats.
-    cv::Mat3f pixel(1, 1, cv::Vec3f(mean[0] / 255, mean[1] / 255, mean[2] / 255));
+    *brightness     = std::max({mean[0], mean[1], mean[2]});
+
+    // Pixels too bright for the camera: when two of a pixel's channels reach
+    // the top, a red lamp looks yellow there, and any lamp white. One alone
+    // keeps the hue. The color is taken from the other pixels; with most of
+    // the lamp clipped, it can't be told.
+    std::vector<cv::Mat> channels;
+    cv::split(bgr, channels);
+    cv::Mat high     = (channels[0] >= 250) / 255 + (channels[1] >= 250) / 255 + (channels[2] >= 250) / 255;
+    cv::Mat fine     = high < 2;  // 255 where the pixel isn't clipped
+    *clipped         = cv::countNonZero(fine) < static_cast<int>(bgr.total()) / 2;
+    cv::Scalar color = cv::countNonZero(fine) ? cv::mean(bgr, fine) : mean;
+
+    // The color as hue, saturation and value; OpenCV gives the hue in degrees
+    // for a picture of floats.
+    cv::Mat3f pixel(1, 1, cv::Vec3f(color[0] / 255, color[1] / 255, color[2] / 255));
     cv::Mat3f hsv;
     cv::cvtColor(pixel, hsv, cv::COLOR_BGR2HSV);
     *hue        = hsv(0, 0)[0];
     *saturation = hsv(0, 0)[1];  // 0 is gray, 1 a pure color
-    *brightness = std::max({mean[0], mean[1], mean[2]});
-    // A lamp too bright for the camera: when two channels reach the top, a
-    // red lamp looks yellow, and any lamp white. One alone keeps the hue.
-    double channels[3] = {mean[0], mean[1], mean[2]};
-    std::sort(channels, channels + 3);
-    *clipped = channels[1] >= 250;
 }
 
 struct Delivery {
@@ -165,6 +173,38 @@ struct Delivery {
 static gboolean on_sample(gpointer data);
 static gboolean on_video_gone(gpointer data);
 
+// VDO gives the sizes the camera offers. Ask for the smallest one at least
+// WIDTH x HEIGHT, in the same 16:9 shape: asked for a size it doesn't offer,
+// a camera may give a much bigger one, such as 1920x1080, which takes longer
+// to look at. If the camera lists no sizes, ask for WIDTH x HEIGHT.
+static VdoPair32u choose_size(unsigned channel) {
+    VdoPair32u size          = {.w = WIDTH, .h = HEIGHT};
+    g_autoptr(GError) error  = nullptr;
+    g_autoptr(VdoChannel) ch = vdo_channel_get(channel, &error);
+    g_autoptr(VdoMap) filter = vdo_map_new();
+    vdo_map_set_uint32(filter, "format", VDO_FORMAT_YUV);
+    vdo_map_set_string(filter, "subformat", "NV12");
+    vdo_map_set_string(filter, "aspect_ratio", "16:9");
+    VdoResolutionSet* set = ch ? vdo_channel_get_resolutions(ch, filter, &error) : nullptr;
+    if (!set) {
+        syslog(LOG_WARNING, "Could not list the camera's sizes (%s); asking for %dx%d", error->message, WIDTH, HEIGHT);
+        return size;
+    }
+    guint best = 0;  // the smallest area that fits, in pixels
+    for (gsize i = 0; i < set->count; i++) {
+        VdoResolution r = set->resolutions[i];
+        if (r.width >= WIDTH && r.height >= HEIGHT && (best == 0 || r.width * r.height < best)) {
+            best   = r.width * r.height;
+            size.w = r.width;
+            size.h = r.height;
+        }
+    }
+    syslog(LOG_INFO, "The camera offers %zu sizes in 16:9; the smallest from %dx%d is %ux%u", set->count, WIDTH, HEIGHT,
+           size.w, size.h);
+    g_free(set);
+    return size;
+}
+
 // The video thread: it waits for frames, which blocks, so it has a thread of
 // its own, as lesson 2's PLC poller does. It measures each lamp and hands
 // the numbers to the main loop; it never touches the OPC UA server.
@@ -172,9 +212,9 @@ static gpointer watch_video(gpointer data) {
     App& app      = *static_cast<App*>(data);
     GError* error = nullptr;
 
-    VdoMap* settings      = vdo_map_new();
-    VdoPair32u resolution = {.w = WIDTH, .h = HEIGHT};
+    VdoMap* settings = vdo_map_new();
     vdo_map_set_uint32(settings, "channel", app.camera);
+    VdoPair32u resolution = choose_size(app.camera);
     vdo_map_set_uint32(settings, "format", VDO_FORMAT_YUV);
     vdo_map_set_string(settings, "subformat", "NV12");
     vdo_map_set_pair32u(settings, "resolution", resolution);

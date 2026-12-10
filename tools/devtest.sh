@@ -191,6 +191,14 @@ for spec in "${CAMS[@]}"; do
 			check "listens on its port" log_has ind_alarms "Modbus TCP server on port 1502"
 			check "serves three events" sh -c "'$plant' alarms --once | grep -q 'serves 3 events'"
 			;;
+		ind_uaalarms)
+			# The default events; the hub's suite (tools/devtest/suites/ind_uaalarms)
+			# raises, ends and acknowledges alarms and, with a test screen, tampering.
+			plant="$(dirname "$0")/plant.sh"
+			check "lists its alarms" log_has ind_uaalarms "Alarm: Camera tampering (severity 800, happens)"
+			check "listens on its port" log_has ind_uaalarms "OPC UA server at opc.tcp://<camera>:4840"
+			check "serves the alarm list" sh -c "'$plant' opcua alarms --once | grep -q 'The alarms on the list now'"
+			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1
 	done

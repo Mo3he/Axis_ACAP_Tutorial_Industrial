@@ -256,6 +256,9 @@ The app logs this:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Copilot sent the event from `on_result()`, and on our camera PLC lost went on when the simulated PLC stopped, and off when it started again. But it also went on when the PLC refused a register (exception 2), which the second check above catches.
+
 ## If something goes wrong
 
 <details>

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Industrial 7 OPC UA alarms</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 50rem;
+        margin: auto;
+      }
+      section {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1.2rem;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        margin-top: 0;
+      }
+      h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1.1rem;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      label {
+        display: block;
+        margin: 0.8rem 0 0.2rem;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+      }
+      input,
+      select {
+        background: var(--bg);
+        color: var(--ink);
+        max-width: 100%;
+      }
+      #event {
+        width: 100%;
+      }
+      #name {
+        width: 20rem;
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        cursor: pointer;
+        margin: 0.8rem 0.4rem 0 0;
+      }
+      button.plain {
+        background: transparent;
+        color: var(--accent);
+        margin: 0;
+        padding: 0.2rem 0.5rem;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.4rem 0.5rem;
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+      }
+      td.buttons {
+        white-space: nowrap;
+        width: 1%;
+      }
+      code {
+        font-size: 0.85rem;
+      }
+      pre {
+        margin: 0;
+        white-space: pre-wrap;
+        font-size: 0.85rem;
+      }
+      #error {
+        color: #c62828;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Industrial 7 OPC UA alarms</h1>
+      <section>
+        <h2>Choose an event</h2>
+        <p class="muted" id="loading">Asking the camera for its events...</p>
+        <label for="event">Event</label>
+        <select id="event"></select>
+        <div id="sourceRow">
+          <label for="source" id="sourceLabel">Source</label>
+          <select id="source"></select>
+          <input id="sourceText" placeholder="any" />
+        </div>
+        <label for="name">Name, as the operator will see it</label>
+        <input id="name" />
+        <label for="severity">Severity</label>
+        <select id="severity">
+          <option value="200">Low (200)</option>
+          <option value="500" selected>Medium (500)</option>
+          <option value="800">High (800)</option>
+        </select>
+        <p class="muted" id="kind"></p>
+        <button id="add" type="button">Add</button>
+      </section>
+      <section>
+        <h2>The chosen events</h2>
+        <p class="muted">
+          Each event is an alarm of the Camera object in the OPC UA server. An event with a state raises its alarm while
+          it is on; one with no state raises it and ends it at once. The operator acknowledges each alarm.
+        </p>
+        <table>
+          <thead>
+            <tr><th>Name</th><th>Severity</th><th>Kind</th><th></th></tr>
+          </thead>
+          <tbody id="chosen"></tbody>
+        </table>
+        <button id="save" type="button">Save</button>
+      </section>
+      <section>
+        <p class="muted">The app's latest log lines</p>
+        <pre id="log">...</pre>
+      </section>
+      <p id="error"></p>
+    </main>
+    <script>
+      // This page talks to the camera's own APIs, as in Foundations lesson 2:
+      // param.cgi for the settings, the event service (/vapix/services) for
+      // the list of events, systemlog.cgi for the log.
+      const APP = "ind_uaalarms";
+      const AEV = "http://www.axis.com/vapix/ws/event1";
+      const WSTOP = "http://docs.oasis-open.org/wsn/t-1";
+      const $ = (id) => document.getElementById(id);
+      let events = []; // the camera's events: {title, topic, source, values, state}
+      let chosen = []; // {name, topic, source, state, severity}: one entry of the Events setting each
+
+      async function getParams() {
+        const response = await fetch(`/axis-cgi/param.cgi?action=list&group=root.${APP}`);
+        const params = {};
+        for (const line of (await response.text()).split("\n")) {
+          const match = line.match(/^root\.[^.]+\.([^=]+)=(.*)$/);
+          if (match) params[match[1]] = match[2];
+        }
+        return params;
+      }
+
+      async function setParams(values) {
+        const query = new URLSearchParams({ action: "update" });
+        for (const [name, value] of Object.entries(values)) query.append(`root.${APP}.${name}`, value);
+        const text = await (await fetch(`/axis-cgi/param.cgi?${query}`)).text();
+        if (!text.startsWith("OK")) throw new Error(text);
+      }
+
+      // The XML types of event values, as the app's types.
+      function typeOf(xsd) {
+        if (/int|long|short/i.test(xsd)) return "int";
+        if (/boolean/i.test(xsd)) return "bool";
+        if (/double|float|decimal/i.test(xsd)) return "double";
+        return "string";
+      }
+
+      // Ask the camera which events it has: the same list its rule editor
+      // shows. Each event is an element marked as a topic; its path from the
+      // top is the topic, such as tns1:Device/tnsaxis:IO/VirtualInput. A
+      // level without a namespace has its parent's, so it's written without.
+      async function loadEvents() {
+        const body =
+          '<?xml version="1.0" encoding="utf-8"?><soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" ' +
+          'xmlns:aev="http://www.axis.com/vapix/ws/event1"><soap:Body><aev:GetEventInstances/></soap:Body></soap:Envelope>';
+        const response = await fetch("/vapix/services", {
+          method: "POST",
+          headers: { "Content-Type": "application/soap+xml" },
+          body,
+        });
+        const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+        const topics = xml.getElementsByTagNameNS(WSTOP, "TopicSet")[0];
+        if (!topics) throw new Error("the camera's answer has no events");
+        const found = [];
+        const walk = (element, path, titles) => {
+          for (const child of element.children) {
+            if (child.namespaceURI === AEV) continue;
+            const prefix = child.prefix || (path.length ? path[path.length - 1].ns : "");
+            const here = [...path, { ns: prefix, name: child.localName, own: Boolean(child.prefix) }];
+            const title = [...titles, child.getAttributeNS(AEV, "NiceName") || child.localName];
+            if (child.getAttributeNS(WSTOP, "topic") === "true") {
+              const message = [...child.children].find((c) => c.namespaceURI === AEV && c.localName === "MessageInstance");
+              const items = (part) => {
+                const group = message && [...message.children].find((c) => c.localName === part);
+                return group ? [...group.children].filter((c) => c.localName === "SimpleItemInstance") : [];
+              };
+              const source = items("SourceInstance")[0];
+              // A state the app can serve as a bit: a true/false property.
+              const state = items("DataInstance").find(
+                (d) => d.getAttribute("isPropertyState") === "true" && typeOf(d.getAttribute("Type")) === "bool"
+              );
+              found.push({
+                title: title.join(" / "),
+                topic: here.map((l) => (l.own ? `${l.ns}:${l.name}` : l.name)).join("/"),
+                source: source && {
+                  key: source.getAttribute("Name"),
+                  title: source.getAttributeNS(AEV, "NiceName") || source.getAttribute("Name"),
+                  type: typeOf(source.getAttribute("Type")),
+                },
+                // Some cameras list their own "Any", such as port -1: the
+                // page's own Any (no filter) does that.
+                values: source
+                  ? [...source.children]
+                      .map((v) => ({ value: v.textContent, title: v.getAttributeNS(AEV, "NiceName") || v.textContent }))
+                      .filter((v) => v.title.toLowerCase() !== "any")
+                  : [],
+                state: state ? state.getAttribute("Name") : "",
+              });
+            }
+            walk(child, here, title);
+          }
+        };
+        walk(topics, [], []);
+        return found.sort((a, b) => a.title.localeCompare(b.title));
+      }
+
+      function showEvent() {
+        const event = events[$("event").value];
+        if (!event) return;
+        $("sourceRow").hidden = !event.source;
+        if (event.source) {
+          $("sourceLabel").textContent = event.source.title;
+          const values = event.values.sort((a, b) => a.value.localeCompare(b.value, undefined, { numeric: true }));
+          $("source").hidden = values.length === 0;
+          $("sourceText").hidden = values.length > 0;
+          $("source").replaceChildren(
+            new Option("Any", ""),
+            ...values.map((v) => new Option(v.title === v.value ? v.value : `${v.title} (${v.value})`, v.value))
+          );
+          if (values.length) $("source").value = values[0].value;
+          $("sourceText").value = "";
+        }
+        $("kind").textContent = event.state
+          ? "This event has a state: its alarm is active while the event is on."
+          : "This event only happens, with no state: its alarm is raised and ended at once, and waits to be acknowledged.";
+        nameIt();
+      }
+
+      function sourceValue() {
+        const event = events[$("event").value];
+        if (!event.source) return "";
+        return event.values.length ? $("source").value : $("sourceText").value.trim();
+      }
+
+      function nameIt() {
+        const event = events[$("event").value];
+        const value = sourceValue();
+        const last = event.title.split(" / ").pop();
+        // The camera's own name for the source, such as "Port 1", where it has one.
+        const named = event.values.find((v) => v.value === value && v.title !== v.value);
+        $("name").value = !value ? last : named ? `${last}, ${named.title}` : `${last} ${value}`;
+      }
+
+      // OPC UA severities run from 1 to 1000.
+      function severityName(value) {
+        const n = Number(value);
+        return n >= 700 ? `High (${n})` : n >= 400 ? `Medium (${n})` : `Low (${n})`;
+      }
+
+      function showChosen() {
+        $("chosen").replaceChildren(
+          ...chosen.map((entry, i) => {
+            const row = document.createElement("tr");
+            const cell = (text, cls) => {
+              const td = document.createElement("td");
+              td.textContent = text;
+              if (cls) td.className = cls;
+              row.append(td);
+              return td;
+            };
+            const name = cell(entry.name);
+            const topic = document.createElement("div");
+            const code = document.createElement("code");
+            code.textContent = entry.topic + (entry.source ? ` ${entry.source}` : "");
+            topic.className = "muted";
+            topic.append(code);
+            name.append(topic);
+            cell(severityName(entry.severity));
+            cell(entry.state ? "active while the event is on" : "raised and ended at once");
+            const buttons = cell("", "buttons");
+            for (const [label, move] of [["Up", -1], ["Down", 1], ["Remove", 0]]) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "plain";
+              button.textContent = label;
+              button.onclick = () => {
+                if (move === 0) chosen.splice(i, 1);
+                else if (chosen[i + move]) [chosen[i], chosen[i + move]] = [chosen[i + move], chosen[i]];
+                showChosen();
+              };
+              buttons.append(button);
+            }
+            return row;
+          })
+        );
+      }
+
+      $("event").onchange = showEvent;
+      $("source").onchange = nameIt;
+      $("sourceText").oninput = nameIt;
+      $("add").onclick = () => {
+        const event = events[$("event").value];
+        if (!event) return;
+        // "|" and ";" separate the setting's fields and events.
+        const name = $("name").value.replace(/[|;]/g, " ").trim() || event.title;
+        const source = event.source ? `${event.source.key}:${event.source.type}=${sourceValue().replace(/[|;]/g, "")}` : "";
+        chosen.push({ name, topic: event.topic, source, state: event.state, severity: $("severity").value });
+        showChosen();
+      };
+
+      $("save").onclick = async () => {
+        const setting = chosen.map((e) => [e.name, e.topic, e.source, e.state, e.severity].join("|")).join(";");
+        try {
+          await setParams({ Events: setting });
+          $("error").textContent = "";
+        } catch (error) {
+          $("error").textContent = "Could not save: " + error.message;
+        }
+      };
+
+      async function load() {
+        try {
+          const params = await getParams();
+          chosen = (params.Events || "")
+            .split(";")
+            .filter((e) => e)
+            .map((e) => {
+              const [name, topic, source, state, severity] = e.split("|");
+              return { name, topic, source: source || "", state: state || "", severity: severity || "500" };
+            });
+          showChosen();
+        } catch (error) {
+          $("error").textContent = "Could not read the settings: " + error.message;
+        }
+        try {
+          events = await loadEvents();
+          $("event").replaceChildren(...events.map((e, i) => new Option(e.title, i)));
+          $("loading").hidden = true;
+          showEvent();
+        } catch (error) {
+          $("loading").textContent = "Could not read the camera's events: " + error.message;
+        }
+      }
+
+      async function showLog() {
+        try {
+          const text = await (await fetch(`/axis-cgi/admin/systemlog.cgi?appname=${APP}`)).text();
+          const lines = text.trim().split("\n").filter((line) => line.includes(`${APP}[`) && !line.includes("Last message"));
+          $("log").textContent = lines.slice(-8).map((line) => line.replace(/^.*?\]: /, "")).join("\n") || "(nothing yet)";
+        } catch (error) {
+          $("log").textContent = "Could not read the log: " + error.message;
+        }
+      }
+
+      load();
+      showLog();
+      setInterval(showLog, 2000);
+    </script>
+  </body>
+</html>

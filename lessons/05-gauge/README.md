@@ -244,6 +244,7 @@ A laptop screen in front of an AXIS P1465-LE shows the track's control panel, an
 2. **A wide or narrow window.** Change `WINDOW` to `(3 * FPS)`. Hold a hand in front of the gauge for a second: which status do you see now? What's the cost?
 3. **A low alarm.** Add `AlarmBelow` and `BelowAlarm`, like `AlarmAbove` and `AboveAlarm`. A pressure that drops can matter as much as one that climbs.
 4. **The instrument's range.** OPC UA's `AnalogItemType` can also have an `InstrumentRange`: the range the instrument itself can show, which can be wider than `EURange`, the normal range. Add one, from two new settings.
+5. **A light needle.** Some gauges have a light needle on a dark face, which `read_gauge()` can't see: it looks for dark rays. Add a setting that uses `THRESH_BINARY` instead of `THRESH_BINARY_INV`, as in OpenCV lesson 3's exercises. Axis's gauge reader, below, checks whether the face is dark and turns the picture around by itself: try that too.
 
 ## Build it with AI
 
@@ -273,6 +274,9 @@ In lessons/05-gauge, add a writable AlarmBelow (Double, saved as a setting, like
 plant.sh shows this error:
 <paste the lines>
 ```
+
+> [!NOTE]
+> **What we saw.** Copilot used one pair of callbacks for both limits, telling them apart by their node, instead of a pair of their own; it works the same. `write AlarmBelow 5` saved the setting, and `AlarmBelow 500` was refused with `BadOutOfRange`.
 
 ## If something goes wrong
 
@@ -317,6 +321,7 @@ Axis's own example code for the parts, to compare with:
 
 - [`opc-ua-server-acap`](https://github.com/AxisCommunications/opc-ua-server-acap): an OPC UA server with open62541.
 - [`using-opencv`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/using-opencv): building OpenCV and filtering frames with it.
+- [`opc-ua-gaugereader-acap`](https://github.com/AxisCommunications/opc-ua-gaugereader-acap): reads an analog gauge with video analytics, and serves the value over OPC UA.
 
 ## Next
 

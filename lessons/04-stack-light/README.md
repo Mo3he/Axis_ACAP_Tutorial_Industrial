@@ -99,13 +99,14 @@ The names `red`, `amber` (or `orange`), `yellow`, `green`, `blue` and `white` ar
 ## What you should see
 
 ```text
-ind_light[1029767]: OPC UA server at opc.tcp://<camera>:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
-ind_light[1029767]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
-ind_light[1029767]: Camera 1, frames: 1920x1080 NV12
-ind_light[1029767]: Stack light: green, steady (good)
+ind_light[1279111]: OPC UA server at opc.tcp://<camera>:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
+ind_light[1279111]: 3 lamps: red, amber, green; lit means 1.50 times brighter than the others
+ind_light[1279111]: The camera offers 2 sizes in 16:9; the smallest from 640x360 is 1920x1080
+ind_light[1279111]: Camera 1, frames: 1920x1080 NV12
+ind_light[1279111]: Stack light: green, steady (good)
 ```
 
-The app asks for 640x360 frames. AXIS OS 11 may give bigger ones, as on this AXIS P1465-LE, which is fine: the boxes are in percent of the picture.
+The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on this AXIS P1465-LE, with AXIS OS 11.11, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.
 
 Browse it, as in lesson 3:
 
@@ -231,7 +232,7 @@ One frame can't tell steady from blinking: a blinking lamp is sometimes off. `de
 
 Position says which lamp is lit; color checks it. `color_fits()` has a wide range of hues for each name: red is 330 to 40 degrees, because **a bright red lamp looks orange to a camera**, around 30 degrees. The check catches a clearly wrong color, such as boxes in the wrong order, not a shade.
 
-It only uses frames where the lamp isn't **clipped**: when two of the camera's colors reach the top, a red lamp looks yellow and any lamp white, whatever its color. If every frame is clipped, the app can't tell, and doesn't say the color is wrong. The fix for that is the camera's exposure, or less light on the lamp, not the code.
+Bright pixels can be **clipped**: when two of the camera's colors reach the top, a red lamp looks yellow there, and any lamp white, whatever its color. So `measure()` counts them, and takes the lamp's color from the other pixels only. If most of a lamp is clipped, the frame isn't used for the color check at all. If every frame is clipped, the app can't tell, and doesn't say the color is wrong. The fix for that is the camera's exposure, or less light on the lamp, not the code.
 
 ### 7. A standard multi-state value
 
@@ -298,6 +299,9 @@ plant.sh shows this error:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Copilot also published SecondsInState once a second between frames, so it counts while nothing changes. In front of the control panel it counted 9, then 13 on green, and started again at 0 for red, and again when red started to blink.
+
 ## If something goes wrong
 
 <details>
@@ -341,6 +345,7 @@ Axis's own example code for the parts, to compare with:
 
 - [`opc-ua-server-acap`](https://github.com/AxisCommunications/opc-ua-server-acap): an OPC UA server with open62541.
 - [`using-opencv`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/using-opencv): building OpenCV and filtering frames with it.
+- [`opc-ua-colorchecker-acap`](https://github.com/AxisCommunications/opc-ua-colorchecker-acap): checks whether an area of the view has a color, and serves the answer over OPC UA, as a Boolean.
 
 ## Next
 
