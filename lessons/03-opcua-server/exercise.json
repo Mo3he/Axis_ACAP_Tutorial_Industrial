@@ -3,32 +3,38 @@
     {
       "file": "app/main.cpp",
       "cut": "    UA_Server_addVariableNode(app.server, node(app, name), node(app, \"Camera\"),\n                              UA_NODEID_NUMERIC(0, UA_NS0ID_HASCOMPONENT), UA_QUALIFIEDNAME(app.ns, text(name.c_str())),\n                              UA_NODEID_NUMERIC(0, UA_NS0ID_BASEDATAVARIABLETYPE), attributes, nullptr, nullptr);\n",
-      "todo": "Add the variable with UA_Server_addVariableNode(): its node id node(app, name), its parent node(app, \"Camera\"), the reference HasComponent, the browse name UA_QUALIFIEDNAME(app.ns, ...) of name, the type BaseDataVariableType, and attributes."
+      "todo": "Add the variable with UA_Server_addVariableNode(): its node id node(app, name), its parent node(app, \"Camera\"), the reference HasComponent, the browse name UA_QUALIFIEDNAME(app.ns, ...) of name, the type BaseDataVariableType, and attributes.",
+      "hint": "Most of these come from UA_NODEID_NUMERIC(0, UA_NS0ID_...), the standard nodes in namespace 0. The last two arguments can be nullptr: no type definition context and no new node id back."
     },
     {
       "file": "app/main.cpp",
       "cut": "    UA_Variant variant;\n    UA_Variant_setScalar(&variant, const_cast<void*>(value), type);\n    UA_Server_writeValue(app.server, node(app, name), variant);  // copies the value\n",
-      "todo": "Put value in a UA_Variant with UA_Variant_setScalar() and write it to the variable node(app, name) with UA_Server_writeValue(), which copies it."
+      "todo": "Put value in a UA_Variant with UA_Variant_setScalar() and write it to the variable node(app, name) with UA_Server_writeValue(), which copies it.",
+      "hint": "UA_Variant_setScalar() wraps value without copying it, so it doesn't free it either. value is const: cast that away with const_cast, as UA_Variant_setScalar() wants a void*."
     },
     {
       "file": "app/main.cpp",
       "cut": "    if (!value->hasValue || !UA_Variant_hasScalarType(&value->value, &UA_TYPES[UA_TYPES_INT32])) {\n        return UA_STATUSCODE_BADTYPEMISMATCH;\n    }\n",
-      "todo": "Refuse a write that isn't one Int32 with UA_STATUSCODE_BADTYPEMISMATCH: check value->hasValue and UA_Variant_hasScalarType()."
+      "todo": "Refuse a write that isn't one Int32 with UA_STATUSCODE_BADTYPEMISMATCH: check value->hasValue and UA_Variant_hasScalarType().",
+      "hint": "UA_Variant_hasScalarType() takes the variant (value->value) and a type from UA_TYPES. Without hasValue there is nothing to check."
     },
     {
       "file": "app/main.cpp",
       "cut": "    if (degrees < 0 || degrees > 150) {\n        return UA_STATUSCODE_BADOUTOFRANGE;  // the client sees why\n    }\n",
-      "todo": "Refuse a limit below 0 or above 150 °C with UA_STATUSCODE_BADOUTOFRANGE: the client sees why."
+      "todo": "Refuse a limit below 0 or above 150 °C with UA_STATUSCODE_BADOUTOFRANGE: the client sees why.",
+      "hint": "degrees already holds the number the client wrote. Return before anything changes, so a refused write leaves the limit as it was."
     },
     {
       "file": "app/main.cpp",
       "cut": "        UA_Server_run_iterate(app.server, false);\n",
-      "todo": "Give the server its turn with UA_Server_run_iterate(), without waiting (false): it accepts connections and answers requests."
+      "todo": "Give the server its turn with UA_Server_run_iterate(), without waiting (false): it accepts connections and answers requests.",
+      "hint": "It handles what is waiting and returns at once; the main loop calls on_iterate() again every 50 ms."
     },
     {
       "file": "app/main.cpp",
       "cut": "    set_value(app, \"Temperature\", &UA_TYPES[UA_TYPES_DOUBLE], &temperature);\n    set_value(app, \"CpuLoad\", &UA_TYPES[UA_TYPES_DOUBLE], &load);\n    set_value(app, \"Uptime\", &UA_TYPES[UA_TYPES_UINT32], &uptime);\n    set_value(app, \"TooHot\", &UA_TYPES[UA_TYPES_BOOLEAN], &too_hot);\n",
-      "todo": "Write the four readings into their variables with set_value(), each with its type: UA_TYPES_DOUBLE, UA_TYPES_DOUBLE, UA_TYPES_UINT32 and UA_TYPES_BOOLEAN."
+      "todo": "Write the four readings into their variables with set_value(), each with its type: UA_TYPES_DOUBLE, UA_TYPES_DOUBLE, UA_TYPES_UINT32 and UA_TYPES_BOOLEAN.",
+      "hint": "set_value() takes the app, the variable's name, a pointer into UA_TYPES and a pointer to the value."
     }
   ]
 }

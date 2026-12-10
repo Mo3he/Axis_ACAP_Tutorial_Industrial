@@ -273,14 +273,31 @@ if (degrees &lt; 0 || degrees &gt; 150) {
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/03-opcua-server/exercise
 ./build.sh</code></pre></div>
 <!-- exercise-steps --><ol>
-<li><code>app/main.cpp</code>: Add the variable with UA_Server_addVariableNode(): its node id node(app, name), its parent node(app, &quot;Camera&quot;), the reference HasComponent, the browse name UA_QUALIFIEDNAME(app.ns, ...) of name, the type BaseDataVariableType, and attributes.</li>
-<li><code>app/main.cpp</code>: Put value in a UA_Variant with UA_Variant_setScalar() and write it to the variable node(app, name) with UA_Server_writeValue(), which copies it.</li>
-<li><code>app/main.cpp</code>: Refuse a write that isn&#39;t one Int32 with UA_STATUSCODE_BADTYPEMISMATCH: check value-&gt;hasValue and UA_Variant_hasScalarType().</li>
-<li><code>app/main.cpp</code>: Refuse a limit below 0 or above 150 °C with UA_STATUSCODE_BADOUTOFRANGE: the client sees why.</li>
-<li><code>app/main.cpp</code>: Give the server its turn with UA_Server_run_iterate(), without waiting (false): it accepts connections and answers requests.</li>
-<li><code>app/main.cpp</code>: Write the four readings into their variables with set_value(), each with its type: UA_TYPES_DOUBLE, UA_TYPES_DOUBLE, UA_TYPES_UINT32 and UA_TYPES_BOOLEAN.</li>
+<li><p><code>app/main.cpp</code>: Add the variable with UA_Server_addVariableNode(): its node id node(app, name), its parent node(app, &quot;Camera&quot;), the reference HasComponent, the browse name UA_QUALIFIEDNAME(app.ns, ...) of name, the type BaseDataVariableType, and attributes.</p>
+<details><summary>Hint</summary><p>Most of these come from UA_NODEID_NUMERIC(0, UA_NS0ID_...), the standard nodes in namespace 0. The last two arguments can be nullptr: no type definition context and no new node id back.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Put value in a UA_Variant with UA_Variant_setScalar() and write it to the variable node(app, name) with UA_Server_writeValue(), which copies it.</p>
+<details><summary>Hint</summary><p>UA_Variant_setScalar() wraps value without copying it, so it doesn&#39;t free it either. value is const: cast that away with const_cast, as UA_Variant_setScalar() wants a void*.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Refuse a write that isn&#39;t one Int32 with UA_STATUSCODE_BADTYPEMISMATCH: check value-&gt;hasValue and UA_Variant_hasScalarType().</p>
+<details><summary>Hint</summary><p>UA_Variant_hasScalarType() takes the variant (value-&gt;value) and a type from UA_TYPES. Without hasValue there is nothing to check.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Refuse a limit below 0 or above 150 °C with UA_STATUSCODE_BADOUTOFRANGE: the client sees why.</p>
+<details><summary>Hint</summary><p>degrees already holds the number the client wrote. Return before anything changes, so a refused write leaves the limit as it was.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Give the server its turn with UA_Server_run_iterate(), without waiting (false): it accepts connections and answers requests.</p>
+<details><summary>Hint</summary><p>It handles what is waiting and returns at once; the main loop calls on_iterate() again every 50 ms.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Write the four readings into their variables with set_value(), each with its type: UA_TYPES_DOUBLE, UA_TYPES_DOUBLE, UA_TYPES_UINT32 and UA_TYPES_BOOLEAN.</p>
+<details><summary>Hint</summary><p>set_value() takes the app, the variable&#39;s name, a pointer into UA_TYPES and a pointer to the value.</p>
+</details></li>
 </ol>
-<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;load&#39;</code> that point at them. The app starts and logs its address, but <code>plant.sh&nbsp;opcua&nbsp;browse</code> can&#39;t connect: until TODO 5, the server never gets a turn to answer. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/03-opcua-server/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;load&#39;</code> that point at them. The app starts and logs its address, but <code>plant.sh&nbsp;opcua&nbsp;browse</code> can&#39;t connect: until TODO 5, the server never gets a turn to answer. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/03-opcua-server/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>

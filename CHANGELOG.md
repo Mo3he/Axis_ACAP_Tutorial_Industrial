@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Exercises (lessons 1 and 3): each step has a hint that opens on click, and `check.sh` compares your files with the lesson's and shows only the lines that differ.
+
 ## 1.0.0
 
 - Lesson apps in this release: Modbus server, Modbus client, OPC UA server, Stack light, Gauge, Alarms and OPC UA alarms, all 1.0.0.

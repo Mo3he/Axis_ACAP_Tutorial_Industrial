@@ -3,34 +3,40 @@
     {
       "file": "app/main.cpp",
       "cut": "        static_cast<uint16_t>(temperature * 10 + 0.5),\n        static_cast<uint16_t>(load * 100 + 0.5),\n        static_cast<uint16_t>(uptime >> 16),\n        static_cast<uint16_t>(uptime & 0xffff),\n",
-      "todo": "Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime's high 16 bits and its low 16 bits. Round with + 0.5."
+      "todo": "Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime's high 16 bits and its low 16 bits. Round with + 0.5.",
+      "hint": "Each register holds 16 bits, so the 32-bit uptime takes two: `>> 16` gives the high half and `& 0xffff` the low one. Cast each value to uint16_t."
     },
     {
       "file": "app/main.cpp",
       "cut": "    return static_cast<uint16_t>(p[0] << 8 | p[1]);\n",
       "keep": "    return 0;\n",
-      "todo": "Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte."
+      "todo": "Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte.",
+      "hint": "Shift the high byte left by 8 and combine it with the low byte using `|`."
     },
     {
       "file": "app/main.cpp",
       "cut": "    out.push_back(value >> 8);\n    out.push_back(value & 0xff);\n",
-      "todo": "Append value to out as two bytes, high byte first."
+      "todo": "Append value to out as two bytes, high byte first.",
+      "hint": "push_back() adds one byte; `>> 8` gives the high byte and `& 0xff` the low one."
     },
     {
       "file": "app/main.cpp",
       "cut": "            if (start + count > size) {\n                return fail(ILLEGAL_ADDRESS);\n            }\n",
-      "todo": "Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS."
+      "todo": "Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS.",
+      "hint": "start and count come from the request; size is how many registers or inputs this table has. fail() builds the exception reply."
     },
     {
       "file": "app/main.cpp",
       "cut": "            if (value > 150) {  // the setting's range\n                return fail(ILLEGAL_VALUE);\n            }\n",
-      "todo": "Refuse a limit above 150 °C, the setting's range, with exception 3, ILLEGAL_VALUE."
+      "todo": "Refuse a limit above 150 °C, the setting's range, with exception 3, ILLEGAL_VALUE.",
+      "hint": "The limit is in whole degrees in the request. Check it before you store it, so a refused write changes nothing."
     },
     {
       "file": "app/main.cpp",
       "cut": "        std::vector<uint8_t> frame{header[0], header[1], 0, 0};\n        put16(frame, static_cast<uint16_t>(reply.size() + 1));\n        frame.push_back(header[6]);\n",
       "keep": "        std::vector<uint8_t> frame;\n",
-      "todo": "Start the answer with its 7-byte header: the request's transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6]."
+      "todo": "Start the answer with its 7-byte header: the request's transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6].",
+      "hint": "The length counts the bytes after it: one for the unit id plus the reply. Put the two zero bytes of the protocol id in when you make the vector, then use put16() for the length and push_back() for the unit id."
     }
   ]
 }

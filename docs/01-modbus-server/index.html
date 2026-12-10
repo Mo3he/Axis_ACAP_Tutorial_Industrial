@@ -325,14 +325,31 @@ g_idle_add(save_too_hot_above, new std::pair&lt;App*, std::string&gt;(&amp;app, 
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server/exercise
 ./build.sh</code></pre></div>
 <!-- exercise-steps --><ol>
-<li><code>app/main.cpp</code>: Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime&#39;s high 16 bits and its low 16 bits. Round with + 0.5.</li>
-<li><code>app/main.cpp</code>: Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte.</li>
-<li><code>app/main.cpp</code>: Append value to out as two bytes, high byte first.</li>
-<li><code>app/main.cpp</code>: Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS.</li>
-<li><code>app/main.cpp</code>: Refuse a limit above 150 °C, the setting&#39;s range, with exception 3, ILLEGAL_VALUE.</li>
-<li><code>app/main.cpp</code>: Start the answer with its 7-byte header: the request&#39;s transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6].</li>
+<li><p><code>app/main.cpp</code>: Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime&#39;s high 16 bits and its low 16 bits. Round with + 0.5.</p>
+<details><summary>Hint</summary><p>Each register holds 16 bits, so the 32-bit uptime takes two: <code>&gt;&gt;&nbsp;16</code> gives the high half and <code>&amp;&nbsp;0xffff</code> the low one. Cast each value to uint16_t.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte.</p>
+<details><summary>Hint</summary><p>Shift the high byte left by 8 and combine it with the low byte using <code>|</code>.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Append value to out as two bytes, high byte first.</p>
+<details><summary>Hint</summary><p>push_back() adds one byte; <code>&gt;&gt;&nbsp;8</code> gives the high byte and <code>&amp;&nbsp;0xff</code> the low one.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS.</p>
+<details><summary>Hint</summary><p>start and count come from the request; size is how many registers or inputs this table has. fail() builds the exception reply.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Refuse a limit above 150 °C, the setting&#39;s range, with exception 3, ILLEGAL_VALUE.</p>
+<details><summary>Hint</summary><p>The limit is in whole degrees in the request. Check it before you store it, so a refused write changes nothing.</p>
+</details>
+</li>
+<li><p><code>app/main.cpp</code>: Start the answer with its 7-byte header: the request&#39;s transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6].</p>
+<details><summary>Hint</summary><p>The length counts the bytes after it: one for the unit id plus the reply. Put the two zero bytes of the protocol id in when you make the vector, then use put16() for the length and push_back() for the unit id.</p>
+</details></li>
 </ol>
-<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;parameter&nbsp;&#39;p&#39;</code> that point at them. The app starts, but answers no PLC: until TODO 2, <code>get16()</code> reads every length as 0, so the app logs <code>sent something that isn&#39;t Modbus TCP; hanging up</code>, and <code>plant.sh&nbsp;read</code> says the connection ended. Stuck? The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/01-modbus-server/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps --><p>With the TODOs open, the exercise builds, with warnings such as <code>unused&nbsp;parameter&nbsp;&#39;p&#39;</code> that point at them. The app starts, but answers no PLC: until TODO 2, <code>get16()</code> reads every length as 0, so the app logs <code>sent something that isn&#39;t Modbus TCP; hanging up</code>, and <code>plant.sh&nbsp;read</code> says the connection ended. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/01-modbus-server/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
