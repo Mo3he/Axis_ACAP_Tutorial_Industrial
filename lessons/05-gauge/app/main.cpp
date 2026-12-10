@@ -238,8 +238,14 @@ static VdoPair32u choose_size(unsigned channel) {
             size.h = r.height;
         }
     }
-    syslog(LOG_INFO, "The camera offers %zu sizes in 16:9; the smallest from %dx%d is %ux%u", set->count, WIDTH, HEIGHT,
-           size.w, size.h);
+    if (best == 0) {
+        // Some cameras list no 16:9 sizes, such as the AXIS Q1961-TE thermal
+        // camera, but still give frames of the size asked for.
+        syslog(LOG_INFO, "The camera lists no 16:9 size from %dx%d; asking for %dx%d", WIDTH, HEIGHT, WIDTH, HEIGHT);
+    } else {
+        syslog(LOG_INFO, "The camera offers %zu sizes in 16:9; the smallest from %dx%d is %ux%u", set->count, WIDTH,
+               HEIGHT, size.w, size.h);
+    }
     g_free(set);
     return size;
 }

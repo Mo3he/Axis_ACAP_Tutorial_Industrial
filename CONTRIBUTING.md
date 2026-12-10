@@ -52,6 +52,10 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 Diagrams are drawn as SVG (`images/name.svg`) and linked in the Markdown as `images/name.webp`: the site embeds the SVG so it follows the light and dark theme, and `npm run site` renders the WebP copy that GitHub shows. All other images are **WebP only**, cropped to what matters, and never show people, live video or anything private, such as serial numbers. Screenshots of web pages (Home Assistant, the lesson apps' own pages) are taken with Playwright and written as WebP directly.
 
+## Exercises
+
+A lesson can have a fill-in-the-TODO exercise. List the pieces to take out of the lesson's files in `lessons/NN-name/exercise.json` (see the comment at the top of `tools/exercises.mjs`). `npm run site` then makes `exercise/`, a copy of the lesson with a `TODO` comment in place of each piece, and writes the step list into the lesson's *Build it yourself* section, between the `exercise-steps` markers. Don't edit `exercise/` by hand: change the lesson or `exercise.json`. CI fails if `exercise/` doesn't match.
+
 ## Before you open a pull request
 
 ```sh

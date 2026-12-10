@@ -256,6 +256,28 @@ A secure server needs open62541 built with encryption, a certificate for the cam
 3. **Slower turns.** Change the 50 ms in `g_timeout_add(50, on_iterate, ...)` to 2000. What happens to `browse`? Why doesn't the watch stop?
 4. **Two clients.** Run `plant.sh opcua watch` in two terminals, and write the limit from a third. Both watches show the change. Lesson 1 had `MAX_CLIENTS`: what limits clients here?
 
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/03-opcua-server/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/main.cpp`: Add the variable with UA_Server_addVariableNode(): its node id node(app, name), its parent node(app, "Camera"), the reference HasComponent, the browse name UA_QUALIFIEDNAME(app.ns, ...) of name, the type BaseDataVariableType, and attributes.
+2. `app/main.cpp`: Put value in a UA_Variant with UA_Variant_setScalar() and write it to the variable node(app, name) with UA_Server_writeValue(), which copies it.
+3. `app/main.cpp`: Refuse a write that isn't one Int32 with UA_STATUSCODE_BADTYPEMISMATCH: check value->hasValue and UA_Variant_hasScalarType().
+4. `app/main.cpp`: Refuse a limit below 0 or above 150 °C with UA_STATUSCODE_BADOUTOFRANGE: the client sees why.
+5. `app/main.cpp`: Give the server its turn with UA_Server_run_iterate(), without waiting (false): it accepts connections and answers requests.
+6. `app/main.cpp`: Write the four readings into their variables with set_value(), each with its type: UA_TYPES_DOUBLE, UA_TYPES_DOUBLE, UA_TYPES_UINT32 and UA_TYPES_BOOLEAN.
+
+<!-- /exercise-steps -->
+
+With the TODOs open, the exercise builds, with warnings such as `unused variable 'load'` that point at them. The app starts and logs its address, but `plant.sh opcua browse` can't connect: until TODO 5, the server never gets a turn to answer. Stuck? The finished code is in [`app/`](app/).
+
 ## Build it with AI
 
 An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.

@@ -1,0 +1,36 @@
+{
+  "steps": [
+    {
+      "file": "app/main.cpp",
+      "cut": "        static_cast<uint16_t>(temperature * 10 + 0.5),\n        static_cast<uint16_t>(load * 100 + 0.5),\n        static_cast<uint16_t>(uptime >> 16),\n        static_cast<uint16_t>(uptime & 0xffff),\n",
+      "todo": "Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime's high 16 bits and its low 16 bits. Round with + 0.5."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "    return static_cast<uint16_t>(p[0] << 8 | p[1]);\n",
+      "keep": "    return 0;\n",
+      "todo": "Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "    out.push_back(value >> 8);\n    out.push_back(value & 0xff);\n",
+      "todo": "Append value to out as two bytes, high byte first."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "            if (start + count > size) {\n                return fail(ILLEGAL_ADDRESS);\n            }\n",
+      "todo": "Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "            if (value > 150) {  // the setting's range\n                return fail(ILLEGAL_VALUE);\n            }\n",
+      "todo": "Refuse a limit above 150 °C, the setting's range, with exception 3, ILLEGAL_VALUE."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "        std::vector<uint8_t> frame{header[0], header[1], 0, 0};\n        put16(frame, static_cast<uint16_t>(reply.size() + 1));\n        frame.push_back(header[6]);\n",
+      "keep": "        std::vector<uint8_t> frame;\n",
+      "todo": "Start the answer with its 7-byte header: the request's transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6]."
+    }
+  ]
+}

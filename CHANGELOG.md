@@ -13,6 +13,9 @@
 - Lessons 4 and 5 ask the camera for the smallest frame size it offers from 640x360, in 16:9, instead of 640x360 itself, which some devices, such as the AXIS D6310, don't offer. Lesson 4 measures a lamp's color from the pixels that aren't clipped to white.
 - Each lesson's *Build it with AI* section has a *What we saw* note from running its prompts with GitHub Copilot, and lessons 3 to 7 link to Axis's own examples for their parts. Lesson 5 has a new exercise: a light needle on a dark face.
 - `tools/plant.sh` with no command prints its help again.
+- Lessons 1 and 3 have a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, made by `tools/exercises.mjs` from the lesson, as in the Foundations track.
+- Lessons 4 and 5 log plainly when a camera lists no 16:9 size, such as the AXIS Q1961-TE thermal camera, which still gives frames of the size asked for.
+- `tools/plant.sh read` and `alarms` say so when the camera ends the connection, instead of printing a Python traceback; `opcua` says "timed out" instead of nothing.
 - A control panel page for the vision lessons, on the site at /panel/: a stack light tower, a pressure gauge of 0 to 10 bar, pilot lights, buttons, an emergency stop and a 7-segment display, with tap controls, settings in the address, an Auto mode that runs a filling machine, and stressors (glare, LED flicker, tilt). Lessons 4 and 5 were retested and their outputs retaken on it.
 - `tools/plant.sh alarms` polls lesson 6's events like a PLC and prints each change.
 - `tools/plant.sh opcua` shows each value's status when it isn't Good, and the properties of variables, such as EnumStrings, EURange and EngineeringUnits.

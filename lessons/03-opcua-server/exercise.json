@@ -1,0 +1,34 @@
+{
+  "steps": [
+    {
+      "file": "app/main.cpp",
+      "cut": "    UA_Server_addVariableNode(app.server, node(app, name), node(app, \"Camera\"),\n                              UA_NODEID_NUMERIC(0, UA_NS0ID_HASCOMPONENT), UA_QUALIFIEDNAME(app.ns, text(name.c_str())),\n                              UA_NODEID_NUMERIC(0, UA_NS0ID_BASEDATAVARIABLETYPE), attributes, nullptr, nullptr);\n",
+      "todo": "Add the variable with UA_Server_addVariableNode(): its node id node(app, name), its parent node(app, \"Camera\"), the reference HasComponent, the browse name UA_QUALIFIEDNAME(app.ns, ...) of name, the type BaseDataVariableType, and attributes."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "    UA_Variant variant;\n    UA_Variant_setScalar(&variant, const_cast<void*>(value), type);\n    UA_Server_writeValue(app.server, node(app, name), variant);  // copies the value\n",
+      "todo": "Put value in a UA_Variant with UA_Variant_setScalar() and write it to the variable node(app, name) with UA_Server_writeValue(), which copies it."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "    if (!value->hasValue || !UA_Variant_hasScalarType(&value->value, &UA_TYPES[UA_TYPES_INT32])) {\n        return UA_STATUSCODE_BADTYPEMISMATCH;\n    }\n",
+      "todo": "Refuse a write that isn't one Int32 with UA_STATUSCODE_BADTYPEMISMATCH: check value->hasValue and UA_Variant_hasScalarType()."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "    if (degrees < 0 || degrees > 150) {\n        return UA_STATUSCODE_BADOUTOFRANGE;  // the client sees why\n    }\n",
+      "todo": "Refuse a limit below 0 or above 150 °C with UA_STATUSCODE_BADOUTOFRANGE: the client sees why."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "        UA_Server_run_iterate(app.server, false);\n",
+      "todo": "Give the server its turn with UA_Server_run_iterate(), without waiting (false): it accepts connections and answers requests."
+    },
+    {
+      "file": "app/main.cpp",
+      "cut": "    set_value(app, \"Temperature\", &UA_TYPES[UA_TYPES_DOUBLE], &temperature);\n    set_value(app, \"CpuLoad\", &UA_TYPES[UA_TYPES_DOUBLE], &load);\n    set_value(app, \"Uptime\", &UA_TYPES[UA_TYPES_UINT32], &uptime);\n    set_value(app, \"TooHot\", &UA_TYPES[UA_TYPES_BOOLEAN], &too_hot);\n",
+      "todo": "Write the four readings into their variables with set_value(), each with its type: UA_TYPES_DOUBLE, UA_TYPES_DOUBLE, UA_TYPES_UINT32 and UA_TYPES_BOOLEAN."
+    }
+  ]
+}

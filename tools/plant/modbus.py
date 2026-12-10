@@ -85,6 +85,14 @@ def alarms(client, once):
 
 
 def main():
+    try:
+        run()
+    except (ConnectionError, OSError) as error:
+        # Such as the app hanging up on a request it couldn't read.
+        sys.exit(f"The connection to the camera ended: {error}. Check the app's log.")
+
+
+def run():
     parser = argparse.ArgumentParser(usage=__doc__)
     parser.add_argument("command", choices=["read", "write", "alarms"])
     parser.add_argument("camera")

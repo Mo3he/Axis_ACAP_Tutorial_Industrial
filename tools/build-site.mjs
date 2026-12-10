@@ -8,6 +8,7 @@
 //   site/start.md              the "Start here" landing page
 //   lessons/NN-name/README.md  one page per lesson (front matter + Markdown)
 //   lessons/NN-name/images/    WebP images used by that lesson
+//   lessons/NN-name/exercise.json  makes the lesson's exercise/ (tools/exercises.mjs)
 //   site/base.css              the shared look of axis.mohome.net project pages
 //   site/tutorial.css          styles for lesson pages
 //
@@ -24,6 +25,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Marked } from "marked";
+import { makeExercises } from "./exercises.mjs";
 
 // A short hash of a file's content, added to its URL (?v=...). A changed
 // image, stylesheet or script gets a new URL, so browsers never show a stale
@@ -545,5 +547,6 @@ function checkLinks() {
   }
 }
 
+makeExercises();
 await renderDiagrams();
 build();

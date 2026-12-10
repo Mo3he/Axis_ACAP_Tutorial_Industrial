@@ -60,11 +60,11 @@ jobs:
       - name: Rebuild the website
         run: npm run site
 
-      - name: docs/ must match the lesson Markdown
+      - name: docs/ and the exercises must match the lessons
         run: |
-          if ! git diff --quiet -- docs; then
-            git status --short docs
-            echo "docs/ is out of date: run 'npm run site' and commit the result" >&2
+          if ! git diff --quiet -- docs lessons; then
+            git status --short docs lessons
+            echo "docs/ or an exercise is out of date: run 'npm run site' and commit the result" >&2
             exit 1
           fi
 

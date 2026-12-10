@@ -219,6 +219,28 @@ Modbus TCP's own port is 502. Ports below 1024 are for programs that run as root
 3. **A float.** Many devices send a temperature as a 32-bit float in two registers. Add input registers 5 and 6 with the temperature as an IEEE 754 float, and decode it on the PLC side. Which order do the two halves go in? (There's no standard: that's why PLC tools have a "swap words" option.)
 4. **Five clients.** Start `plant.sh read` in five terminals. What does the fifth one do, and when does it start?
 
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/main.cpp`: Fill the four input registers, as in the register map at the top: the temperature in tenths of a degree, the load in hundredths, then the uptime's high 16 bits and its low 16 bits. Round with + 0.5.
+2. `app/main.cpp`: Return the 16-bit number at p. Modbus is big-endian: p[0] is the high byte, p[1] the low byte.
+3. `app/main.cpp`: Append value to out as two bytes, high byte first.
+4. `app/main.cpp`: Refuse a request that reaches past the last address (start + count more than size) with exception 2, ILLEGAL_ADDRESS.
+5. `app/main.cpp`: Refuse a limit above 150 °C, the setting's range, with exception 3, ILLEGAL_VALUE.
+6. `app/main.cpp`: Start the answer with its 7-byte header: the request's transaction id (header[0] and header[1]), the protocol id 0 (two bytes), the length of what follows (the unit id and the reply) with put16(), and the unit id, header[6].
+
+<!-- /exercise-steps -->
+
+With the TODOs open, the exercise builds, with warnings such as `unused parameter 'p'` that point at them. The app starts, but answers no PLC: until TODO 2, `get16()` reads every length as 0, so the app logs `sent something that isn't Modbus TCP; hanging up`, and `plant.sh read` says the connection ended. Stuck? The finished code is in [`app/`](app/).
+
 ## Build it with AI
 
 An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.

@@ -230,7 +230,7 @@ async def main():
             else:
                 await write(client, rest[0], rest[1])
     except (OSError, asyncio.TimeoutError) as error:
-        sys.exit(f"Could not connect to {url}: {error or 'timed out'}. Is the app running, and is the port right?")
+        sys.exit(f"Could not connect to {url}: {str(error) or 'timed out'}. Is the app running, and is the port right?")
 
 
 if __name__ == "__main__":
