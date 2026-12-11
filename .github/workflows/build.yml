@@ -28,6 +28,11 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Build every lesson
+        # The maintainer's vendor (repo variables), so a release draft can be
+        # signed as built; empty in forks, where build.sh keeps its default.
+        env:
+          VENDOR: ${{ vars.ACAP_VENDOR }}
+          VENDOR_ID: ${{ vars.ACAP_VENDOR_ID }}
         run: ARCHES=${{ matrix.arch }} ./build-all.sh
 
       - name: Verify packages

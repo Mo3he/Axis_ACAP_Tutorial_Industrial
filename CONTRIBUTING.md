@@ -39,7 +39,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 - `appName` is `ind_<name>` in this repository; `friendlyName` uses letters, digits, spaces, `-` and `_` only (a colon breaks the package file name).
 - Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `11.11` to `13`.
-- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`.
+- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`; the CI build takes those from the repository variables `ACAP_VENDOR` and `ACAP_VENDOR_ID`, so its release drafts can be signed.
 - Apps that listen for a plant protocol (Modbus TCP, OPC UA) use a port from 1024 up, set by a `Port` setting: the apps don't run as root. The README's *Ports & security* lists every port.
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
 - The apps are C++17: GLib and the ACAP APIs as in C, and small classes, `std::lock_guard` and `std::vector` where they make the code shorter and safer. No exceptions.
