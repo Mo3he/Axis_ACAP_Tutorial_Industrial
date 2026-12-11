@@ -140,7 +140,7 @@ static void add_nodes(App& app) {
 
     UA_ObjectAttributes camera = UA_ObjectAttributes_default;
     camera.displayName         = UA_LOCALIZEDTEXT(text("en-US"), text("Camera"));
-    camera.description         = UA_LOCALIZEDTEXT(text("en-US"), text("The Axis camera this app runs on"));
+    camera.description         = UA_LOCALIZEDTEXT(text("en-US"), text("The Axis device this app runs on"));
     UA_Server_addObjectNode(app.server, node(app, "Camera"), UA_NODEID_NUMERIC(0, UA_NS0ID_OBJECTSFOLDER),
                             UA_NODEID_NUMERIC(0, UA_NS0ID_ORGANIZES), UA_QUALIFIEDNAME(app.ns, text("Camera")),
                             UA_NODEID_NUMERIC(0, UA_NS0ID_BASEOBJECTTYPE), camera, nullptr, nullptr);

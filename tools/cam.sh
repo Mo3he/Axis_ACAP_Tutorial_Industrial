@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 #
-# Talk to an Axis camera over VAPIX with curl: install apps, start and stop
+# Talk to an Axis device over VAPIX with curl: install apps, start and stop
 # them, read their logs and change their settings. Works the same on Linux,
 # macOS and Windows (inside WSL).
 #

@@ -212,6 +212,18 @@ Saving the setting calls the app's own change callback, as a change from the web
 
 Modbus TCP's own port is 502. Ports below 1024 are for programs that run as root, and ACAP apps don't, so the app listens on **1502** by default. Most PLCs and SCADA systems let you set the port per device. If yours can't, a small gateway or a port forward in the network does it. Change `Port` in the settings, and the app moves to the new port at once, without a restart: `listen_on()` closes the old listener and opens a new one.
 
+### 7. Why no Modbus library?
+
+There is a well-known C library for Modbus, [libmodbus](https://libmodbus.org/), and Axis's [`modbus-acap`](https://github.com/AxisCommunications/modbus-acap) uses it. This lesson doesn't, for three reasons:
+
+- **You see the protocol.** Modbus TCP is small: a 7-byte header, a function code, an address and a count. Packing and reading those bytes yourself, as `answer()` does, shows exactly what a PLC sends and what it gets back. With a library, all of that is one call, and the bytes stay hidden.
+- **Nothing extra to build.** libmodbus isn't part of the ACAP SDK, so the build would first have to download and compile it, as the OPC UA lessons do with open62541.
+- **Its license.** libmodbus is under the LGPL. You may use it in an app, but an app that has it built in must let people swap in their own copy of the library, which needs some care to get right.
+
+OPC UA is a different story. It's a large protocol, with sessions, security, browsing and subscriptions, and nobody writes it by hand, so lessons 3 to 5 and 7 use a library.
+
+A library earns its place for **Modbus RTU** on a serial **RS-485** line, where the timing between bytes matters and libmodbus already handles it well. A later serial lesson is the natural place to use it.
+
 ## Try it yourself
 
 1. **More registers.** Add input register 4: free memory in MB, from `/proc/meminfo`. Update the register map in the comment at the top, and read it with `plant.sh` (it reads 4 registers; change `count`).

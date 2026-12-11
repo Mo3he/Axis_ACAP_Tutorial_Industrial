@@ -6,7 +6,7 @@
 [![Sponsor](https://img.shields.io/badge/Sponsor%20My%20Work-EA4AAA?style=flat&logo=github&logoColor=white)](https://github.com/sponsors/Mo3he)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/mo3he)
 
-Hands-on tutorials that connect Axis cameras to factory and building systems with [ACAP](https://developer.axis.com/acap/): serve the camera's readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: `tools/plant.sh` runs a simulated one in a container.
+Hands-on tutorials that connect Axis devices to factory and building systems with [ACAP](https://developer.axis.com/acap/): serve the camera's readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: `tools/plant.sh` runs a simulated one in a container.
 
 **[Read the tutorials](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/)**
 
