@@ -154,7 +154,7 @@ The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
 The camera said no: BadNotWritable, The access level does not allow writing to the Node.(BadNotWritable)
 ```
 
-Any OPC UA client works the same way, such as UaExpert, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to `opc.tcp://<camera address>:4840`, with security **None** and an **anonymous** user.
+Any OPC UA client works the same way, such as [UaExpert](https://www.unified-automation.com/products/development-tools/uaexpert.html), free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to `opc.tcp://<camera address>:4840`, with security **None** and an **anonymous** user.
 
 ## What you should see
 
@@ -188,7 +188,17 @@ RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archi
 
 The version is fixed, and the download is checked against its **checksum**, so the build is the same every time, and a changed file stops it. CMake builds a **static** library, `libopen62541.a`, into the SDK's sysroot. The [`Makefile`](app/Makefile) asks `pkg-config --static` for its flags, and the library becomes part of the app's program: there's no extra file to install on the camera.
 
-Linking someone's code into your app means shipping their license. The camera shows the package's `LICENSE` file under **Apps**, so the Dockerfile appends open62541's license, and the notices of the small libraries it bundles, after the app's own.
+Linking someone's code into your app means shipping their license. The camera shows the package's `LICENSE` file under **Apps**, so the Dockerfile appends open62541's license, and the notices of the small libraries it bundles, after the app's own, with the address of its source.
+
+**Static or dynamic?** This app links open62541 **statically**: the library's code is copied into the app's program. The other way is **dynamic** linking: the library stays a separate file (a `.so`) in the package, and the program loads it when it starts. For some licenses, that difference decides how much you must hand over:
+
+| License | Static linking | Dynamic linking |
+| --- | --- | --- |
+| LGPL, such as libmodbus | People must be able to relink your app with their own copy of the library, so you also ship your app's object files, or its source | People can swap the `.so` file; you ship the library's license and source, not yours |
+| MPL 2.0, such as open62541 | Its license, where its source is, and any changes you made to open62541's own files | The same: the MPL works file by file, so how you link doesn't matter |
+| MIT, BSD, Apache 2.0 | Their license and notices | The same |
+
+So for open62541, static linking costs nothing and keeps the package to one program. For an LGPL library, dynamic linking is usually the easier choice. This is a guide, not legal advice: read the license of every library you use.
 
 ### 2. The server on the main loop
 

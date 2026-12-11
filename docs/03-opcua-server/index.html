@@ -209,7 +209,7 @@ tools/plant.sh opcua write TooHotAbove 70</code></pre></div>
 tools/plant.sh opcua write Temperature 3</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
 The camera said no: BadNotWritable, The access level does not allow writing to the Node.(BadNotWritable)</code></pre></div>
-<p>Any OPC UA client works the same way, such as UaExpert, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to <code>opc.tcp://&lt;camera address&gt;:4840</code>, with security <strong>None</strong> and an <strong>anonymous</strong> user.</p>
+<p>Any OPC UA client works the same way, such as <a href="https://www.unified-automation.com/products/development-tools/uaexpert.html" target="_blank" rel="noopener">UaExpert</a>, free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to <code>opc.tcp://&lt;camera address&gt;:4840</code>, with security <strong>None</strong> and an <strong>anonymous</strong> user.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_opcua[528332]: open62541: AccessControl: Unconfigured AccessControl. Users have all permissions.
 ind_opcua[528332]: open62541: x509 Certificate Authentication configured, but no encrypting SecurityPolicy. This can leak credentials on the network.
@@ -227,7 +227,33 @@ ind_opcua[528332]: TooHotAbove set to 70 °C by an OPC UA client</code></pre></d
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN curl -fsSL -o open62541.tar.gz &quot;https://github.com/open62541/open62541/archive/refs/tags/v${OPEN62541_VERSION}.tar.gz&quot; &amp;&amp; \
     echo &quot;${OPEN62541_SHA256}  open62541.tar.gz&quot; | sha256sum -c - &amp;&amp; \</code></pre></div>
 <p>The version is fixed, and the download is checked against its <strong>checksum</strong>, so the build is the same every time, and a changed file stops it. CMake builds a <strong>static</strong> library, <code>libopen62541.a</code>, into the SDK&#39;s sysroot. The <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/03-opcua-server/app/Makefile" target="_blank" rel="noopener"><code>Makefile</code></a> asks <code>pkg-config&nbsp;--static</code> for its flags, and the library becomes part of the app&#39;s program: there&#39;s no extra file to install on the camera.</p>
-<p>Linking someone&#39;s code into your app means shipping their license. The camera shows the package&#39;s <code>LICENSE</code> file under <strong>Apps</strong>, so the Dockerfile appends open62541&#39;s license, and the notices of the small libraries it bundles, after the app&#39;s own.</p>
+<p>Linking someone&#39;s code into your app means shipping their license. The camera shows the package&#39;s <code>LICENSE</code> file under <strong>Apps</strong>, so the Dockerfile appends open62541&#39;s license, and the notices of the small libraries it bundles, after the app&#39;s own, with the address of its source.</p>
+<p><strong>Static or dynamic?</strong> This app links open62541 <strong>statically</strong>: the library&#39;s code is copied into the app&#39;s program. The other way is <strong>dynamic</strong> linking: the library stays a separate file (a <code>.so</code>) in the package, and the program loads it when it starts. For some licenses, that difference decides how much you must hand over:</p>
+<table>
+<thead>
+<tr>
+<th>License</th>
+<th>Static linking</th>
+<th>Dynamic linking</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LGPL, such as libmodbus</td>
+<td>People must be able to relink your app with their own copy of the library, so you also ship your app&#39;s object files, or its source</td>
+<td>People can swap the <code>.so</code> file; you ship the library&#39;s license and source, not yours</td>
+</tr>
+<tr>
+<td>MPL 2.0, such as open62541</td>
+<td>Its license, where its source is, and any changes you made to open62541&#39;s own files</td>
+<td>The same: the MPL works file by file, so how you link doesn&#39;t matter</td>
+</tr>
+<tr>
+<td>MIT, BSD, Apache 2.0</td>
+<td>Their license and notices</td>
+<td>The same</td>
+</tr>
+</tbody></table>
+<p>So for open62541, static linking costs nothing and keeps the package to one program. For an LGPL library, dynamic linking is usually the easier choice. This is a guide, not legal advice: read the license of every library you use.</p>
 <h3 id="2-the-server-on-the-main-loop"><a class="anchor" href="#2-the-server-on-the-main-loop" aria-hidden="true">#</a>2. The server on the main loop</h3>
 <p>A server usually waits for connections in a loop of its own. open62541 can also take one short <strong>turn</strong> at a time: accept a connection, answer what&#39;s waiting, and return. The app gives it a turn every 50 ms from a GLib timer, so the server runs on the main loop, beside the settings and events, with no threads and no locks:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static gboolean on_iterate(gpointer user_data) {
