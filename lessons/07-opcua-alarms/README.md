@@ -61,6 +61,8 @@ Lessons 3, 4 and 5 use the same port, 4840, so stop them first. The first build 
 
 ```sh
 cam.sh stop ind_opcua
+cam.sh stop ind_light
+cam.sh stop ind_gauge
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/07-opcua-alarms
 ./build.sh
 cam.sh install build/Industrial_7_OPC_UA_alarms_1_0_0_aarch64.eap
@@ -71,8 +73,10 @@ cam.sh follow ind_uaalarms
 ### curl
 
 ```sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=ind_opcua"
+for app in ind_opcua ind_light ind_gauge; do
+  curl --anyauth -u "$CAM_USER:$CAM_PASS" \
+    "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=$app"
+done
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/07-opcua-alarms
 ./build.sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_7_OPC_UA_alarms_1_0_0_aarch64.eap \
@@ -111,9 +115,10 @@ cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua alarms
 ```
 
-In a second terminal, switch virtual input 1 on and off, and acknowledge its alarm, as an operator would:
+In another terminal (load `camera.env` there too), switch virtual input 1 on and off, and acknowledge its alarm, as an operator would:
 
 ```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&port=1"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&port=1"
 tools/plant.sh opcua ack "Virtual input 1"
@@ -181,9 +186,11 @@ UA_Server_addReference(app.server, UA_NODEID_NUMERIC(0, UA_NS0ID_SERVER),
 `add_alarm()` creates an alarm of the standard type **OffNormalAlarmType**: an alarm for something that should be normal, and isn't. It sets its severity, and enables it (a new alarm is disabled, and a disabled alarm sends nothing):
 
 ```cpp
-UA_Server_createCondition(app.server, id, UA_NODEID_NUMERIC(0, UA_NS0ID_OFFNORMALALARMTYPE),
-                          UA_QUALIFIEDNAME(app.ns, name), app.camera,
-                          UA_NODEID_NUMERIC(0, UA_NS0ID_HASCOMPONENT), &alarm.condition);
+UA_StatusCode status = UA_Server_createCondition(app.server, UA_NODEID_STRING(app.ns, text(id.c_str())),
+                                                 UA_NODEID_NUMERIC(0, UA_NS0ID_OFFNORMALALARMTYPE),
+                                                 UA_QUALIFIEDNAME(app.ns, text(alarm.name.c_str())), app.camera,
+                                                 UA_NODEID_NUMERIC(0, UA_NS0ID_HASCOMPONENT), &alarm.condition);
+...
 set_field(alarm, "Severity", &alarm.severity, &UA_TYPES[UA_TYPES_UINT16]);
 set_state(alarm, "EnabledState", true);
 ```
@@ -238,7 +245,7 @@ Testing changed the app twice. Its events had no time (the year 1601), until `se
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

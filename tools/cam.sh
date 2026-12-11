@@ -128,7 +128,7 @@ install)
 	[ -f "$1" ] || fail "No such file: $1"
 	result=$(api -F "packfil=@$1" "$BASE/axis-cgi/applications/upload.cgi")
 	case "$(printf '%s' "$result" | sed -n 's/.*Error: \([0-9]*\).*/\1/p' | head -1)" in
-	2) result="$result (the package is unsigned: allow unsigned apps on AXIS OS 12, or turn on Developer Mode on AXIS OS 13)" ;;
+	2) result="$result (the package is unsigned: allow unsigned apps on AXIS OS 11 and 12, or turn on Developer Mode on AXIS OS 13)" ;;
 	5) result="$result (the package doesn't fit this camera: check the architecture and AXIS OS version with cam.sh info)" ;;
 	10) result="$result (unspecified error: check the architecture with cam.sh info, and the camera's log with cam.sh logs)" ;;
 	27) result="$result (an app with the same appName but another vendorId is installed; remove it first with: cam.sh remove <appName>)" ;;

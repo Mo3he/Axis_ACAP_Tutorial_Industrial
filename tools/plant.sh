@@ -47,11 +47,11 @@ tty=
 [ -t 0 ] && tty=-t
 case "$command" in
 read | write | alarms)
-	: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
+	: "${CAM:?Set CAM to the camera address first: . ~/acap/Axis_ACAP_Tutorials/camera.env}"
 	exec "$RUNTIME" run --rm --init -i $tty "$image" modbus.py "$command" "$CAM" "$@"
 	;;
 opcua)
-	: "${CAM:?Set CAM to the camera address first: . ~/acap/camera.env}"
+	: "${CAM:?Set CAM to the camera address first: . ~/acap/Axis_ACAP_Tutorials/camera.env}"
 	[ $# -ge 1 ] || {
 		echo "Usage: plant.sh opcua browse|watch|write|alarms|ack ..." >&2
 		exit 1

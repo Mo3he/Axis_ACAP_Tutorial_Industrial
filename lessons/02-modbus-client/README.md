@@ -219,9 +219,9 @@ The thread remembers the count it connected with. When the count moves on, a set
 
 ## Try it yourself
 
-1. **Hysteresis.** Near 80 % a noisy value would switch Value high on and off many times a second. Add a setting `OffBelow`, and switch the event off only below it: on above 80, off below 75.
+1. **Hysteresis.** Near 80 % a noisy value would switch Value high on and off again and again. Add a setting `OffBelow`, and switch the event off only below it: on above 80, off below 75.
 2. **PLC lost.** While the PLC is gone, Value high keeps its last state, which may be wrong. Add a second stateful event, **PLC lost**, that's on while the app can't read the PLC. In a real plant, that one matters most.
-3. **Two registers.** Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC's register 1 is 0; write it with `plant.sh`'s Python, or extend `plc.py`.
+3. **Two registers.** Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC's register 1 is 0; extend `tools/plant/plc.py` to fill it.
 4. **Take control.** Write coil 0, the pump, with function 5 when the level is above `HighAbove`. Before you do this with a real PLC, read the warning below.
 
 > [!WARNING]
@@ -229,7 +229,7 @@ The thread remembers the count it connected with. When the count moves on, a set
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

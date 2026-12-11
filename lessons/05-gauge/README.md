@@ -240,7 +240,7 @@ A laptop screen in front of an AXIS P1465-LE shows the track's control panel, an
 
 ## Try it yourself
 
-1. **A counterclockwise gauge.** Some gauges go from right to left. Untick *The needle goes clockwise* and click the lowest mark on the right. Does the value still go up when the needle moves towards the highest mark?
+1. **A counterclockwise gauge.** Some gauges go from right to left. Uncheck *The needle goes clockwise* and click the lowest mark on the right. Does the value still go up when the needle moves toward the highest mark?
 2. **A wide or narrow window.** Change `WINDOW` to `(3 * FPS)`. Hold a hand in front of the gauge for a second: which status do you see now? What's the cost?
 3. **A low alarm.** Add `AlarmBelow` and `BelowAlarm`, like `AlarmAbove` and `AboveAlarm`. A pressure that drops can matter as much as one that climbs.
 4. **The instrument's range.** OPC UA's `AnalogItemType` can also have an `InstrumentRange`: the range the instrument itself can show, which can be wider than `EURange`, the normal range. Add one, from two new settings.
@@ -248,7 +248,7 @@ A laptop screen in front of an AXIS P1465-LE shows the track's control panel, an
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

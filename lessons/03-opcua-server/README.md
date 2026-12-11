@@ -110,9 +110,10 @@ Now watch it, as a SCADA screen would. The client **subscribes**, and the camera
 tools/plant.sh opcua watch
 ```
 
-In the first terminal, set the limit below the temperature, and back:
+In a third terminal (load `camera.env` there too), set the limit below the temperature, and back:
 
 ```sh
+cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh opcua write TooHotAbove 40
 tools/plant.sh opcua write TooHotAbove 70
 ```
@@ -237,7 +238,7 @@ The other variables have no write bit in their **access level**, so the server i
 
 ### 5. The inputs, from events
 
-The camera reports its digital inputs as events, as in Inputs and outputs [lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-inputs/). `subscribe_inputs()` subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the camera; later events change its value. The event counts ports from 0, and people from 1, so port 0 is `Input1`.
+The camera reports its digital inputs as events, as in Inputs and outputs [lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-input/). `subscribe_inputs()` subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the camera; later events change its value. The event counts ports from 0, and people from 1, so port 0 is `Input1`.
 
 ### 6. The library's log
 
@@ -321,7 +322,7 @@ With the TODOs open, the exercise builds, with warnings such as `unused variable
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

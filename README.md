@@ -68,7 +68,7 @@ The apps are configured in the camera's web interface (**Apps -> (app) -> Settin
 
 - Lessons 1 and 6 open **TCP port 1502** (the `Port` setting) for Modbus TCP. Modbus has **no login and no encryption**: anyone who can reach the port can read the registers, and in lesson 1 change `TooHotAbove`. Use it on a closed control network, as Modbus devices are, and never expose the port to the internet.
 - Lesson 2 connects out to the PLC at `PlcAddress` and `PlcPort` (502 by default), and listens on nothing.
-- Lessons 3 to 5 open **TCP port 4840** (the `Port` setting) for OPC UA, with security mode **None** and **anonymous** access: like Modbus, anyone who can reach the port can read the values and change `TooHotAbove` or `AlarmAbove`, and nothing is encrypted. The same rules apply: a closed control network only.
+- Lessons 3 to 5 and 7 open **TCP port 4840** (the `Port` setting) for OPC UA, with security mode **None** and **anonymous** access: like Modbus, anyone who can reach the port can read the values, change `TooHotAbove` or `AlarmAbove`, or acknowledge alarms, and nothing is encrypted. The same rules apply: a closed control network only.
 - All apps run as the camera's unprivileged app user, never as root, which is why they use port 1502 instead of Modbus's own 502.
 
 ## How it works
@@ -85,7 +85,7 @@ Axis_ACAP_Tutorial_Industrial/
 ├── tools/
 │   ├── cam.sh            install, start, stop, logs and settings over VAPIX
 │   ├── devtest.sh        installs every lesson on real cameras and checks it works
-│   ├── plant.sh          the plant side, in a container: a Modbus client and a simulated PLC
+│   ├── plant.sh          the plant side, in a container: a Modbus client, a simulated PLC and an OPC UA client
 │   ├── plant/            its Dockerfile and Python scripts
 │   └── build-site.mjs    builds the website in docs/ from the lesson READMEs
 ├── site/                 website config, start page and styles
@@ -130,4 +130,4 @@ The packages and `out/device-tests.json` go on a draft GitHub release, which the
 
 ## License
 
-The code and text in this repository are licensed under BSD 3-Clause (see [LICENSE](LICENSE)). Lesson 1 uses no third-party code; `tools/plant` installs pymodbus (BSD 3-Clause) in its container, which isn't part of any package. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code and text in this repository are licensed under BSD 3-Clause (see [LICENSE](LICENSE)). Lesson 1 uses no third-party code; `tools/plant` installs pymodbus (BSD 3-Clause) and asyncua (LGPL-3.0-or-later) in its container, which isn't part of any package. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

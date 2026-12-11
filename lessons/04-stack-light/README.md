@@ -94,7 +94,7 @@ Open the app's settings page: in the camera's web page, go to **Apps**, and clic
 
 ![The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower's three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp.](images/page.webp)
 
-The names `red`, `amber` (or `orange`), `yellow`, `green`, `blue` and `white` are colors the app can check. Any other name, such as `stop`, works too, without the color check.
+The names `red`, `amber` (or `orange`), `yellow`, `green` and `blue` are colors the app can check. `white`, and any other name, such as `stop`, work too, without the color check.
 
 ## What you should see
 
@@ -209,7 +209,7 @@ It never touches the OPC UA server: the server, the settings and the decisions a
 `measure()` converts only the lamp's box to color, as OpenCV lesson 2 does, and takes the average. From it, the **brightness** (the brightest of red, green and blue) and the **hue** (the color's angle on the color wheel: red 0, yellow 60, green 120, blue 240 degrees):
 
 ```cpp
-cv::Mat3f pixel(1, 1, cv::Vec3f(mean[0] / 255, mean[1] / 255, mean[2] / 255));
+cv::Mat3f pixel(1, 1, cv::Vec3f(color[0] / 255, color[1] / 255, color[2] / 255));
 cv::Mat3f hsv;
 cv::cvtColor(pixel, hsv, cv::COLOR_BGR2HSV);
 ```
@@ -272,7 +272,7 @@ A laptop screen in front of an AXIS P1465-LE shows the track's control panel, an
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -314,7 +314,7 @@ The lit lamp isn't 1.5 times brighter than the others in the camera's picture. C
 <details>
 <summary><code>ColorMatches</code> is false, or the log says <code>looks the wrong color</code></summary>
 
-The boxes are in a different order from the names, or a box covers the wrong lamp. Draw the boxes again, top lamp first. The hue in the log line says what the camera sees: around 0 to 40 is red, 40 to 70 amber, 75 to 170 green.
+The boxes are in a different order from the names, or a box covers the wrong lamp. Draw the boxes again, top lamp first. The hue in the log line says what the camera sees: around 330 to 40 is red, 25 to 70 amber, 75 to 170 green. Red and amber overlap, because a bright red lamp looks orange.
 
 </details>
 

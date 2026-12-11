@@ -93,7 +93,7 @@ cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh alarms
 ```
 
-In a second terminal, switch virtual input 1 on and off, twice:
+In another terminal (load `camera.env` there too), switch virtual input 1 on and off, twice:
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&port=1"
@@ -189,7 +189,7 @@ The tests play the PLC with pymodbus, and switch virtual inputs over the camera'
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) shows how. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

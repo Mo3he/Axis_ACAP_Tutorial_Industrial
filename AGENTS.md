@@ -50,8 +50,8 @@ Foundations lesson 6 (<https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/>) expl
 ## How the apps are written
 
 - One `main.c` per app, plain C with GLib. A `GMainLoop` runs the app; timers use `g_timeout_add_seconds()`; `SIGTERM` and `SIGINT` quit the loop through `g_unix_signal_add()`.
-- Logging is `syslog()`. The camera keeps `LOG_INFO` and more important messages; `LOG_DEBUG` is dropped unless the app turns it on.
-- Settings are declared in `manifest.json` under `paramConfig` and read with axparameter. axparameter calls its callbacks on its own thread, so a callback only copies the value and schedules the real work on the main loop with `g_idle_add()`, as the lessons do.
+- Logging is `syslog()`. The camera's system log keeps `LOG_INFO` and more important messages, and leaves out `LOG_DEBUG`, even when the app sends it with `setlogmask()` (Foundations lesson 5).
+- Settings are declared in `manifest.json` under `paramConfig` and read with axparameter. Never call `ax_parameter_*` from inside a parameter callback: that deadlocks. A callback only logs the change and schedules the real work on the main loop with `g_timeout_add()`, 300 ms later, as lesson 2 does; an `apply_pending` flag makes sure several changes at once are applied together, once.
 - Check every return value and every `GError`, log a clear message, and free what you allocate. Long-running work must not block the main loop.
 - Leave `version` and `appName` in `manifest.json` as they are, unless the reader asks. The lesson text installs the package by its file name, which contains the version, and a new `appName` installs a second app next to the old one.
 - Keep the comments short and for beginners, like the existing ones.
@@ -80,18 +80,3 @@ Only when the reader asks for it:
 - American English, sentence-case headings, no em dashes, `->` for menu paths such as **System -> Plain config**.
 - Images are WebP or SVG.
 - Test every command you add to a lesson.
-
-## The solution builder (`solution-builder/`)
-
-`solution-builder/` is not a lesson. It holds the work on the solution builder: apps combined from components of several tracks. The rules above apply to `lessons/`; in `solution-builder/` these differ:
-
-- The apps are **C++20**, built with `$CXX -std=c++20`, in several files: a small runtime (`app.*`, `pipeline.*`, `handles.h`, `message.h`) and one class per component.
-- Classes, references, RAII (`std::unique_ptr` with the C library's free function, in `handles.h`), `std::variant`, `std::optional`, `std::chrono` and `std::jthread` are used where they make ownership, threading or shutdown clearer. Keep to one level of abstraction: the `Sink` and `Analyzer` interfaces, and concrete classes. No deep inheritance or template tricks.
-- Exceptions may be thrown by constructors and analyzers; they are caught in `main()` and at the top of each worker. An exception must never leave a C callback (GLib, axparameter, Paho): such callbacks are `noexcept` and catch everything.
-- Threads: only the main thread touches axparameter, axevent, Axoverlay and sinks. Workers hand results to it through `App::post()`.
-- Settings are prefixed with the component, e.g. `Color_Tolerance`, `Mqtt_BrokerHost`.
-- Roles: `analyzer` (frames, on the pipeline's thread), `source` (main loop, e.g. a timer or an input), `rule` (a `Sink` that answers messages with new ones through `App::post()`), `sink` and `page`. Messages are readings (`Observation`), on/off states (`StateChange`) and boxes (`Detections`, fractions of the picture). A reading and a state of one component never share a name.
-- A component is described by its `component.json`: besides files, settings and `produces`, it can say what it `requires` (another component) or `needs` (`states`, `signals`, `numbers`, `detections`), what it `excludes`, its own `dockerfile` part, `license` notice and `packageFiles` (such as a model), `resources` (overlay, deep learning processor, D-Bus methods), a `reverseProxy`, a `readyLog` line the stop test waits for, a `route` (a sink that passes many results on: its `X_Send` setting lists which, and `main.cpp` registers it with `app.add_sink(sink, "X_Send")`), and `choose` (a part that follows one result, such as `Output_Follows`). The builder's Connections panel sets their defaults. A recipe can set its own setting `defaults`.
-- `node generator/snapshots.mjs` compares what the generator writes for every recipe with `generator/snapshots/`; after an intended change, run it with `--update` and commit the snapshots.
-- Each component has device-test fragments (`devtest.py`, `devtest+<other>.py`); `generator/make-suite.mjs` assembles a recipe's suite. Check with `node generator/check-guides.mjs` and `generator/build-steps.sh`, which builds every step.
-- The build, `.sdk/` and camera rules above still apply: SDK container only, exact SDK signatures, `-Wall -Wextra -Werror`, never open `camera.env`.

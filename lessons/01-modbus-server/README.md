@@ -284,7 +284,7 @@ With the TODOs open, the exercise builds, with warnings such as `unused paramete
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -326,7 +326,7 @@ Check that the app runs (`cam.sh list` shows it as running) and that its log say
 <details>
 <summary><code>Could not listen on port 1502</code></summary>
 
-The rest of the line says why. `Address already in use` means something else on the device already uses the port: another app, or the device itself: on our AXIS D6310 Air Quality Sensor, port 1502 was taken. The app keeps running without a server; set `Port` to another number, from 1024 up, such as 1503, and it starts listening at once.
+The rest of the line says why. `Address already in use` means something else on the device already uses the port: another app, or the device itself. On our AXIS D6310 Air Quality Sensor, port 1502 was taken. The app keeps running without a server; set `Port` to another number, from 1024 up, such as 1503, and it starts listening at once.
 
 </details>
 
