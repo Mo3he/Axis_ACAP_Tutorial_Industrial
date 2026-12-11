@@ -1,7 +1,7 @@
 ---
 title: An OPC UA server
 summary: Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.
-time: 60 to 120 minutes
+time: 1 to 2 hours
 needs: Lesson 1
 code: yes
 ---
