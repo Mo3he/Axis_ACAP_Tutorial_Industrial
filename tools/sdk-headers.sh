@@ -23,7 +23,7 @@ if [ -z "$RUNTIME" ]; then
 	elif command -v podman >/dev/null 2>&1; then
 		RUNTIME=podman
 	else
-		echo "Error: neither Docker nor Podman is available (see lesson 0)" >&2
+		echo 'Error: neither Docker nor Podman is available (see lesson 0)' >&2
 		exit 1
 	fi
 fi

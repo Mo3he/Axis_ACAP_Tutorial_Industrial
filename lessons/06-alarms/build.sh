@@ -25,10 +25,10 @@ if [ -z "$RUNTIME" ]; then
 	elif command -v podman >/dev/null 2>&1; then
 		RUNTIME=podman
 	elif command -v docker >/dev/null 2>&1; then
-		echo "Error: Docker is installed but not running. Start Docker Desktop (or the Docker service), then try again." >&2
+		echo 'Error: Docker is installed but not running. Start Docker Desktop (or the Docker service), then try again.' >&2
 		exit 1
 	else
-		echo "Error: neither Docker nor Podman is available (see lesson 0)" >&2
+		echo 'Error: neither Docker nor Podman is available (see lesson 0)' >&2
 		exit 1
 	fi
 fi
@@ -49,5 +49,5 @@ container=$("$RUNTIME" create --platform linux/amd64 "$image")
 "$RUNTIME" rm "$container" >/dev/null
 
 echo
-echo "Package:"
+echo 'Package:'
 ls -1 build/*.eap

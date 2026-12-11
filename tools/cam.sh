@@ -81,9 +81,9 @@ fail() {
 control() {
 	result=$(api "$BASE/axis-cgi/applications/control.cgi?action=$1&package=$2")
 	case "$result" in
-	*"Error: 4"*) result="$result (no app called '$2' is installed; use the appName from manifest.json)" ;;
-	*"Error: 6"*) result="$result (it is already running)" ;;
-	*"Error: 7"*) result="$result (it is not running)" ;;
+	*'Error: 4'*) result="$result (no app called '$2' is installed; use the appName from manifest.json)" ;;
+	*'Error: 6'*) result="$result (it is already running)" ;;
+	*'Error: 7'*) result="$result (it is not running)" ;;
 	esac
 	echo "$1 $2: $result"
 }
@@ -105,14 +105,14 @@ info)
 	;;
 devmode-info)
 	# What the Developer Mode request form on axis.com asks for (AXIS OS 13+).
-	echo "Serial number:"
+	echo 'Serial number:'
 	api "$BASE/axis-cgi/param.cgi?action=list&group=Properties.System.SerialNumber" | sed 's/.*=/  /'
-	echo "Owner Authentication Key (OAK), keep it private:"
+	echo 'Owner Authentication Key (OAK), keep it private:'
 	api -H 'Content-Type: application/json' \
 		-d '{"apiVersion":"1.0","method":"getOAK"}' \
 		"$BASE/axis-cgi/oak.cgi" | sed -n 's/.*"oak" *: *"\([^"]*\)".*/  \1/p'
 	echo
-	echo "The camera needs direct internet access (no proxy) to return the OAK."
+	echo 'The camera needs direct internet access (no proxy) to return the OAK.'
 	;;
 allow-unsigned)
 	api "$BASE/axis-cgi/applications/config.cgi?action=set&name=AllowUnsigned&value=true"

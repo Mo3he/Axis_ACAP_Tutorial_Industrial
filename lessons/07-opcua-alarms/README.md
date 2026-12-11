@@ -121,13 +121,13 @@ In another terminal (load `camera.env` there too), switch virtual input 1 on and
 cd ~/acap/Axis_ACAP_Tutorial_Industrial
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/activate.cgi?schemaversion=1&port=1"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&port=1"
-tools/plant.sh opcua ack "Virtual input 1"
+tools/plant.sh opcua ack 'Virtual input 1'
 ```
 
 Then cover the camera's lens with your hand, or make its picture dark, for half a minute, and acknowledge that alarm too:
 
 ```sh
-tools/plant.sh opcua ack "Camera tampering"
+tools/plant.sh opcua ack 'Camera tampering'
 ```
 
 On the test camera, an AXIS P1465-LE, the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) went dark in front of it:

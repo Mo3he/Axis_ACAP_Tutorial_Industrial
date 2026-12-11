@@ -27,7 +27,7 @@ if [ -z "$RUNTIME" ]; then
 	elif command -v podman >/dev/null 2>&1; then
 		RUNTIME=podman
 	else
-		echo "Error: neither Docker nor Podman is running (see Foundations lesson 0)" >&2
+		echo 'Error: neither Docker nor Podman is running (see Foundations lesson 0)' >&2
 		exit 1
 	fi
 fi
@@ -53,7 +53,7 @@ read | write | alarms)
 opcua)
 	: "${CAM:?Set CAM to the camera address first: . ~/acap/Axis_ACAP_Tutorials/camera.env}"
 	[ $# -ge 1 ] || {
-		echo "Usage: plant.sh opcua browse|watch|write|alarms|ack ..." >&2
+		echo 'Usage: plant.sh opcua browse|watch|write|alarms|ack ...' >&2
 		exit 1
 	}
 	sub=$1

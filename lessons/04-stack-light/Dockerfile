@@ -4,7 +4,7 @@ ARG ARCH=aarch64
 ARG SDK_VERSION=12.10.0
 ARG UBUNTU_VERSION=24.04
 
-FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}
+FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
 ARG ARCH
 
 # The two libraries are built with CMake; open62541 needs Python too.
@@ -20,8 +20,8 @@ RUN apt-get update && \
 ARG OPENCV_VERSION=4.11.0
 ARG OPENCV_SHA256=9a7c11f924eff5f8d8070e297b322ee68b9227e003fd600d4b8122198091665f
 WORKDIR /opt/build
-RUN curl -fsSL -o opencv.tar.gz "https://github.com/opencv/opencv/archive/${OPENCV_VERSION}.tar.gz" && \
-    echo "${OPENCV_SHA256}  opencv.tar.gz" | sha256sum -c - && \
+RUN curl -fsSL -o opencv.tar.gz "https://github.com/opencv/opencv/archive/$OPENCV_VERSION.tar.gz" && \
+    echo "$OPENCV_SHA256  opencv.tar.gz" | sha256sum -c - && \
     tar -xzf opencv.tar.gz && \
     rm opencv.tar.gz
 RUN . /opt/axis/acapsdk/environment-setup* && \
@@ -30,8 +30,8 @@ RUN . /opt/axis/acapsdk/environment-setup* && \
     else \
         toolchain=aarch64-gnu.toolchain.cmake; \
     fi && \
-    cmake -S "opencv-${OPENCV_VERSION}" -B opencv-build \
-        -D CMAKE_TOOLCHAIN_FILE="$PWD/opencv-${OPENCV_VERSION}/platforms/linux/$toolchain" \
+    cmake -S "opencv-$OPENCV_VERSION" -B opencv-build \
+        -D CMAKE_TOOLCHAIN_FILE="$PWD/opencv-$OPENCV_VERSION/platforms/linux/$toolchain" \
         -D CMAKE_C_COMPILER="${CC%-gcc*}-gcc" -D CMAKE_C_FLAGS="${CC#*-gcc}" \
         -D CMAKE_CXX_COMPILER="${CXX%-g++*}-g++" -D CMAKE_CXX_FLAGS="${CXX#*-g++}" \
         -D CMAKE_INSTALL_PREFIX="$SDKTARGETSYSROOT/usr" -D CMAKE_BUILD_TYPE=Release \
@@ -48,12 +48,12 @@ RUN . /opt/axis/acapsdk/environment-setup* && \
 ARG OPEN62541_VERSION=1.5.10
 ARG OPEN62541_SHA256=b05e47734e2e39c0b00511ed6dc22e71f1b5bf7864b86280653a5128d171c0ed
 WORKDIR /opt/build
-RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v${OPEN62541_VERSION}.tar.gz" && \
-    echo "${OPEN62541_SHA256}  open62541.tar.gz" | sha256sum -c - && \
+RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v$OPEN62541_VERSION.tar.gz" && \
+    echo "$OPEN62541_SHA256  open62541.tar.gz" | sha256sum -c - && \
     tar -xzf open62541.tar.gz && \
     rm open62541.tar.gz
 RUN . /opt/axis/acapsdk/environment-setup* && \
-    cmake -S "open62541-${OPEN62541_VERSION}" -B open62541-build \
+    cmake -S "open62541-$OPEN62541_VERSION" -B open62541-build \
         -D CMAKE_INSTALL_PREFIX="$SDKTARGETSYSROOT/usr" -D CMAKE_BUILD_TYPE=MinSizeRel \
         -D BUILD_SHARED_LIBS=OFF -D UA_BUILD_EXAMPLES=OFF \
         -D UA_ENABLE_SUBSCRIPTIONS_EVENTS=ON -D UA_NAMESPACE_ZERO=REDUCED && \
@@ -66,10 +66,10 @@ RUN . /opt/axis/acapsdk/environment-setup* && \
 #    after the app's own license.
 WORKDIR /opt/app
 COPY app/ ./
-RUN src="/opt/build/open62541-${OPEN62541_VERSION}" && \
+RUN src="/opt/build/open62541-$OPEN62541_VERSION" && \
     { cat LICENSE; \
       printf '\n\n==== Third-party software in this package ====\n\n'; \
-      ocv="/opt/build/opencv-${OPENCV_VERSION}"; \
+      ocv="/opt/build/opencv-$OPENCV_VERSION"; \
       printf 'OpenCV %s, modules core and imgproc, linked into the app.\n' "$OPENCV_VERSION"; \
       printf 'Source: https://github.com/opencv/opencv/tree/%s\n' "$OPENCV_VERSION"; \
       printf 'License: Apache License 2.0, at the end.\n\n'; \

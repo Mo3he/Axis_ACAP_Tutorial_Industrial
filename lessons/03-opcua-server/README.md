@@ -182,8 +182,8 @@ The app is [`app/main.cpp`](app/main.cpp), in C++17, like lessons 1 and 2.
 The SDK has GLib, curl, OpenSSL and a few more, but not OPC UA. The [`Dockerfile`](Dockerfile) builds open62541 before the app, in the same container, with the SDK's compiler:
 
 ```dockerfile
-RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v${OPEN62541_VERSION}.tar.gz" && \
-    echo "${OPEN62541_SHA256}  open62541.tar.gz" | sha256sum -c - && \
+RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v$OPEN62541_VERSION.tar.gz" && \
+    echo "$OPEN62541_SHA256  open62541.tar.gz" | sha256sum -c - && \
 ```
 
 The version is fixed, and the download is checked against its **checksum**, so the build is the same every time, and a changed file stops it. CMake builds a **static** library, `libopen62541.a`, into the SDK's sysroot. The [`Makefile`](app/Makefile) asks `pkg-config --static` for its flags, and the library becomes part of the app's program: there's no extra file to install on the camera.

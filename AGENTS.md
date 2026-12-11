@@ -79,5 +79,6 @@ Only when the reader asks for it:
 
 - American English, sentence-case headings, no em dashes, `->` for menu paths such as **System -> Plain config**.
 - Say **Axis device** for Axis hardware in general; say *camera* only where a camera is meant (video, or the reader's own test camera). Never rename what real output or a screenshot shows.
+- Shell (scripts and shell blocks): `"$FOO"`, not `"${FOO}"`, unless braces are needed (`${FOO:-x}`, `${FOO}_bar`); static strings in single quotes, or none for one plain word; always quote expansions.
 - Images are WebP or SVG.
 - Test every command you add to a lesson.

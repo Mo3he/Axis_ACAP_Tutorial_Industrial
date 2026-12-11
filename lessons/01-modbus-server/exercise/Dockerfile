@@ -4,7 +4,7 @@ ARG ARCH=aarch64
 ARG SDK_VERSION=12.10.0
 ARG UBUNTU_VERSION=24.04
 
-FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}
+FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
 WORKDIR /opt/app
 COPY app/ ./
 # The manifest has placeholder vendor details. Set your own with

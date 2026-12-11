@@ -88,7 +88,7 @@ host_ip() {
 	ip -4 route get "$CAM" 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1
 }
 
-set_param() { api "/axis-cgi/param.cgi?action=update" --get --data-urlencode "root.$1.$2=$3" >/dev/null; }
+set_param() { api '/axis-cgi/param.cgi?action=update' --get --data-urlencode "root.$1.$2=$3" >/dev/null; }
 # True when setting $2 of app $1 is $3, after giving the app a moment.
 param_is() {
 	sleep 3
@@ -117,19 +117,19 @@ for spec in "${CAMS[@]}"; do
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
 		mark_log "$app"
-		check "installs" sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
-		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
+		check installs sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
+		check starts sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		ind_modbus)
-			check "listens on its port" log_has ind_modbus "Modbus TCP server on port 1502"
-			check "serves its registers" sh -c "'$(dirname "$0")/plant.sh' read --once | grep -q 'input registers'"
+			check 'listens on its port' log_has ind_modbus 'Modbus TCP server on port 1502'
+			check 'serves its registers' sh -c "'$(dirname "$0")/plant.sh' read --once | grep -q 'input registers'"
 			mark_log ind_modbus
-			check "takes a limit from Modbus" sh -c "'$(dirname "$0")/plant.sh' write 0 | grep -q 'is now 0'"
-			check "keeps it as its setting" param_is ind_modbus TooHotAbove 0
-			check "logs who set it" log_has ind_modbus "TooHotAbove set to 0 °C by"
-			check "refuses a value out of range" sh -c "'$(dirname "$0")/plant.sh' write 999 | grep -q 'exception code 3'"
+			check 'takes a limit from Modbus' sh -c "'$(dirname "$0")/plant.sh' write 0 | grep -q 'is now 0'"
+			check 'keeps it as its setting' param_is ind_modbus TooHotAbove 0
+			check 'logs who set it' log_has ind_modbus 'TooHotAbove set to 0 °C by'
+			check 'refuses a value out of range' sh -c "'$(dirname "$0")/plant.sh' write 999 | grep -q 'exception code 3'"
 			"$(dirname "$0")/plant.sh" write 70 >/dev/null
-			check "declares its event" event_declared ind_modbus
+			check 'declares its event' event_declared ind_modbus
 			;;
 		ind_plc)
 			host=$(host_ip)
@@ -139,65 +139,65 @@ for spec in "${CAMS[@]}"; do
 			mark_log ind_plc
 			set_param ind_plc PlcPort 5020
 			set_param ind_plc PlcAddress "$host"
-			check "connects to the PLC" log_has ind_plc "Connected to the PLC at $host:5020" 30
-			check "reads the level" log_has ind_plc "Read [0-9]"
+			check 'connects to the PLC' log_has ind_plc "Connected to the PLC at $host:5020" 30
+			check 'reads the level' log_has ind_plc 'Read [0-9]'
 			mark_log ind_plc
 			set_param ind_plc Register 50
-			check "reports the PLC's refusal" log_has ind_plc "exception 2, illegal data address"
+			check "reports the PLC's refusal" log_has ind_plc 'exception 2, illegal data address'
 			set_param ind_plc Register 0
 			kill "$plc"
 			wait "$plc" 2>/dev/null
-			check "notices the PLC is gone" log_has ind_plc "Lost the PLC\|Can't reach the PLC"
-			set_param ind_plc PlcAddress ""
-			check "declares its event" event_declared ind_plc
+			check 'notices the PLC is gone' log_has ind_plc "Lost the PLC\|Can't reach the PLC"
+			set_param ind_plc PlcAddress ''
+			check 'declares its event' event_declared ind_plc
 			;;
 		ind_opcua)
 			plant="$(dirname "$0")/plant.sh"
-			check "listens on its port" log_has ind_opcua "OPC UA server at opc.tcp://<camera>:4840"
-			check "can be browsed" sh -c "'$plant' opcua browse | grep 'Camera/TooHotAbove .*writable' >/dev/null"
+			check 'listens on its port' log_has ind_opcua 'OPC UA server at opc.tcp://<camera>:4840'
+			check 'can be browsed' sh -c "'$plant' opcua browse | grep 'Camera/TooHotAbove .*writable' >/dev/null"
 			mark_log ind_opcua
-			check "takes a limit from OPC UA" sh -c "'$plant' opcua write TooHotAbove 0 | grep -q 'is now 0'"
-			check "keeps it as its setting" param_is ind_opcua TooHotAbove 0
-			check "logs it" log_has ind_opcua "TooHotAbove set to 0 °C by an OPC UA client"
-			check "refuses a value out of range" sh -c "'$plant' opcua write TooHotAbove 999 2>&1 | grep -q BadOutOfRange"
-			check "refuses to write a reading" sh -c "'$plant' opcua write Uptime 1 2>&1 | grep -q BadNotWritable"
+			check 'takes a limit from OPC UA' sh -c "'$plant' opcua write TooHotAbove 0 | grep -q 'is now 0'"
+			check 'keeps it as its setting' param_is ind_opcua TooHotAbove 0
+			check 'logs it' log_has ind_opcua 'TooHotAbove set to 0 °C by an OPC UA client'
+			check 'refuses a value out of range' sh -c "'$plant' opcua write TooHotAbove 999 2>&1 | grep -q BadOutOfRange"
+			check 'refuses to write a reading' sh -c "'$plant' opcua write Uptime 1 2>&1 | grep -q BadNotWritable"
 			"$plant" opcua write TooHotAbove 70 >/dev/null
 			;;
 		ind_light)
 			# Without a stack light in view the app sees "off"; the hub's suite
 			# (tools/devtest/suites/ind_light) tests the lamps with a test screen.
 			plant="$(dirname "$0")/plant.sh"
-			check "listens on its port" log_has ind_light "OPC UA server at opc.tcp://<camera>:4840"
-			check "reads frames" log_has ind_light "Camera 1, frames: [0-9]*x[0-9]* NV12"
-			check "serves the stack light" sh -c "'$plant' opcua browse | grep 'StackLight/State/EnumStrings .*off, red, amber, green' >/dev/null"
+			check 'listens on its port' log_has ind_light 'OPC UA server at opc.tcp://<camera>:4840'
+			check 'reads frames' log_has ind_light 'Camera 1, frames: [0-9]*x[0-9]* NV12'
+			check 'serves the stack light' sh -c "'$plant' opcua browse | grep 'StackLight/State/EnumStrings .*off, red, amber, green' >/dev/null"
 			;;
 		ind_gauge)
 			# Without a gauge in view the value stays uncertain or bad; the hub's
 			# suite (tools/devtest/suites/ind_gauge) reads a test screen's gauge.
 			plant="$(dirname "$0")/plant.sh"
-			check "listens on its port" log_has ind_gauge "OPC UA server at opc.tcp://<camera>:4840"
-			check "reads frames" log_has ind_gauge "Camera 1, frames: [0-9]*x[0-9]* NV12"
+			check 'listens on its port' log_has ind_gauge 'OPC UA server at opc.tcp://<camera>:4840'
+			check 'reads frames' log_has ind_gauge 'Camera 1, frames: [0-9]*x[0-9]* NV12'
 			check "serves the gauge's scale" sh -c "'$plant' opcua browse | grep 'Gauge/Value/EURange .*0.00 to 10.00' >/dev/null"
 			check "serves the gauge's unit" sh -c "'$plant' opcua browse | grep 'Gauge/Value/EngineeringUnits .*bar (BAR)' >/dev/null"
-			check "accepts a new alarm limit" sh -c "'$plant' opcua write AlarmAbove 7.5 | grep -q 'AlarmAbove is now 7.50'"
-			check "refuses a limit off the scale" sh -c "'$plant' opcua write AlarmAbove 12 2>&1 | grep -q BadOutOfRange"
+			check 'accepts a new alarm limit' sh -c "'$plant' opcua write AlarmAbove 7.5 | grep -q 'AlarmAbove is now 7.50'"
+			check 'refuses a limit off the scale' sh -c "'$plant' opcua write AlarmAbove 12 2>&1 | grep -q BadOutOfRange"
 			"$plant" opcua write AlarmAbove 8 >/dev/null
 			;;
 		ind_alarms)
 			# The default events; the hub's suite (tools/devtest/suites/ind_alarms)
 			# switches virtual inputs and, with a test screen, raises tampering.
 			plant="$(dirname "$0")/plant.sh"
-			check "lists its register map" log_has ind_alarms "Address 2: Camera tampering (count only, channel 1)"
-			check "listens on its port" log_has ind_alarms "Modbus TCP server on port 1502"
-			check "serves three events" sh -c "'$plant' alarms --once | grep -q 'serves 3 events'"
+			check 'lists its register map' log_has ind_alarms 'Address 2: Camera tampering (count only, channel 1)'
+			check 'listens on its port' log_has ind_alarms 'Modbus TCP server on port 1502'
+			check 'serves three events' sh -c "'$plant' alarms --once | grep -q 'serves 3 events'"
 			;;
 		ind_uaalarms)
 			# The default events; the hub's suite (tools/devtest/suites/ind_uaalarms)
 			# raises, ends and acknowledges alarms and, with a test screen, tampering.
 			plant="$(dirname "$0")/plant.sh"
-			check "lists its alarms" log_has ind_uaalarms "Alarm: Camera tampering (severity 800, happens)"
-			check "listens on its port" log_has ind_uaalarms "OPC UA server at opc.tcp://<camera>:4840"
-			check "serves the alarm list" sh -c "'$plant' opcua alarms --once | grep -q 'The alarms on the list now'"
+			check 'lists its alarms' log_has ind_uaalarms 'Alarm: Camera tampering (severity 800, happens)'
+			check 'listens on its port' log_has ind_uaalarms 'OPC UA server at opc.tcp://<camera>:4840'
+			check 'serves the alarm list' sh -c "'$plant' opcua alarms --once | grep -q 'The alarms on the list now'"
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1
