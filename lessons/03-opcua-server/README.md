@@ -42,7 +42,11 @@ Objects
     └── Input1, ...   Boolean   the camera's digital inputs
 ```
 
-Writing OPC UA yourself, as lesson 1 did with Modbus, would take months: the standard has thousands of pages. So this app uses **open62541**, an open-source OPC UA library in C, under the Mozilla Public License 2.0. The SDK doesn't include it, so the lesson's Dockerfile builds it.
+The OPC UA standard is large: sessions, security, browsing, subscriptions, types, alarms, spread over many parts. Writing it yourself, as lesson 1 did with Modbus, would take months. So this app uses **open62541**, an open-source OPC UA library in C, under the Mozilla Public License 2.0. The SDK doesn't include it, so the lesson's Dockerfile builds it.
+
+Large standard, but not a heavy library. open62541 is written to be small and to run on devices with little computing power; its [documentation](https://open62541.org/doc/1.5/) says a server can be well under 100 KB, depending on its address space. It's also a safe choice for real plants: it's widely used in industrial automation, an example server built with it [was certified by the OPC Foundation](https://open62541.org/certification/) for the *Standard Server 2017* profile, and Axis's own OPC UA apps use it too (see [*Axis's examples*](#axiss-examples)).
+
+On a camera, you won't notice it. We measured this lesson's app on an AXIS P3288-LV: the program is 1.7 MB, built with subscriptions and events turned on, and the whole package 465 KB. Running, it used about 11 MB of memory and less than 1% of the processor, also while a client subscribed to all six values ten times a second.
 
 ![1, an OPC UA client, such as plant.sh opcua or UaExpert on your computer, connects to the camera's port 4840, browses the address space, reads, subscribes and writes. 2, inside the camera, the open62541 server holds the Camera object and its variables, and runs on the app's main loop, which gives it a turn every 50 ms and writes new readings every second. 3, a write to TooHotAbove is saved as the app's setting, and a change of the settings is applied. 4, the camera's digital input events become the Input variables.](images/how-it-works.webp)
 

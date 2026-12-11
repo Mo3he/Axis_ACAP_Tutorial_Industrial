@@ -29,6 +29,6 @@ Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts H
 | What's on the wire | Numbers at addresses; meaning comes from a register map | Named, typed values with units and timestamps, browsable |
 | Found in | Almost every PLC, meter and drive, old and new | Newer PLCs, SCADA, MES and Industry 4.0 systems |
 | Security | None: keep it on a closed network | Users, certificates and encryption, when set up |
-| Code | Small enough to write yourself: the lessons do, in a few hundred lines | Too big to write yourself: the lessons use the open62541 library |
+| Code | Small enough to write yourself: the lessons do, in a few hundred lines | The standard is too big to write yourself: the lessons use open62541, a small, widely used library |
 
 Many plants use both: Modbus to the field devices, OPC UA up to the plant systems.
