@@ -405,7 +405,6 @@ static gboolean on_iterate(gpointer data) {
 // The alarms go last: the server may still answer a client, such as an
 // Acknowledge, while it shuts down, and each alarm node points to its Alarm.
 static void stop_server(App& app) {
-    unsubscribe_all(app);
     if (app.server) {
         UA_Server_run_shutdown(app.server);
         UA_Server_delete(app.server);
@@ -418,6 +417,7 @@ static void stop_server(App& app) {
 // the events. A new Events setting starts it again: alarms are part of the
 // address space, so new alarms mean a new address space.
 static void start_server(App& app, int port) {
+    unsubscribe_all(app);
     stop_server(app);
     UA_ServerConfig config;
     memset(&config, 0, sizeof(config));
@@ -529,7 +529,9 @@ int main() {
     g_main_loop_run(loop);
 
     stop_server(app);
-    ax_event_handler_free(app.events);
+    // The event handler and its subscriptions are not cleaned up here: with the
+    // main loop stopped, those calls wait until the camera kills the app, after
+    // 15 seconds. The camera removes them when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");

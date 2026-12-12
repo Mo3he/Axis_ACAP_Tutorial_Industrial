@@ -491,8 +491,9 @@ int main() {
         g_socket_listener_close(G_SOCKET_LISTENER(app.service));
         g_object_unref(app.service);
     }
-    unsubscribe_all(app);
-    ax_event_handler_free(app.events);
+    // The event handler and its subscriptions are not cleaned up here: with the
+    // main loop stopped, those calls wait until the camera kills the app, after
+    // 15 seconds. The camera removes them when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");

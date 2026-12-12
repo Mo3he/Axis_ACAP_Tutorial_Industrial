@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lessons 6 and 7 stop in under a second. They no longer unsubscribe from events or free the event handler at stop: with the main loop stopped, those calls waited until the camera killed the app after 15 seconds. Measured on an AXIS P3288-LV.
 - Exercises (lessons 1 and 3): each step has a hint that opens on click, and `check.sh` compares your files with the lesson's and shows only the lines that differ.
 
 ## 1.0.0
