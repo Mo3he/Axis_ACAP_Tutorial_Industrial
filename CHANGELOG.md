@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lessons 6 and 7 no longer block for 2 seconds per event when the Events setting changes. They unsubscribe with `ax_event_handler_unsubscribe_and_notify()`, or in a short thread on AXIS OS 11.11, which doesn't have it. Measured on an AXIS P3288-LV (AXIS OS 13.0) and an AXIS P1465-LE (11.11).
 - Lessons 6 and 7 stop in under a second. They no longer unsubscribe from events or free the event handler at stop: with the main loop stopped, those calls waited until the camera killed the app after 15 seconds. Measured on an AXIS P3288-LV.
 - Exercises (lessons 1 and 3): each step has a hint that opens on click, and `check.sh` compares your files with the lesson's and shows only the lines that differ.
 

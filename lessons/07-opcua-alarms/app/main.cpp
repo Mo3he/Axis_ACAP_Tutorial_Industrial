@@ -42,6 +42,10 @@
 #include <syslog.h>
 #include <vector>
 
+// AXIS OS 11.11 doesn't have this function. Weak means it is null there;
+// otherwise the app couldn't start.
+#pragma weak ax_event_handler_unsubscribe_and_notify
+
 #define APP_NAME "ind_uaalarms"
 #define NAMESPACE "https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial"
 #define MAX_EVENTS 32
@@ -263,8 +267,17 @@ static UA_StatusCode on_acknowledged(UA_Server* server, const UA_NodeId* conditi
 
 // An event arrived. axevent calls this on the main loop, which also runs the
 // server, so the alarm can be changed directly.
-static void on_event(guint, AXEvent* event, gpointer data) {
-    Alarm& alarm                  = *static_cast<Alarm*>(data);
+static void on_event(guint subscription, AXEvent* event, gpointer data) {
+    App& app = *static_cast<App*>(data);
+    // After a new Events setting, a last event from an old subscription can
+    // still arrive. No alarm has that subscription anymore: skip it.
+    auto found = std::find_if(app.alarms.begin(), app.alarms.end(),
+                              [&](const auto& a) { return a->subscription == subscription; });
+    if (found == app.alarms.end()) {
+        ax_event_free(event);
+        return;
+    }
+    Alarm& alarm                  = **found;
     const AXEventKeyValueSet* set = ax_event_get_key_value_set(event);
     std::string source            = source_of(set, alarm);
     std::string from              = source.empty() ? "" : " (" + alarm.source_key + " " + source + ")";
@@ -329,7 +342,7 @@ static void subscribe(App& app, Alarm& alarm) {
         }
     }
     GError* error = nullptr;
-    if (!ax_event_handler_subscribe(app.events, set, &alarm.subscription, on_event, &alarm, &error)) {
+    if (!ax_event_handler_subscribe(app.events, set, &alarm.subscription, on_event, &app, &error)) {
         syslog(LOG_WARNING, "Could not subscribe to %s: %s", alarm.name.c_str(), error->message);
         g_error_free(error);
         alarm.subscription = 0;
@@ -337,10 +350,46 @@ static void subscribe(App& app, Alarm& alarm) {
     ax_event_key_value_set_free(set);
 }
 
+static void on_unsubscribed(guint, gpointer, GError* error) {
+    if (error) {
+        syslog(LOG_WARNING, "Could not unsubscribe: %s", error->message);
+        g_error_free(error);
+    }
+}
+
+struct OldSubscription {
+    AXEventHandler* events;
+    guint subscription;
+};
+
+static gpointer unsubscribe_thread(gpointer data) {
+    auto* old     = static_cast<OldSubscription*>(data);
+    GError* error = nullptr;
+    ax_event_handler_unsubscribe(old->events, old->subscription, &error);
+    on_unsubscribed(old->subscription, nullptr, error);
+    delete old;
+    return nullptr;
+}
+
+// Neither way waits here. The old function, the only one on AXIS OS 11.11,
+// waits for the main loop: called on it, it blocks the app for 2 seconds per
+// subscription. So it gets a short thread of its own.
+static void unsubscribe(App& app, guint subscription) {
+    if (ax_event_handler_unsubscribe_and_notify) {
+        GError* error = nullptr;
+        if (!ax_event_handler_unsubscribe_and_notify(app.events, subscription, on_unsubscribed, nullptr, &error)) {
+            on_unsubscribed(subscription, nullptr, error);
+        }
+        return;
+    }
+    auto* old = new OldSubscription{app.events, subscription};
+    g_thread_unref(g_thread_new("unsubscribe", unsubscribe_thread, old));
+}
+
 static void unsubscribe_all(App& app) {
     for (const auto& alarm : app.alarms) {
         if (alarm->subscription) {
-            ax_event_handler_unsubscribe(app.events, alarm->subscription, nullptr);
+            unsubscribe(app, alarm->subscription);
             alarm->subscription = 0;
         }
     }

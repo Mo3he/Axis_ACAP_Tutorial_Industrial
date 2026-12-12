@@ -224,7 +224,7 @@ Every event of an alarm has a new EventId. An Acknowledge with an old one fails 
 
 ### 5. One thread
 
-As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` every 50 ms, and the camera's events arrive on the same loop. So `on_event()` changes the alarms directly, with no locks.
+As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` every 50 ms, and the camera's events arrive on the same loop. So `on_event()` changes the alarms directly, with no locks. The one exception is lesson 6's `unsubscribe()`: on AXIS OS 11.11 it ends an old subscription in a short thread, which doesn't touch the alarms.
 
 ### Why the build is bigger
 

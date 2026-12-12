@@ -160,8 +160,12 @@ The name, the topic, the source filter (`port:int=` with no value is any port) a
 ```cpp
 ax_event_key_value_set_add_key_value(set, key, nullptr, &number, AX_VALUE_TYPE_INT, nullptr);
 ...
-ax_event_handler_subscribe(app.events, set, &alarm.subscription, on_event, &alarm, &error);
+ax_event_handler_subscribe(app.events, set, &alarm.subscription, on_event, &app, &error);
 ```
+
+A new `Events` setting ends the old subscriptions first. `ax_event_handler_unsubscribe()` waits for the main loop, so called on the main loop it blocks the app, for 2 seconds per subscription on our test cameras. `unsubscribe()` uses `ax_event_handler_unsubscribe_and_notify()` instead, which returns at once and calls `on_unsubscribed()` when it's done. AXIS OS 11.11 doesn't have that function, so there the old one runs in a short thread of its own. The line `#pragma weak` lets the app start without the function, and check for it.
+
+An event from an old subscription can still arrive after the change. So `on_event()` looks up its alarm by the subscription's number, and skips an event that has none.
 
 ### 4. State and count
 
