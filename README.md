@@ -37,8 +37,8 @@ The vision lessons need something to look at. The track's [control panel](https:
 | --- | --- |
 | AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Devices | Any Axis device. Cameras without a chip temperature sensor read 0 °C. |
-| Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
-| Tested on | AXIS P3288-LV (ARTPEC-9) with AXIS OS 13.0 |
+| Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but those are not tested on a camera. |
+| Tested on | AXIS OS 13 |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman |
 
 ## Installation
