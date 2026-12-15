@@ -204,7 +204,7 @@ An alarm's fields are child nodes, found by name: `set_field()` writes one, such
 - **Raising** sets the message, puts the alarm on the list (`Retain` true), marks it not acknowledged, and sets `ActiveState` true. open62541 sends the event for that change by itself.
 - **Ending** sets `ActiveState` false and the message. The alarm stays on the list unless it has been acknowledged already. open62541 sends no event for this change, so the app calls `UA_Server_triggerConditionEvent()`.
 
-Each event needs its time. open62541 takes it from the time stamp of the value written to `ActiveState`, so `set_state()` writes a full value with a time stamp, not just true or false. Without it, the events said they happened in the year 1601, the start of OPC UA's calendar.
+Each event needs its time. The server leaves `Time` and `ReceiveTime` at 0 unless the app sets them, so `stamp()` writes both when an alarm is raised, ended or acknowledged. `set_state()` also writes a full value with a time stamp, not just true or false. Without them, the events said they happened in the year 1601, the start of OPC UA's calendar.
 
 Unlike lesson 6, an event that is already on when the app subscribes raises its alarm: the alarm is the state, not a change, and an operator should see it.
 

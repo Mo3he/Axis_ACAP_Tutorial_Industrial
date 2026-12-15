@@ -242,7 +242,7 @@ Check the event happens at all: make a rule in the camera's web page with the sa
 <details>
 <summary><code>Skipping '...': not name|topic|source|state</code></summary>
 
-The `Events` setting has an entry that isn't four fields. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.
+The `Events` setting has an entry with a bad topic or source. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.
 
 </details>
 

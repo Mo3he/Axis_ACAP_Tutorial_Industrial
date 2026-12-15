@@ -93,7 +93,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-The other settings keep their defaults: unit ID 1, register 0, `HighAbove` 80, once a second. A real PLC listens on port 502; set `PlcPort` to 502 for one. The app connects *out*, so unlike the server in lesson 1, it may use a port below 1024.
+The other settings keep their defaults: `UnitId` 1, register 0, `HighAbove` 80, once a second. A real PLC listens on port 502; set `PlcPort` to 502 for one. The app connects *out*, so unlike the server in lesson 1, it may use a port below 1024.
 
 ## What you should see
 
