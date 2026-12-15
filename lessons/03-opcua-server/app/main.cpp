@@ -345,8 +345,9 @@ int main() {
     g_main_loop_run(loop);
 
     stop_server(app);
-    ax_event_handler_unsubscribe(app.events, app.subscription, nullptr);
-    ax_event_handler_free(app.events);
+    // The event handler and its subscription are not cleaned up here: with the
+    // main loop stopped, those calls wait for it in vain, 2 seconds on our test
+    // camera. The camera removes them when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
