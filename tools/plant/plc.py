@@ -3,11 +3,15 @@
     plc.py [PORT]   serve Modbus TCP on PORT, 5020 by default
 
 Holding register 0  the tank's level in %, 0 to 100
+Holding register 1  the temperature in tenths of a degree C (253 is 25.3 C)
+Holding register 2  the flow in liters a minute: 0 while the pump is off
+Holding register 3  a counter that goes up once a second, back to 0 after 65535
 Coil 0              the pump: the PLC's program switches it on at 90 % and off
                     at 20 %. Anyone may switch it too, as from an operator panel.
 The tank fills by 1 % a second; the pump empties it by 2 % a second.
 """
 import asyncio
+import math
 import sys
 
 from pymodbus.datastore import ModbusDeviceContext, ModbusSequentialDataBlock, ModbusServerContext
@@ -18,6 +22,7 @@ FILL, PUMP, ON_AT, OFF_AT = 1.0, 2.0, 90, 20
 
 async def tank(store):
     level, pump = 50.0, False
+    count = 0
     while True:
         pump = bool(store.getValues(1, 0, 1)[0])  # an operator may have switched it
         level = min(100.0, max(0.0, level + FILL - (PUMP if pump else 0)))
@@ -25,9 +30,13 @@ async def tank(store):
             pump = True
         elif level <= OFF_AT:
             pump = False
-        store.setValues(3, 0, [round(level)])
+        temperature = round(250 + 40 * math.sin(count / 20))  # 21.0 to 29.0 C, in tenths
+        flow = 120 if pump else 0
+        store.setValues(3, 0, [round(level), temperature, flow, count])
         store.setValues(1, 0, [pump])
-        print(f"level {round(level):3d} %   pump {'on ' if pump else 'off'}", flush=True)
+        print(f"level {round(level):3d} %   pump {'on ' if pump else 'off'}   temperature {temperature / 10:.1f} C"
+              f"   flow {flow:3d}   count {count}", flush=True)
+        count = (count + 1) % 65536
         await asyncio.sleep(1)
 
 
@@ -36,7 +45,8 @@ async def main():
     store = ModbusDeviceContext(co=ModbusSequentialDataBlock(0, [0] * 10), hr=ModbusSequentialDataBlock(0, [0] * 10),
                                 di=ModbusSequentialDataBlock(0, [0] * 10), ir=ModbusSequentialDataBlock(0, [0] * 10))
     server = ModbusTcpServer(ModbusServerContext(devices={1: store}, single=False), address=("0.0.0.0", port))
-    print(f"A simulated PLC on port {port}: holding register 0 is the tank's level, coil 0 the pump. Ctrl+C stops.")
+    print(f"A simulated PLC on port {port}: holding register 0 is the tank's level, coil 0 the pump; "
+          "registers 1 to 3 are the temperature, the flow and a counter. Ctrl+C stops.")
     await asyncio.gather(server.serve_forever(), tank(store))
 
 

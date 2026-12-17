@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Industrial lesson 8 (new, not yet device-tested): PLC values on the video. The app reads up to four holding registers in one Modbus request, formats them as one line of text, and sends it with the documented `dynamicoverlay.cgi?action=settext` call (Axis VAPIX Overlay API, dynamic text `#D1` to `#D16`) when it changed, and shows OfflineText when the PLC is gone. `tools/plant.sh plc` now also serves holding registers 1 to 3 (temperature in tenths, flow, a counter); register 0 and coil 0 are unchanged. New `ind_overlay` case in `tools/devtest.sh`.
 - Lessons 6 and 7 no longer block for 2 seconds per event when the Events setting changes. They unsubscribe with `ax_event_handler_unsubscribe_and_notify()`, or in a short thread on AXIS OS 11.11, which doesn't have it. Measured on an AXIS P3288-LV (AXIS OS 13.0) and an AXIS P1465-LE (11.11).
 - Lessons 6 and 7 stop in under a second. They no longer unsubscribe from events or free the event handler at stop: with the main loop stopped, those calls waited until the camera killed the app after 15 seconds. Measured on an AXIS P3288-LV.
 - Lesson 3 stops about 2 seconds sooner the same way: it no longer unsubscribes from the input events or frees the event handler at stop. The app logged Stopped 0.6 s after the stop request instead of 2.6 s on an AXIS P3288-LV (AXIS OS 13.0), and 0.9 s instead of 3.0 s on an AXIS P1465-LE (11.11).
