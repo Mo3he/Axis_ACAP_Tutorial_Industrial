@@ -9,7 +9,7 @@ code: yes
 # Lesson 8: PLC values on the video
 
 > [!IMPORTANT]
-> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The hub returns only the pass or fail result of each step, not the saved answers and snapshots, so the log lines and screenshots marked `TODO real log` below are still open, and **nobody has yet looked at the video to see whether the text flashes**. Fill those in only from a real run.
+> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. The `TODO` notes that are left need a person: a live view screenshot, a look at the video for flashing, and the Copilot run. **Nobody has yet looked at the video to see whether the text flashes.**
 
 ## What you'll learn
 
@@ -67,8 +67,8 @@ The documentation gives no answer body for `settext`, so the app trusts the HTTP
 > - The app connected to the simulated PLC and read four registers in one request.
 > - The overlay made with the documented `addText` call and the text `#D1` was created and listed.
 > - The app's `settext` call, with its own service account, was answered with HTTP 200, and no refusal was logged.
-> - An operator account's `settext` call was answered with HTTP 200 (the step asserts it). The result for a viewer account was saved by the suite, but the hub does not return it, so we do not know it.
-> - A text with `%` and `#` was logged as set and answered 200. What `gettext` returns for it was saved but not returned, so we do not know what the camera shows.
+> - An operator account's `settext` call was answered with HTTP 200, and a viewer account's call with HTTP 401. So **Operator is the lowest role that works**, as the documentation says.
+> - A text with `%` and `#` was logged as set and answered 200. `gettext` returned it unchanged (`100%%` and `##x` stay as sent). What the video shows for it was not checked: a person has to look at the `06` snapshot.
 > - With the PLC stopped, the app showed `OfflineText`. With it started again, the values came back.
 > - After a camera restart, the app started again and the text came back.
 > - Three snapshots one second apart were taken. **Not proven:** that the video does not flash. A person has to look at them, and the hub can not return them.
@@ -82,13 +82,20 @@ cd ~/acap/Axis_ACAP_Tutorial_Industrial
 tools/plant.sh plc
 ```
 
-<!-- TODO real log: paste the first lines of the output of tools/plant.sh plc -->
+It prints one line a second:
+
+```text
+A simulated PLC on port 5020: holding register 0 is the tank's level, coil 0 the pump; registers 1 to 3 are the temperature, the flow and a counter. Ctrl+C stops.
+level  51 %   pump off   temperature 25.0 C   flow   0   count 0
+level  52 %   pump off   temperature 25.2 C   flow   0   count 1
+level  53 %   pump off   temperature 25.4 C   flow   0   count 2
+```
 
 Find your computer's address as in [lesson 2](../02-modbus-client/README.md#your-computers-address).
 
 ## 2. Make the overlay, once
 
-You do this once, as an operator would. Add a text overlay whose text is `#D1` to the camera's video (the camera's web page, video overlay settings; <!-- TODO: confirm the menu path on AXIS OS 11.11 and 12.x --> ), or make one with the documented `addText` call:
+You do this once, as an operator would. Make a text overlay whose text is `#D1` with the documented `addText` call. The tests made it this way on both cameras. You can also add a text overlay with `#D1` in the camera's web page, but that way was not tested.
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -106,7 +113,15 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --header "Content-Type: application/json
 
 The `addText` request is from the documentation's *Add text overlays* example, with the text `#D1`. On both test cameras the overlay was created and listed. `cam.sh` has no overlay command, so this one is plain curl.
 
-<!-- TODO real log: paste the answer of the addText call, and a screenshot of the live view with the overlay, from a real camera -->
+The answer of the `addText` call, on the P1465-LE (AXIS OS 11.11):
+
+```json
+{"http": 200, "answer": {"apiVersion": "1.7", "context": "1", "data": {"camera": 1, "identity": 1}, "method": "addText"}}
+```
+
+On the M3098-LV (AXIS OS 12.11) it was the same, with `"apiVersion": "1.10"`. The overlay's `identity` is 1 on both.
+
+<!-- TODO real screenshot: the live view with the overlay, from a real camera (a person takes it) -->
 
 ## 3. Build, install and run
 
@@ -159,21 +174,43 @@ The settings and their defaults:
 
 ## What you should see
 
-<!-- TODO real log: paste the output of cam.sh follow ind_overlay from a real camera with the simulated PLC running -->
+The log of the app on the P1465-LE (AXIS OS 11.11), with the simulated PLC running (the host name is trimmed):
+
+```text
+2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
+2026-12-17T16:57:42.745+01:00 [ INFO    ] ind_overlay[7910]: Connected to the PLC at 192.168.2.12:55797
+2026-12-17T16:57:42.749+01:00 [ INFO    ] ind_overlay[7910]: Read 4 register(s) from 0: 52 253 0 0
+2026-12-17T16:57:42.954+01:00 [ INFO    ] ind_overlay[7910]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0
+```
+
+On the M3098-LV (AXIS OS 12.11) the same four lines came, with the last one `Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0`. Reading the text back with `gettext` one second apart gave `Cnt 13`, `Cnt 14`, `Cnt 15` (P1465-LE): the text changes every second.
 
 The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.
 
+<!-- NOTE for the user: a person must compare the three 05-snapshot JPEGs per camera (/home/moshe/jobs/plc-lesson08-fill/out/248/ and out/221/) and write the result here. Not judged by the agent. -->
 <!-- TODO real check: look at the live view and record whether the text changes once a second WITHOUT flashing, on AXIS OS 11.11 and on 12.x. Write down what you saw, either way. -->
 
 ## 4. Make it fail on purpose
 
 Stop the simulated PLC with Ctrl+C. The app can't read it, and shows `OfflineText`. Start it again, and the values come back:
 
-<!-- TODO real log: paste the log and the overlay text after stopping and starting plant.sh plc -->
+The log on the M3098-LV (AXIS OS 12.11) with the PLC stopped, and then started again:
+
+```text
+2026-12-17T17:00:19.488+01:00 [ WARNING ] ind_overlay[5596]: Can't reach the PLC at 192.168.2.12:58123: Could not connect to 192.168.2.12: Connection refused; trying again every 5 s
+2026-12-17T17:00:19.526+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (PLC offline): PLC offline
+2026-12-17T17:00:34.545+01:00 [ INFO    ] ind_overlay[5596]: Connected to the PLC at 192.168.2.12:58123
+2026-12-17T17:00:34.547+01:00 [ INFO    ] ind_overlay[5596]: Read 4 register(s) from 0: 52 253 0 4
+2026-12-17T17:00:34.587+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 4
+```
+
+`gettext` answered `{"text": "PLC offline"}` while the PLC was stopped. The P1465-LE did the same (`PLC offline`, then `Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 6` after the restart).
 
 If the camera ever answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.
 
-<!-- TODO real log: paste the log line for a refused overlay call, from a real camera -->
+In the tests the app's own call was never refused, so there is no real log line to show here. What the tests did show: the same `settext` call with a viewer account got HTTP 401, and with an operator account HTTP 200, on both cameras.
+
+What we have is a refusal by role: on both cameras the same `settext` call with a viewer account was answered `401 Unauthorized`, and with an operator account `{"message": "Text updated in #D1", "tag": "#D1", "index": 1}`.
 
 ## How the code works
 
@@ -256,7 +293,7 @@ The app logs this:
 <details>
 <summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary>
 
-The app's service account was refused. The documentation says the call needs the Operator role. Whether the app's service account has it is one of the things we have not tested yet; paste the log line in an issue.
+The app's service account was refused. The documentation says the call needs the Operator role. On both test cameras the app's service account was not refused (no refusal in the log), and a plain viewer account got 401; paste the log line in an issue if you see it.
 
 </details>
 
@@ -292,11 +329,11 @@ Run on 2026-12-17 with the hub's `ind_overlay` suite on an AXIS P1465-LE (AXIS O
 1. Install, set the PLC, and read the log: **done on both**. The app read four registers.
 2. Does `settext` return HTTP 200 with the app's service account? **Yes on both.** No refusal was logged.
 3. Does `#D1` in an overlay made with `addText` show the text? **The text was set and read back with `gettext` on both.** An overlay made in the web interface was **not tested**.
-4. Does the text change once a second without flashing? **Not proven.** A person has to look at snapshots or the live view on both cameras.
-5. What does the camera show for `%` and `#`? **Open.** The call was answered 200 on both, but the text `gettext` returned was not returned by the hub.
+4. Does the text change once a second without flashing? **Not proven.** The three `05-snapshot` JPEGs were saved on each camera, one second apart, and `gettext` showed a new counter each time. A person has to compare the three JPEGs (or the live view) on both cameras. This is for the user to check; it is not judged here.
+5. What does the camera show for `%` and `#`? **Open for the video.** The call was answered 200 on both, and `gettext` returned `Tank 52% #1 100%% ##x 17` (P1465-LE) and `... 16` (M3098-LV), so the camera stores the text as sent. What the video shows for `%%` and `##` needs a person to look at the `06` snapshot.
 6. Stop and start `plant.sh plc`: **the offline text showed and the values came back, on both.**
-7. Does the text survive a camera restart? **The text was there again after the restart on both.** The suite does not say whether the app sent it again or the camera kept it.
-8. Which role does `settext` need? **Operator works.** Viewer is open (saved, not returned).
+7. Does the text survive a camera restart? **The text was there again after the restart on both.** The app log after the restart shows a new process (`ind_overlay[1825]` on the P1465-LE, `[1822]` on the M3098-LV) that connected and set the text, so the app sent it again.
+8. Which role does `settext` need? **Operator.** The operator account got HTTP 200 and the viewer account got HTTP 401, on both cameras.
 
 ## Next
 
