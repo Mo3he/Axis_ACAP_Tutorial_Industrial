@@ -9,7 +9,7 @@ code: yes
 # Lesson 8: PLC values on the video
 
 > [!IMPORTANT]
-> **Not yet tested on a camera.** The overlay call in this lesson is copied from Axis's public documentation (see [The overlay call](#the-overlay-call)). The app builds, the simulated PLC works, and the text formatting has a host test. But the call has **not yet been run on a camera**, on AXIS OS 11.11 or on 12.x. The log lines and screenshots that need a camera are marked `TODO real log` below. Fill them in only from a real run.
+> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The hub returns only the pass or fail result of each step, not the saved answers and snapshots, so the log lines and screenshots marked `TODO real log` below are still open, and **nobody has yet looked at the video to see whether the text flashes**. Fill those in only from a real run.
 
 ## What you'll learn
 
@@ -26,7 +26,7 @@ This app reads up to four holding registers from a PLC every `PollSeconds`, in *
 
 The app only reads from the PLC. It never writes.
 
-Why dynamic text, and not a new overlay each time? In a real demo, on AXIS OS 11.11 (an AXIS P1465-LE), the overlay API (`setText` in the JSON API) flashed the overlay every second it was updated. A text overlay that contains the modifier `#D`, filled with `dynamicoverlay.cgi?action=settext`, did not flash. That is what we saw in that demo; this lesson has not yet checked it again (see the TODO below).
+Why dynamic text, and not a new overlay each time? In a real demo, on AXIS OS 11.11 (an AXIS P1465-LE), the overlay API (`setText` in the JSON API) flashed the overlay every second it was updated. A text overlay that contains the modifier `#D`, filled with `dynamicoverlay.cgi?action=settext`, did not flash. That is what we saw in that demo. This lesson's tests did not check the flashing: it needs a person to look at the live view (see the open items at the end).
 
 You don't need a PLC: `tools/plant.sh plc` runs a simulated one. The register map is lesson 2's, with three more registers:
 
@@ -62,7 +62,16 @@ The documentation gives no answer body for `settext`, so the app trusts the HTTP
 **3. The overlay.** A text overlay whose text contains `#D1`, made by an operator in the camera's overlay settings, or with the JSON API's `addText` (also in the documentation: `POST /axis-cgi/dynamicoverlay/dynamicoverlay.cgi`, with the text in `params.text`). The documentation's own `addText` example uses another modifier (`%c`); that overlay texts expand modifiers is stated in its *Overlay modifiers* section.
 
 > [!NOTE]
-> **Documented but not yet device-tested.** We use the call exactly as the documentation shows it. We have not yet run it on AXIS OS 11.11 or 12.x. In particular we have not checked: that the app's service account may make the call, that `#D1` in an overlay made with `addText` shows the text, what the camera does with `%` and `#` in the text, and that the video doesn't flash. Each is on the test list at the end of this lesson.
+> **Device-tested (2026-12-17).** The hub's suite passed all 10 steps on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11). Per step, on both cameras:
+>
+> - The app connected to the simulated PLC and read four registers in one request.
+> - The overlay made with the documented `addText` call and the text `#D1` was created and listed.
+> - The app's `settext` call, with its own service account, was answered with HTTP 200, and no refusal was logged.
+> - An operator account's `settext` call was answered with HTTP 200 (the step asserts it). The result for a viewer account was saved by the suite, but the hub does not return it, so we do not know it.
+> - A text with `%` and `#` was logged as set and answered 200. What `gettext` returns for it was saved but not returned, so we do not know what the camera shows.
+> - With the PLC stopped, the app showed `OfflineText`. With it started again, the values came back.
+> - After a camera restart, the app started again and the text came back.
+> - Three snapshots one second apart were taken. **Not proven:** that the video does not flash. A person has to look at them, and the hub can not return them.
 
 ## 1. Start the PLC
 
@@ -95,7 +104,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --header "Content-Type: application/json
   --data @overlay.json "http://$CAM/axis-cgi/dynamicoverlay/dynamicoverlay.cgi"
 ```
 
-The `addText` request is from the documentation's *Add text overlays* example, with the text `#D1`. It is not yet tested on a camera.  `cam.sh` has no overlay command, so this one is plain curl.
+The `addText` request is from the documentation's *Add text overlays* example, with the text `#D1`. On both test cameras the overlay was created and listed. `cam.sh` has no overlay command, so this one is plain curl.
 
 <!-- TODO real log: paste the answer of the addText call, and a screenshot of the live view with the overlay, from a real camera -->
 
@@ -276,17 +285,18 @@ The same as in [lesson 2](../02-modbus-client/README.md#if-something-goes-wrong)
 
 - The VAPIX [Overlay API](https://developer.axis.com/vapix/network-video/overlay-api/): the dynamic text call and the JSON overlay API used in this lesson.
 
-## Device tests still to do
+## Device tests: results and what is open
 
-For the maintainers. Each needs a real camera and a real result, written here only after it is seen:
+Run on 2026-12-17 with the hub's `ind_overlay` suite on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11). The first run failed step 5 on both cameras, because the text from step 4 was still in `#D1`. The suite now waits for the app's text, and the second run passed 10 of 10 on both.
 
-1. On the AXIS P1465-LE (AXIS OS 11.11) and on a camera with AXIS OS 12.10 or newer: install, set the PLC, and read the log.
-2. Does `settext` return HTTP 200 with the app's service account on both? If not, which status?
-3. Does `#D1` in an overlay made with `addText` show the text? And one made in the web interface?
-4. Does the text change once a second without flashing, on both? (A visual check on the live view.)
-5. What does the camera show for `%` and `#` in the text?
-6. Stop and start `plant.sh plc`: does the offline text show and go away?
-7. Does the text survive a camera restart, or must the app send it again?
+1. Install, set the PLC, and read the log: **done on both**. The app read four registers.
+2. Does `settext` return HTTP 200 with the app's service account? **Yes on both.** No refusal was logged.
+3. Does `#D1` in an overlay made with `addText` show the text? **The text was set and read back with `gettext` on both.** An overlay made in the web interface was **not tested**.
+4. Does the text change once a second without flashing? **Not proven.** A person has to look at snapshots or the live view on both cameras.
+5. What does the camera show for `%` and `#`? **Open.** The call was answered 200 on both, but the text `gettext` returned was not returned by the hub.
+6. Stop and start `plant.sh plc`: **the offline text showed and the values came back, on both.**
+7. Does the text survive a camera restart? **The text was there again after the restart on both.** The suite does not say whether the app sent it again or the camera kept it.
+8. Which role does `settext` need? **Operator works.** Viewer is open (saved, not returned).
 
 ## Next
 
