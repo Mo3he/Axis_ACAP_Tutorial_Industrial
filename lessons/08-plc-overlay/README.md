@@ -9,7 +9,7 @@ code: yes
 # Lesson 8: PLC values on the video
 
 > [!IMPORTANT]
-> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. On 2026-12-18 a person watched the live view of the P1465-LE: no flashing. The live view screenshot is still to come.
+> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. On 2026-12-18 a person watched the live view of the P1465-LE: no flashing.
 
 ## What you'll learn
 
@@ -121,7 +121,9 @@ The answer of the `addText` call, on the P1465-LE (AXIS OS 11.11):
 
 On the M3098-LV (AXIS OS 12.11) it was the same, with `"apiVersion": "1.10"`. The overlay's `identity` is 1 on both.
 
-<!-- TODO real screenshot: the live view with the overlay, from a real camera (a person takes it) -->
+![The live view of the P1465-LE: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner.](images/live-view.webp)
+
+The live view of the P1465-LE (AXIS OS 11.11) on 2026-12-18, with the simulated PLC running. The picture is dark; the text is the overlay.
 
 ## 3. Build, install and run
 
