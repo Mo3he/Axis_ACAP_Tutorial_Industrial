@@ -89,7 +89,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-At first the app looks for a needle in the middle of the picture, where there may be none. On the test camera it said `No needle found (best ray 43% dark): check the three points`, and served `BadNoData`. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.
+At first the app looks for a needle in the middle of the picture, where there may be none. At first the app logs `No needle found (best ray 0% dark): check the three points`, and serves `BadNoData`. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.
 
 ## Show it the gauge
 
@@ -151,7 +151,7 @@ Watching 5 variables; Ctrl+C stops.
 11:52:36 UTC  Gauge/AboveAlarm = False
 ```
 
-The app read 5.63 for 5.5, 8.62 for 8.5 and 6.17 for 6. Across the whole scale, it was within 0.17 bar of the right value, and read 0 and 10 exactly. Most of the difference comes from where the three points were clicked; click them carefully, on the marks' ends. Past the end of the scale, it still says 10.51, its best guess, but marks it. With the gauge hidden, it keeps 5.12 and says it's old. The log says the same:
+The app read 5.63 for 5.5, 8.62 for 8.5 and 6.17 for 6. Most of the difference comes from where the three points were clicked; click them carefully, on the marks' ends. Past the end of the scale, it still says 10.51, its best guess, but marks it. With the gauge hidden, it keeps 5.12 and says it's old. The log says the same:
 
 ```text
 ind_gauge[1048605]: Above the alarm limit: 8.62 bar (AlarmAbove 8)
@@ -228,7 +228,7 @@ int side = fraction < -OFF_SCALE ? -1 : fraction > 1 + OFF_SCALE ? 1 : 0;
 app.status = side ? UA_STATUSCODE_UNCERTAINENGINEERINGUNITSEXCEEDED : UA_STATUSCODE_GOOD;
 ```
 
-Within 3% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.2. The 3% is a little more than the reading's own error: at first it was 2%, and the test gauge at 0 read -0.22 bar, off the scale. Further out, the value is still the app's best guess, and the status says so.
+Within 3% of the ends, the needle is on the scale, and the value is clamped to it: a needle resting on its stop at 0 reads 0, not -0.2. The 3% is a little more than the reading's own error, so a needle resting on its stop doesn't read as off the scale. Further out, the value is still the app's best guess, and the status says so.
 
 ### 6. Rounding
 

@@ -156,7 +156,7 @@ ind_uaalarms[1263348]: Camera tampering: acknowledged
 
 `plant.sh opcua ack` acknowledges an alarm's latest event, with the comment "Acknowledged from plant.sh". A second `ack` of the same alarm is refused: it's off the list. Tampering needs the camera's tampering detection, as in lesson 6.
 
-A real SCADA system does the same: it subscribes to the server's events, asks for the list with ConditionRefresh when it connects, and calls Acknowledge when the operator clicks.
+A real SCADA system does the same: it subscribes to the server's events, asks for the list with ConditionRefresh (a call that sends the current alarms again) when it connects, and calls Acknowledge when the operator clicks.
 
 ## Choose your own events
 
@@ -224,11 +224,11 @@ Every event of an alarm has a new EventId. An Acknowledge with an old one fails 
 
 ### 5. One thread
 
-As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` every 50 ms, and the camera's events arrive on the same loop. So `on_event()` changes the alarms directly, with no locks. The one exception is lesson 6's `unsubscribe()`: on AXIS OS 11.11 it ends an old subscription in a short thread, which doesn't touch the alarms.
+As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` every 50 ms, and the camera's events arrive on the same loop. So `on_event()` changes the alarms directly, with no locks. The one exception is lesson 6's `unsubscribe()`: on some AXIS OS versions it ends an old subscription in a short thread (see lesson 6), which doesn't touch the alarms.
 
 ### Why the build is bigger
 
-The alarm types, such as OffNormalAlarmType, are part of OPC UA's standard address space. open62541 builds a small part of it by default, enough for lesson 3. Alarms need all of it (`UA_NAMESPACE_ZERO=FULL`), built from the OPC Foundation's node set, which the [Dockerfile](Dockerfile) downloads and checks. That makes the first build about two minutes longer, and the package about 1.3 MB instead of lesson 3's 0.5 MB. The app's start-up is no slower, on the test cameras under a second.
+The alarm types, such as OffNormalAlarmType, are part of OPC UA's standard address space. open62541 builds a small part of it by default, enough for lesson 3. Alarms need all of it (`UA_NAMESPACE_ZERO=FULL`), built from the OPC Foundation's node set, which the [Dockerfile](Dockerfile) downloads and checks. That makes the first build about two minutes longer, and the package about three times larger than lesson 3's. The app's start-up is no slower.
 
 ## Try it yourself
 

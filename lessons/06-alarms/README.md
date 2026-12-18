@@ -82,7 +82,7 @@ ind_alarms[1084507]: Modbus TCP server on port 1502
 ind_alarms[1084507]: Live stream accessed is on: count 0
 ```
 
-A **virtual input** is an input with no wire: you switch it over the camera's API, which makes it the easiest event to try. **Live stream accessed** is on while something watches the camera's video; on the test camera, something was. **Camera tampering** happens when the view is blocked, covered or turned.
+A **virtual input** is an input with no wire: you switch it over the camera's API, which makes it the easiest event to try. **Live stream accessed** is on while something watches the camera's video; if something does, its count rises and its state is 1. **Camera tampering** happens when the view is blocked, covered or turned.
 
 ## Read it like a PLC
 
@@ -100,7 +100,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/activ
 curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/virtualinput/deactivate.cgi?schemaversion=1&port=1"
 ```
 
-Then cover the camera's lens with your hand, or make its picture dark, for half a minute. On the test camera, the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) went dark in front of it:
+Then cover the camera's lens with your hand, or make its picture dark, for half a minute. On our camera, the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) went dark in front of it:
 
 ```text
 The camera serves 3 events, at addresses 0 to 2.
@@ -114,7 +114,7 @@ The camera serves 3 events, at addresses 0 to 2.
 13:04:12  address 2: state 0, count 1
 ```
 
-Address 0 follows the virtual input, and counts each time it turns on. Address 2 is tampering: it has no state, so its discrete input stays 0, but its count went up. The camera waited 21 seconds of a dark picture before it called it tampering: its own minimum, 20 seconds on the test camera (the setting `Tampering.T0.MinDuration`). The app logs the same:
+Address 0 follows the virtual input, and counts each time it turns on. Address 2 is tampering: it has no state, so its discrete input stays 0, but its count went up. The camera waits for a minimum time of dark picture before it reports tampering, about 20 seconds on ours. The app logs the same:
 
 ```text
 ind_alarms[1084507]: 192.168.1.1 connected
@@ -125,7 +125,7 @@ ind_alarms[1084507]: Virtual input 1 (port 1) is off: count 2
 ind_alarms[1084507]: Camera tampering (channel 1) happened: count 1
 ```
 
-Tampering needs the camera's tampering detection, with dark images counted for a covered lens: on the test camera, the setting `Tampering.T0.DarkDetectionEnabled` is `yes`. See your camera's user manual for where it is in the web page.
+Tampering needs the camera's tampering detection to count a dark picture as a covered lens. Find it in your device's tampering settings.
 
 ## Choose your own events
 
@@ -163,7 +163,7 @@ ax_event_key_value_set_add_key_value(set, key, nullptr, &number, AX_VALUE_TYPE_I
 ax_event_handler_subscribe(app.events, set, &alarm.subscription, on_event, &app, &error);
 ```
 
-A new `Events` setting ends the old subscriptions first. `ax_event_handler_unsubscribe()` waits for the main loop, so called on the main loop it blocks the app, for 2 seconds per subscription on our test cameras. `unsubscribe()` uses `ax_event_handler_unsubscribe_and_notify()` instead, which returns at once and calls `on_unsubscribed()` when it's done. AXIS OS 11.11 doesn't have that function, so there the old one runs in a short thread of its own. The line `#pragma weak` lets the app start without the function, and check for it.
+A new `Events` setting ends the old subscriptions first. `ax_event_handler_unsubscribe()` waits for the main loop, so called on the main loop it blocks the app, for about 2 seconds per subscription on our camera. `unsubscribe()` uses `ax_event_handler_unsubscribe_and_notify()` instead, which returns at once and calls `on_unsubscribed()` when it's done. AXIS OS 11.11 doesn't have that function, so there the old one runs in a short thread of its own. The line `#pragma weak` lets the app start without the function, and check for it.
 
 An event from an old subscription can still arrive after the change. So `on_event()` looks up its alarm by the subscription's number, and skips an event that has none.
 
@@ -231,7 +231,7 @@ Lesson 1's app, or something else on the device, already uses the port. Stop it 
 <details>
 <summary>An event never changes</summary>
 
-Check the event happens at all: make a rule in the camera's web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn't, check the source: a camera can number its ports from 0, as the test camera does for its digital input. Choose the source from the list, not by hand.
+Check the event happens at all: make a rule in the camera's web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn't, check the source: a device can number its ports from 0. Choose the source from the list, not by hand.
 
 </details>
 

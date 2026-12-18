@@ -18,7 +18,7 @@ code: yes
 
 ## The idea
 
-Modbus, in lessons 1 and 2, is numbers at addresses: what register 0 means is in a table on paper. **OPC UA** is the newer standard that plants, machines and MES systems use, and it carries the meaning with the data. A server has an **address space**: a tree of **nodes**, each with a name, a type, a description and a timestamp. A client connects, browses the tree, and finds what it needs by name.
+Modbus, in lessons 1 and 2, is numbers at addresses: what register 0 means is in a table on paper. **OPC UA** is the newer standard that plants, machines and MES systems (manufacturing execution systems) use, and it carries the meaning with the data. A server has an **address space**: a tree of **nodes**, each with a name, a type, a description and a timestamp. A client connects, browses the tree, and finds what it needs by name.
 
 | | Modbus (lessons 1 and 2) | OPC UA (this lesson) |
 | --- | --- | --- |
@@ -46,7 +46,7 @@ The OPC UA standard is large: sessions, security, browsing, subscriptions, types
 
 Large standard, but not a heavy library. open62541 is written to be small and to run on devices with little computing power; its [documentation](https://open62541.org/doc/1.5/) says a server can be well under 100 KB, depending on its address space. It's also a safe choice for real plants: it's widely used in industrial automation, an example server built with it [was certified by the OPC Foundation](https://open62541.org/certification/) for the *Standard Server 2017* profile, and Axis's own OPC UA apps use it too (see [*Axis's examples*](#axiss-examples)).
 
-On a camera, you won't notice it: on ours, this lesson's program is 1.7 MB, built with subscriptions and events turned on, and the whole package 465 KB. Running, it used about 11 MB of memory and less than 1% of the processor, also while a client subscribed to all six values ten times a second.
+On a camera, you won't notice it: the whole package is under 0.5 MB.
 
 ![1, an OPC UA client, such as plant.sh opcua or UaExpert on your computer, connects to the camera's port 4840, browses the address space, reads, subscribes and writes. 2, inside the camera, the open62541 server holds the Camera object and its variables, and runs on the app's main loop, which gives it a turn every 50 ms and writes new readings every second. 3, a write to TooHotAbove is saved as the app's setting, and a change of the settings is applied. 4, the camera's digital input events become the Input variables.](images/how-it-works.webp)
 
@@ -171,7 +171,7 @@ The two warnings come from open62541, and they're true: anyone who can reach the
 
 As in lesson 1, the limit shows on the app's settings page, and a change there shows in the client. Change `Port` there, and the server moves to the new port without a restart.
 
-Cameras without a chip temperature sensor, such as the AXIS M3098-LV and the AXIS D6310, read 0 °C. Cameras without digital inputs have no `Input` variables.
+Devices without a chip temperature sensor read 0 °C. Devices without digital inputs have no `Input` variables.
 
 ## How the code works
 

@@ -44,7 +44,7 @@ Above the limit, the app also sends a stateful camera event, **Too hot**, so cam
 
 This track builds on the [ACAP Foundations](https://axis.mohome.net/Axis_ACAP_Tutorials/): do lessons 0 to 3 there first. They set up Docker or Podman, `camera.env` and `cam.sh`, and teach settings and events.
 
-Open a terminal and load your camera settings, so `cam.sh` works:
+Open a terminal and load `camera.env`, which holds your camera's address and login, so `cam.sh` works:
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -121,7 +121,7 @@ ind_modbus[432648]: 192.168.1.1 disconnected
 
 The address is your computer's, as the camera sees it. The limit also shows on the app's settings page, under **Apps**, because a write from Modbus *is* the setting. To use the event, make a rule as in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/), with **Industrial 1 Modbus server: Too hot** as its condition.
 
-Cameras without a chip temperature sensor, such as the AXIS M3098-LV and the AXIS D6310, read 0 °C, so they're never too hot.
+Devices without a chip temperature sensor read 0 °C, so they're never too hot.
 
 ## How the code works
 
@@ -338,7 +338,7 @@ Check that the app runs (`cam.sh list` shows it as running) and that its log say
 <details>
 <summary><code>Could not listen on port 1502</code></summary>
 
-The rest of the line says why. `Address already in use` means something else on the device already uses the port: another app, or the device itself. On our AXIS D6310 Air Quality Sensor, port 1502 was taken. The app keeps running without a server; set `Port` to another number, from 1024 up, such as 1503, and it starts listening at once.
+The rest of the line says why. `Address already in use` means something else on the device already uses the port: another app, or the device itself. On some Axis devices, port 1502 is already taken. The app keeps running without a server; set `Port` to another number, from 1024 up, such as 1503, and it starts listening at once.
 
 </details>
 

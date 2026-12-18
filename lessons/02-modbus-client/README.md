@@ -93,7 +93,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-The other settings keep their defaults: `UnitId` 1, register 0, `HighAbove` 80, once a second. A real PLC listens on port 502; set `PlcPort` to 502 for one. The app connects *out*, so unlike the server in lesson 1, it may use a port below 1024.
+The other settings keep their defaults: `UnitId` 1, register 0, `HighAbove` 80, once a second. `PlcPort` defaults to 502, the port real PLCs use. The simulated PLC uses 5020, so you set it above. The app connects *out*, so unlike the server in lesson 1, it may use a port below 1024.
 
 ## What you should see
 
@@ -215,7 +215,7 @@ Config get(unsigned& changes) const {
 }
 ```
 
-The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next 60-second wait.
+The thread remembers the count it connected with. When the count moves on, a setting changed: it closes the connection and connects again with the new ones. While it waits between requests, it checks the count every tenth of a second, so a new address takes effect at once, not after the next `PollSeconds` wait.
 
 ## Try it yourself
 
@@ -271,7 +271,7 @@ Nothing listens on that address and port: the PLC isn't running, or the port is 
 <details>
 <summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary>
 
-Nothing answers at that address. Check that `PlcAddress` is your computer's address on the network, not `localhost` or `127.0.0.1`: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020. On Windows and macOS you may get a question about it the first time.
+Nothing answers at that address. Check that `PlcAddress` is your computer's address on the network, not `localhost` or `127.0.0.1`: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.
 
 </details>
 

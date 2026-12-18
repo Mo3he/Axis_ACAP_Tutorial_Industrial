@@ -331,7 +331,7 @@ Lesson 3's app, or another OPC UA server, already uses the port. Stop it with `c
 <details>
 <summary><code>The picture has no color: is the camera in night mode?</code></summary>
 
-In the dark, the camera switches to black and white, with infrared. Then the lamps look much alike and their colors are gone, so the app marks every value `Uncertain`. On the test camera it said `off` while green was lit. Light the machine, or set the camera's day-night mode to day in its image settings.
+In the dark, the camera switches to black and white, with infrared. Then the lamps look much alike and their colors are gone, so the app marks every value `Uncertain`. In night mode the app can say `off` while a lamp is lit. Light the machine, or set the camera's day-night mode to day in its image settings.
 
 </details>
 

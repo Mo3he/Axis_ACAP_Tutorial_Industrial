@@ -23,7 +23,7 @@ This app reads up to four holding registers from a PLC every `PollSeconds`, in *
 
 The app only reads from the PLC. It never writes.
 
-Why dynamic text, and not a new overlay each time? In a real demo, the overlay API (`setText` in the JSON API) flashed the overlay every time it was updated. A text overlay that contains the modifier `#D`, filled with `dynamicoverlay.cgi?action=settext`, did not flash. You check this yourself in [What you should see](#what-you-should-see).
+Why dynamic text, and not a new overlay each time? A text overlay that contains the modifier `#D`, filled with `dynamicoverlay.cgi?action=settext`, updates in place, so the overlay doesn't flash. You check this yourself in [What you should see](#what-you-should-see).
 
 You don't need a PLC: `tools/plant.sh plc` runs a simulated one. The register map is lesson 2's, with three more registers:
 
@@ -56,7 +56,7 @@ GET /axis-cgi/dynamicoverlay.cgi?action=settext&text=<string>&text_index=<1...16
 
 The documentation gives no answer body for `settext`, so the app trusts the HTTP status: 200 is a success, and anything else is logged as a problem, once.
 
-**The overlay.** A text overlay whose text contains `#D1`. You make it in [Make the overlay](#make-the-overlay). The documentation's own `addText` example uses another modifier (`%c`); that overlay texts expand modifiers is stated in its *Overlay modifiers* section.
+**The overlay.** A text overlay whose text contains `#D1`. You make it in [Make the overlay](#make-the-overlay). The documentation's own `addText` example uses another modifier (`%c`); the documentation's *Overlay modifiers* section says that overlay texts expand modifiers.
 
 ## Build, install and run
 
@@ -112,8 +112,6 @@ On our camera, the answer of the `addText` call was:
 
 ![The live view: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner.](images/live-view.webp)
 
-The live view with the simulated PLC running: a dark picture with the overlay text "Tank 75 pct  Temp 26.9 C  Flow 0" in the top left.
-
 Load your camera settings, build the lesson, and tell the app where the PLC is. Then use the tab for your way of working:
 
 <!-- tabs:install -->
@@ -163,7 +161,7 @@ The settings and their defaults:
 
 ## What you should see
 
-For the logs below, `  Cnt {4}` was added to the end of `OverlayText`, so the PLC's counter shows that the text changes every second. With the simulated PLC running, the app logs this (the host name is trimmed):
+Add `  Cnt {4}` to the end of `OverlayText`, so the PLC's counter shows that the text changes every second. With the simulated PLC running, the app logs this:
 
 ```text
 2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
@@ -171,8 +169,6 @@ For the logs below, `  Cnt {4}` was added to the end of `OverlayText`, so the PL
 2026-12-17T16:57:42.749+01:00 [ INFO    ] ind_overlay[7910]: Read 4 register(s) from 0: 52 253 0 0
 2026-12-17T16:57:42.954+01:00 [ INFO    ] ind_overlay[7910]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0
 ```
-
-If you read the text back with `gettext` one second apart, it shows `Cnt 13`, `Cnt 14`, `Cnt 15`: the text changes every second.
 
 The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.
 
@@ -192,11 +188,7 @@ On our camera, the app logged this while the PLC was stopped, and then started a
 2026-12-17T17:00:34.587+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 4
 ```
 
-While the PLC was stopped, `gettext` answered `{"text": "PLC offline"}`.
-
-If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll. We have no real log line for this to show you.
-
-What you can see is a refusal by role: the same `settext` call with a viewer account is answered `401 Unauthorized`, and with an operator account `{"message": "Text updated in #D1", "tag": "#D1", "index": 1}`.
+If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.
 
 ## How the code works
 
@@ -219,7 +211,7 @@ The answer holds `2 * count` bytes after the byte count, and the app checks that
 
 ### 3. The overlay call
 
-`Overlay::set_text()` builds the documented URL, escapes the text with `curl_easy_escape()`, and sends it with libcurl to `http://127.0.0.12`, the camera itself. The login is the app's own **VAPIX service account**: the app asks the camera for it over D-Bus (`GetCredentials`, allowed in `manifest.json` under `resources`), and never logs it. The pattern is the one the Occupancy Arm app uses for other VAPIX calls.
+`Overlay::set_text()` builds the documented URL, escapes the text with `curl_easy_escape()`, and sends it with libcurl to `http://127.0.0.12`, the camera itself. The login is the app's own **VAPIX service account**: the app asks the camera for it over D-Bus (`GetCredentials`, allowed in `manifest.json` under `resources`), and never logs it.
 
 ```cpp
 std::string url = std::string(OVERLAY_URL) + "?action=settext&text_index=" + std::to_string(text_index) +
@@ -273,14 +265,14 @@ The app logs this:
 ```
 
 > [!NOTE]
-> **What we saw.** Copilot (in agent mode, with the GPT-6 Luna model) added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts. We installed the changed app on a camera with the simulated PLC and `LimitAbove` set to 60. Up to 60 the overlay showed the normal line, such as `Tank 23 pct  Temp 21.7 C  Flow 120`; above 60 it showed `Limit exceeded`. Then we set `LimitAbove` to 20 while the tank was at 38: the overlay kept showing the values (`Tank 38 pct  Temp 21.6 C  Flow 120`), so the miss was real. After a restart of the app, the new limit worked, and the log said `Overlay text #D1 set (limit): Limit exceeded`. Ask the assistant to fix that, or add the two names to that list yourself.
+> **What we saw.** Copilot in agent mode added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts. We installed the changed app on a camera with the simulated PLC and `LimitAbove` set to 60. Up to 60 the overlay showed the normal line, such as `Tank 23 pct  Temp 21.7 C  Flow 120`; above 60 it showed `Limit exceeded`. Then we set `LimitAbove` to 20 while the tank was at 38: the overlay kept showing the values (`Tank 38 pct  Temp 21.6 C  Flow 120`), so the miss was real. After a restart of the app, the new limit worked, and the log said `Overlay text #D1 set (limit): Limit exceeded`. Ask the assistant to fix that, or add the two names to that list yourself.
 
 ## If something goes wrong
 
 <details>
 <summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary>
 
-The camera refused the app's service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app's own account is normally accepted, so we have no real log line for this. If you see it, paste the line in an issue.
+The camera refused the app's service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app's own account is normally accepted.
 
 </details>
 
@@ -311,4 +303,4 @@ The same as in [lesson 2](../02-modbus-client/README.md#if-something-goes-wrong)
 
 ## Next
 
-The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: an OPC UA client and an EtherNet/IP tag reader are planned for this track.
+The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: this is the last lesson of the track so far.
