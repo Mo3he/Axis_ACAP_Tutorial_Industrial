@@ -23,7 +23,7 @@ This app reads up to four holding registers from a PLC every `PollSeconds`, in *
 
 The app only reads from the PLC. It never writes.
 
-Why dynamic text, and not a new overlay each time? In a real demo, on AXIS OS 11.11 (an AXIS P1465-LE), the overlay API (`setText` in the JSON API) flashed the overlay every second it was updated. A text overlay that contains the modifier `#D`, filled with `dynamicoverlay.cgi?action=settext`, did not flash. That is what we saw in that demo. This lesson's tests did not check the flashing: it needs a person to look at the live view (see the open items at the end).
+Why dynamic text, and not a new overlay each time? In a real demo, the overlay API (`setText` in the JSON API) flashed the overlay every time it was updated. A text overlay that contains the modifier `#D`, filled with `dynamicoverlay.cgi?action=settext`, did not flash. You check this yourself in [What you should see](#what-you-should-see).
 
 You don't need a PLC: `tools/plant.sh plc` runs a simulated one. The register map is lesson 2's, with three more registers:
 
@@ -35,13 +35,13 @@ You don't need a PLC: `tools/plant.sh plc` runs a simulated one. The register ma
 | 3 | Holding register | A counter that goes up once a second |
 | 0 | Coil | The pump: 1 is on. The PLC's program switches it |
 
-## The overlay call
+### The overlay call
 
-The app doesn't create the overlay. An operator makes a text overlay once, and the app only changes the text that a **dynamic text modifier** shows. Both parts are in the Overlay API page of the Axis VAPIX documentation: <https://developer.axis.com/vapix/network-video/overlay-api/>.
+The app doesn't create the overlay. You make a text overlay once, and the app only changes the text that a **dynamic text modifier** shows. Both parts are in the Overlay API page of the Axis VAPIX documentation: <https://developer.axis.com/vapix/network-video/overlay-api/>.
 
-**1. The modifier.** In the page's table of overlay modifiers, `#D<index>` is "Dynamic text in an overlay", where `<index>` is optional and picks a dynamic text slot. The *Dynamic text* section says that `text_index` is 1 to 16, and that "a text index for a slot maps text to the modifiers `#D1...#D16`. For example, `text_index=3&text=Hello` means that `Hello` will be mapped to `#D3`."
+**The modifier.** In the page's table of overlay modifiers, `#D<index>` is "Dynamic text in an overlay", where `<index>` is optional and picks a dynamic text slot. The *Dynamic text* section says that `text_index` is 1 to 16, and that "a text index for a slot maps text to the modifiers `#D1...#D16`. For example, `text_index=3&text=Hello` means that `Hello` will be mapped to `#D3`."
 
-**2. The call.** Also from *Dynamic text* (a GET call, security level Operator):
+**The call.** Also from *Dynamic text* (a GET call, security level Operator):
 
 ```text
 GET /axis-cgi/dynamicoverlay.cgi?action=settext&text=<string>&text_index=<1...16>&camera=<n>
@@ -56,9 +56,11 @@ GET /axis-cgi/dynamicoverlay.cgi?action=settext&text=<string>&text_index=<1...16
 
 The documentation gives no answer body for `settext`, so the app trusts the HTTP status: 200 is a success, and anything else is logged as a problem, once.
 
-**3. The overlay.** A text overlay whose text contains `#D1`, made by an operator in the camera's overlay settings, or with the JSON API's `addText` (also in the documentation: `POST /axis-cgi/dynamicoverlay/dynamicoverlay.cgi`, with the text in `params.text`). The documentation's own `addText` example uses another modifier (`%c`); that overlay texts expand modifiers is stated in its *Overlay modifiers* section.
+**The overlay.** A text overlay whose text contains `#D1`. You make it in [Make the overlay](#make-the-overlay). The documentation's own `addText` example uses another modifier (`%c`); that overlay texts expand modifiers is stated in its *Overlay modifiers* section.
 
-## 1. Start the PLC
+## Build, install and run
+
+### Start the PLC
 
 In a terminal, start the simulated PLC and leave it running. It prints its values every second:
 
@@ -78,9 +80,13 @@ level  53 %   pump off   temperature 25.4 C   flow   0   count 2
 
 Find your computer's address as in [lesson 2](../02-modbus-client/README.md#your-computers-address).
 
-## 2. Make the overlay, once
+### Make the overlay
 
-You do this once, as an operator would. Make a text overlay whose text is `#D1` with the documented `addText` call. The tests made it this way on both cameras. You can also add a text overlay with `#D1` in the camera's web page, but that way was not tested.
+You do this once, as an operator would. You make a text overlay whose text is `#D1`. There are two ways.
+
+**In the camera's web page.** This is the main way. Go to **Video -> Overlays**, click **+**, and choose **Text**. Type `#D1` as the text, pick a position, and set the other options as you like.
+
+**With a script.** Use the documented `addText` call. This is the way to take when you set up many cameras or want to repeat the setup:
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -96,23 +102,19 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --header "Content-Type: application/json
   --data @overlay.json "http://$CAM/axis-cgi/dynamicoverlay/dynamicoverlay.cgi"
 ```
 
-The `addText` request is from the documentation's *Add text overlays* example, with the text `#D1`. On both test cameras the overlay was created and listed. `cam.sh` has no overlay command, so this one is plain curl.
+The `addText` request is from the documentation's *Add text overlays* example, with the text `#D1`. `cam.sh` has no overlay command, so this one is plain curl.
 
-The answer of the `addText` call, on the P1465-LE (AXIS OS 11.11):
+On our camera, the answer of the `addText` call was:
 
 ```json
 {"http": 200, "answer": {"apiVersion": "1.7", "context": "1", "data": {"camera": 1, "identity": 1}, "method": "addText"}}
 ```
 
-On the M3098-LV (AXIS OS 12.11) it was the same, with `"apiVersion": "1.10"`. The overlay's `identity` is 1 on both.
+![The live view: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner.](images/live-view.webp)
 
-![The live view of the P1465-LE: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner.](images/live-view.webp)
+The live view with the simulated PLC running: a dark picture with the overlay text "Tank 75 pct  Temp 26.9 C  Flow 0" in the top left.
 
-The live view of the P1465-LE (AXIS OS 11.11) on 2026-12-18, with the simulated PLC running. The picture is dark; the text is the overlay.
-
-## 3. Build, install and run
-
-Load your camera settings, build the lesson, and tell the app where the PLC is:
+Load your camera settings, build the lesson, and tell the app where the PLC is. Then use the tab for your way of working:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -161,7 +163,7 @@ The settings and their defaults:
 
 ## What you should see
 
-The log of the app on the P1465-LE (AXIS OS 11.11), with the simulated PLC running (the host name is trimmed):
+For the logs below, `  Cnt {4}` was added to the end of `OverlayText`, so the PLC's counter shows that the text changes every second. With the simulated PLC running, the app logs this (the host name is trimmed):
 
 ```text
 2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
@@ -170,17 +172,17 @@ The log of the app on the P1465-LE (AXIS OS 11.11), with the simulated PLC runni
 2026-12-17T16:57:42.954+01:00 [ INFO    ] ind_overlay[7910]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0
 ```
 
-On the M3098-LV (AXIS OS 12.11) the same four lines came, with the last one `Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0`. Reading the text back with `gettext` one second apart gave `Cnt 13`, `Cnt 14`, `Cnt 15` (P1465-LE): the text changes every second.
+If you read the text back with `gettext` one second apart, it shows `Cnt 13`, `Cnt 14`, `Cnt 15`: the text changes every second.
 
 The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.
 
-**Does it flash?** On 2026-12-18 a person watched the live view of the P1465-LE (AXIS OS 11.11) with the simulated PLC running. It looked good, with no flashing. Nobody watched the live view of the M3098-LV (AXIS OS 12.11).
+**Does it flash?** Look at the live view. The text changes each second, and the overlay does not flash.
 
-## 4. Make it fail on purpose
+## Make it fail on purpose
 
-Stop the simulated PLC with Ctrl+C. The app can't read it, and shows `OfflineText`. Start it again, and the values come back:
+Stop the simulated PLC with Ctrl+C. The app can't read it, and shows `OfflineText`. Start it again, and the values come back.
 
-The log on the M3098-LV (AXIS OS 12.11) with the PLC stopped, and then started again:
+On our camera, the app logged this while the PLC was stopped, and then started again:
 
 ```text
 2026-12-17T17:00:19.488+01:00 [ WARNING ] ind_overlay[5596]: Can't reach the PLC at 192.168.2.12:58123: Could not connect to 192.168.2.12: Connection refused; trying again every 5 s
@@ -190,13 +192,11 @@ The log on the M3098-LV (AXIS OS 12.11) with the PLC stopped, and then started a
 2026-12-17T17:00:34.587+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 4
 ```
 
-`gettext` answered `{"text": "PLC offline"}` while the PLC was stopped. The P1465-LE did the same (`PLC offline`, then `Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 6` after the restart).
+While the PLC was stopped, `gettext` answered `{"text": "PLC offline"}`.
 
-If the camera ever answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.
+If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll. We have no real log line for this to show you.
 
-In the tests the app's own call was never refused, so there is no real log line to show here. What the tests did show: the same `settext` call with a viewer account got HTTP 401, and with an operator account HTTP 200, on both cameras.
-
-What we have is a refusal by role: on both cameras the same `settext` call with a viewer account was answered `401 Unauthorized`, and with an operator account `{"message": "Text updated in #D1", "tag": "#D1", "index": 1}`.
+What you can see is a refusal by role: the same `settext` call with a viewer account is answered `401 Unauthorized`, and with an operator account `{"message": "Text updated in #D1", "tag": "#D1", "index": 1}`.
 
 ## How the code works
 
@@ -233,6 +233,14 @@ std::string url = std::string(OVERLAY_URL) + "?action=settext&text_index=" + std
 ### 5. Which thread
 
 The call blocks (up to 5 seconds), so it runs on the polling thread, never on the main loop and never in a settings callback. The thread tells the main loop what to log with `g_idle_add()`, as in lesson 2.
+
+### How we tested it
+
+The tests are the hub's suite for this app, 10 steps. It installs the app, points it at the simulated PLC, and checks that the app reads four registers in one request. It makes the overlay with the documented `addText` call and sets the text with the app's own account. It sends `settext` as an operator (HTTP 200) and as a viewer (HTTP 401), sets a text with `%` and `#`, stops and starts the PLC, restarts the camera, and takes snapshots. We ran it on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11).
+
+The first run failed step 5 on both cameras, because the text from step 4 was still in `#D1`. The suite now waits for the app's text, and the second run passed 10 of 10 on both. The app did not change.
+
+Some things the suite cannot check. It can't return the snapshots, so a person watched the live view of the P1465-LE: the text changed each second, with no flashing. Nobody watched the M3098-LV. An overlay made in the web interface (Video -> Overlays) worked on the P1465-LE. We did not look at what the video shows for `%%` and `##`.
 
 ## Try it yourself
 
@@ -273,14 +281,14 @@ The app logs this:
 ```
 
 > [!NOTE]
-> **What we saw.** Copilot (in agent mode, with the GPT-6 Luna model) added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts (we read this in the code; we did not install the changed app). Ask it to fix that, or add the two names to that list yourself.
+> **What we saw.** Copilot (in agent mode, with the GPT-6 Luna model) added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts. We installed the changed app on a camera with the simulated PLC and `LimitAbove` set to 60. Up to 60 the overlay showed the normal line, such as `Tank 23 pct  Temp 21.7 C  Flow 120`; above 60 it showed `Limit exceeded`. Then we set `LimitAbove` to 20 while the tank was at 38: the overlay kept showing the values (`Tank 38 pct  Temp 21.6 C  Flow 120`), so the miss was real. After a restart of the app, the new limit worked, and the log said `Overlay text #D1 set (limit): Limit exceeded`. Ask the assistant to fix that, or add the two names to that list yourself.
 
 ## If something goes wrong
 
 <details>
 <summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary>
 
-The app's service account was refused. The documentation says the call needs the Operator role. On both test cameras the app's service account was not refused (no refusal in the log), and a plain viewer account got 401; paste the log line in an issue if you see it.
+The camera refused the app's service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app's own account is normally accepted, so we have no real log line for this. If you see it, paste the line in an issue.
 
 </details>
 
@@ -294,7 +302,7 @@ The camera didn't give the app an account. Check that `manifest.json` still has 
 <details>
 <summary>The overlay call works, but no text shows</summary>
 
-The camera has no text overlay that contains `#D1` (or `#D<TextIndex>`). Make one as in step 2.
+The camera has no text overlay that contains `#D1` (or `#D<TextIndex>`). Make one as in [Make the overlay](#make-the-overlay).
 
 </details>
 

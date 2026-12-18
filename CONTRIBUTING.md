@@ -50,7 +50,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 ## Images
 
-Diagrams are drawn as SVG (`images/name.svg`) and linked in the Markdown as `images/name.webp`: the site embeds the SVG so it follows the light and dark theme, and `npm run site` renders the WebP copy that GitHub shows. All other images are **WebP only**, cropped to what matters, and never show people, live video or anything private, such as serial numbers. Screenshots of web pages (Home Assistant, the lesson apps' own pages) are taken with Playwright and written as WebP directly.
+Diagrams are drawn as SVG (`images/name.svg`) and linked in the Markdown as `images/name.webp`: the site embeds the SVG so it follows the light and dark theme, and `npm run site` renders the WebP copy that GitHub shows. All other images are **WebP only**, cropped to what matters, and never show people, a private space or anything private, such as serial numbers. Live video is fine when it shows no private space, or when the picture is simulated or black. Screenshots of web pages (Home Assistant, the lesson apps' own pages) are taken with Playwright and written as WebP directly.
 
 ## Exercises
 
