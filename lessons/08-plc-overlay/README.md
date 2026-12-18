@@ -9,7 +9,7 @@ code: yes
 # Lesson 8: PLC values on the video
 
 > [!IMPORTANT]
-> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. The `TODO` notes that are left need a person: a live view screenshot, a look at the video for flashing, and the Copilot run. **Nobody has yet looked at the video to see whether the text flashes.**
+> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. On 2026-12-18 a person watched the live view of the P1465-LE: no flashing. The live view screenshot is still to come.
 
 ## What you'll learn
 
@@ -71,7 +71,7 @@ The documentation gives no answer body for `settext`, so the app trusts the HTTP
 > - A text with `%` and `#` was logged as set and answered 200. `gettext` returned it unchanged (`100%%` and `##x` stay as sent). What the video shows for it was not checked: a person has to look at the `06` snapshot.
 > - With the PLC stopped, the app showed `OfflineText`. With it started again, the values came back.
 > - After a camera restart, the app started again and the text came back.
-> - Three snapshots one second apart were taken. **Not proven:** that the video does not flash. A person has to look at them, and the hub can not return them.
+> - Three snapshots one second apart were taken. The hub can not return them. Instead, a person watched the live view of the P1465-LE: no flashing (see [step 3](#3-build-install-and-run)). The M3098-LV was not watched.
 
 ## 1. Start the PLC
 
@@ -187,8 +187,7 @@ On the M3098-LV (AXIS OS 12.11) the same four lines came, with the last one `Ove
 
 The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.
 
-<!-- NOTE for the user: a person must compare the three 05-snapshot JPEGs per camera (/home/moshe/jobs/plc-lesson08-fill/out/248/ and out/221/) and write the result here. Not judged by the agent. -->
-<!-- TODO real check: look at the live view and record whether the text changes once a second WITHOUT flashing, on AXIS OS 11.11 and on 12.x. Write down what you saw, either way. -->
+**Does it flash?** On 2026-12-18 a person watched the live view of the P1465-LE (AXIS OS 11.11) with the simulated PLC running. It looked good, with no flashing. Nobody watched the live view of the M3098-LV (AXIS OS 12.11).
 
 ## 4. Make it fail on purpose
 
@@ -286,7 +285,7 @@ The app logs this:
 <paste the lines>
 ```
 
-<!-- TODO real result: run the Change it prompt with Copilot in agent mode and write down what it did, as the other lessons do -->
+**What it did when we ran it** (2026-12-18, GitHub Copilot agent with the GPT-6 Luna model): it added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts (we read this in the code; we did not install the changed app). Ask it to fix that, or add the two names to that list yourself.
 
 ## If something goes wrong
 
@@ -329,7 +328,7 @@ Run on 2026-12-17 with the hub's `ind_overlay` suite on an AXIS P1465-LE (AXIS O
 1. Install, set the PLC, and read the log: **done on both**. The app read four registers.
 2. Does `settext` return HTTP 200 with the app's service account? **Yes on both.** No refusal was logged.
 3. Does `#D1` in an overlay made with `addText` show the text? **The text was set and read back with `gettext` on both.** An overlay made in the web interface was **not tested**.
-4. Does the text change once a second without flashing? **Not proven.** The three `05-snapshot` JPEGs were saved on each camera, one second apart, and `gettext` showed a new counter each time. A person has to compare the three JPEGs (or the live view) on both cameras. This is for the user to check; it is not judged here.
+4. Does the text change once a second without flashing? `gettext` showed a new counter each second on both cameras. A person watched the live view of the P1465-LE (AXIS OS 11.11): it looked good, with no flashing. Nobody watched the M3098-LV (AXIS OS 12.11).
 5. What does the camera show for `%` and `#`? **Open for the video.** The call was answered 200 on both, and `gettext` returned `Tank 52% #1 100%% ##x 17` (P1465-LE) and `... 16` (M3098-LV), so the camera stores the text as sent. What the video shows for `%%` and `##` needs a person to look at the `06` snapshot.
 6. Stop and start `plant.sh plc`: **the offline text showed and the values came back, on both.**
 7. Does the text survive a camera restart? **The text was there again after the restart on both.** The app log after the restart shows a new process (`ind_overlay[1825]` on the P1465-LE, `[1822]` on the M3098-LV) that connected and set the text, so the app sent it again.
