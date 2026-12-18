@@ -6,7 +6,7 @@
 #
 #   plant.sh read [PORT] [--once] read lesson 1's registers every second (or once)
 #   plant.sh write VALUE [PORT]   set TooHotAbove, the limit in holding register 0
-#   plant.sh plc                  a simulated PLC on port 5020, for lesson 2
+#   plant.sh plc                  a simulated PLC on port 5020, for lessons 2 and 8
 #   plant.sh alarms [PORT] [--once]  poll lesson 6's alarms and print each change
 #   plant.sh opcua browse [PORT]  list the camera's OPC UA nodes and values
 #   plant.sh opcua watch [PORT]   print each change, as a SCADA system sees it

@@ -151,6 +151,27 @@ for spec in "${CAMS[@]}"; do
 			set_param ind_plc PlcAddress ''
 			check 'declares its event' event_declared ind_plc
 			;;
+		ind_overlay)
+			# The settext call is documented by Axis but not yet device-tested: the app
+			# logs it, and this case checks the log. Whether the text shows on the video,
+			# and does not flash, is a visual check on the live view (lesson 8).
+			host=$(host_ip)
+			"$(dirname "$0")/plant.sh" plc >/dev/null 2>&1 &
+			plc=$!
+			sleep 5
+			mark_log ind_overlay
+			set_param ind_overlay PlcPort 5020
+			set_param ind_overlay PlcAddress "$host"
+			check 'connects to the PLC' log_has ind_overlay "Connected to the PLC at $host:5020" 30
+			check 'reads the registers' log_has ind_overlay 'Read 3 register(s) from 0: [0-9]'
+			check 'sets the overlay text (settext)' log_has ind_overlay 'Overlay text #D1 set (values): Tank [0-9]* pct  Temp [0-9.]* C'
+			mark_log ind_overlay
+			kill "$plc"
+			wait "$plc" 2>/dev/null
+			check 'notices the PLC is gone' log_has ind_overlay "Lost the PLC\|Can't reach the PLC"
+			check 'shows the offline text' log_has ind_overlay 'Overlay text #D1 set (PLC offline): PLC offline'
+			set_param ind_overlay PlcAddress ''
+			;;
 		ind_opcua)
 			plant="$(dirname "$0")/plant.sh"
 			check 'listens on its port' log_has ind_opcua 'OPC UA server at opc.tcp://<camera>:4840'
