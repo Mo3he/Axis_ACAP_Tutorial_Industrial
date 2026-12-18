@@ -8,9 +8,6 @@ code: yes
 
 # Lesson 8: PLC values on the video
 
-> [!IMPORTANT]
-> **Device-tested, with open items.** The hub's `ind_overlay` suite (10 steps) ran on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and on an AXIS M3098-LV (AXIS OS 12.11). All 10 steps passed on both cameras. The logs and answers below are from the saved files of those runs. On 2026-12-18 a person watched the live view of the P1465-LE: no flashing.
-
 ## What you'll learn
 
 - How to read **several PLC values in one Modbus request**, and scale them (253 means 25.3)
@@ -60,18 +57,6 @@ GET /axis-cgi/dynamicoverlay.cgi?action=settext&text=<string>&text_index=<1...16
 The documentation gives no answer body for `settext`, so the app trusts the HTTP status: 200 is a success, and anything else is logged as a problem, once.
 
 **3. The overlay.** A text overlay whose text contains `#D1`, made by an operator in the camera's overlay settings, or with the JSON API's `addText` (also in the documentation: `POST /axis-cgi/dynamicoverlay/dynamicoverlay.cgi`, with the text in `params.text`). The documentation's own `addText` example uses another modifier (`%c`); that overlay texts expand modifiers is stated in its *Overlay modifiers* section.
-
-> [!NOTE]
-> **Device-tested (2026-12-17).** The hub's suite passed all 10 steps on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11). Per step, on both cameras:
->
-> - The app connected to the simulated PLC and read four registers in one request.
-> - The overlay made with the documented `addText` call and the text `#D1` was created and listed.
-> - The app's `settext` call, with its own service account, was answered with HTTP 200, and no refusal was logged.
-> - An operator account's `settext` call was answered with HTTP 200, and a viewer account's call with HTTP 401. So **Operator is the lowest role that works**, as the documentation says.
-> - A text with `%` and `#` was logged as set and answered 200. `gettext` returned it unchanged (`100%%` and `##x` stay as sent). What the video shows for it was not checked: a person has to look at the `06` snapshot.
-> - With the PLC stopped, the app showed `OfflineText`. With it started again, the values came back.
-> - After a camera restart, the app started again and the text came back.
-> - Three snapshots one second apart were taken. The hub can not return them. Instead, a person watched the live view of the P1465-LE: no flashing (see [step 3](#3-build-install-and-run)). The M3098-LV was not watched.
 
 ## 1. Start the PLC
 
@@ -287,7 +272,8 @@ The app logs this:
 <paste the lines>
 ```
 
-**What it did when we ran it** (2026-12-18, GitHub Copilot agent with the GPT-6 Luna model): it added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts (we read this in the code; we did not install the changed app). Ask it to fix that, or add the two names to that list yourself.
+> [!NOTE]
+> **What we saw.** Copilot (in agent mode, with the GPT-6 Luna model) added `LimitAbove` (default 65535) and `LimitText` (default `Limit exceeded`) to `manifest.json`, read them in `apply_settings()`, and in the polling thread sent `LimitText` instead of the normal line when value 1 was above `LimitAbove`, through the same `show()` call. The build worked the first time. The check list caught one miss: it did not add the two settings to the list of settings that register callbacks, so the app would not read a change to them until it restarts (we read this in the code; we did not install the changed app). Ask it to fix that, or add the two names to that list yourself.
 
 ## If something goes wrong
 
@@ -322,19 +308,6 @@ The same as in [lesson 2](../02-modbus-client/README.md#if-something-goes-wrong)
 ## Axis's examples
 
 - The VAPIX [Overlay API](https://developer.axis.com/vapix/network-video/overlay-api/): the dynamic text call and the JSON overlay API used in this lesson.
-
-## Device tests: results and what is open
-
-Run on 2026-12-17 with the hub's `ind_overlay` suite on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11). The first run failed step 5 on both cameras, because the text from step 4 was still in `#D1`. The suite now waits for the app's text, and the second run passed 10 of 10 on both.
-
-1. Install, set the PLC, and read the log: **done on both**. The app read four registers.
-2. Does `settext` return HTTP 200 with the app's service account? **Yes on both.** No refusal was logged.
-3. Does `#D1` in an overlay made with `addText` show the text? **The text was set and read back with `gettext` on both.** An overlay made in the web interface was **not tested**.
-4. Does the text change once a second without flashing? `gettext` showed a new counter each second on both cameras. A person watched the live view of the P1465-LE (AXIS OS 11.11): it looked good, with no flashing. Nobody watched the M3098-LV (AXIS OS 12.11).
-5. What does the camera show for `%` and `#`? **Open for the video.** The call was answered 200 on both, and `gettext` returned `Tank 52% #1 100%% ##x 17` (P1465-LE) and `... 16` (M3098-LV), so the camera stores the text as sent. What the video shows for `%%` and `##` needs a person to look at the `06` snapshot.
-6. Stop and start `plant.sh plc`: **the offline text showed and the values came back, on both.**
-7. Does the text survive a camera restart? **The text was there again after the restart on both.** The app log after the restart shows a new process (`ind_overlay[1825]` on the P1465-LE, `[1822]` on the M3098-LV) that connected and set the text, so the app sent it again.
-8. Which role does `settext` need? **Operator.** The operator account got HTTP 200 and the viewer account got HTTP 401, on both cameras.
 
 ## Next
 
