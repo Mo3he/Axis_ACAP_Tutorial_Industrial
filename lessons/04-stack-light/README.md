@@ -106,7 +106,7 @@ ind_light[1279111]: Camera 1, frames: 1920x1080 NV12
 ind_light[1279111]: Stack light: green, steady (good)
 ```
 
-The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on this AXIS P1465-LE, with AXIS OS 11.11, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.
+The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on our camera, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.
 
 Browse it, as in lesson 3:
 
@@ -258,10 +258,6 @@ UA_Server_writeDataValue(app.server, node(app, name), dv);
 ```
 
 A subscriber gets a new status like a new value: that's how the watch above shows `(UncertainLastUsableValue)` while the value itself stays the same. The time is when the app got the frame, not when the client asked.
-
-### How we tested it
-
-A laptop screen in front of an AXIS P1465-LE shows the track's control panel, and the tests switch its lamps over HTTP, so they know the right answer each time. The tests find the lamps in the camera's picture themselves, light each one in turn, and check steady, blinking at 0.5, 1 and 2 flashes a second, off, wrong names, new names and night mode. Watching real frames changed the app five times: the window grew from 2 to 4 seconds to see slow blinks; the color check got wide ranges, because red looks orange; it skips clipped frames, because a bright lamp looks yellow; changing the names stopped restarting the server; and in night mode, where the app saw `off` with green lit, it now marks its values `Uncertain`. The light in the room matters as much: in the dark, the screen set the camera's exposure and lit lamps turned white; with the room lit, they kept their colors.
 
 ## Try it yourself
 

@@ -234,10 +234,6 @@ Within 3% of the ends, the needle is on the scale, and the value is clamped to i
 
 A camera reads a gauge to about a thousandth of its scale, so the app rounds to that, in decimal steps: 0.1 on a scale of 100. A value that doesn't change isn't sent to subscribers again, so a still needle doesn't flood the plant with new values.
 
-### How we tested it
-
-A laptop screen in front of an AXIS P1465-LE shows the track's control panel, and the tests move its needle over HTTP, so they know the right answer each time. The tests find the gauge in the camera's picture themselves: they compare a picture with the gauge and one without, and the gauge, its dark bezel and white face, is what changed. From its center and size they work out the three points. Then they check readings across the scale, the alarm, a needle past both ends, a hidden gauge, new scales and units, and writes to `AlarmAbove`. Testing changed the app five times: it rounds in decimal steps, after 30.7 came out as 30.700000000000003; the `EURange` the server adds was writable, and is now read-only; `EngineeringUnits` was in OPC UA's own namespace, and is now in the app's; a needle going from one end of the scale to the other now gets a log line for each end; and a needle at 0 read -0.22 bar and was called off the scale, so the margin grew from 2% to 3%.
-
 ## Try it yourself
 
 1. **A counterclockwise gauge.** Some gauges go from right to left. Uncheck *The needle goes clockwise* and click the lowest mark on the right. Does the value still go up when the needle moves toward the highest mark?

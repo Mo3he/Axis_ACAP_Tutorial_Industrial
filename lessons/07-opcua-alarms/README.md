@@ -130,7 +130,7 @@ Then cover the camera's lens with your hand, or make its picture dark, for half 
 tools/plant.sh opcua ack 'Camera tampering'
 ```
 
-On the test camera, an AXIS P1465-LE, the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) went dark in front of it:
+On our camera, the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) went dark in front of it:
 
 ```text
 The alarms on the list now:
@@ -229,12 +229,6 @@ As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` ever
 ### Why the build is bigger
 
 The alarm types, such as OffNormalAlarmType, are part of OPC UA's standard address space. open62541 builds a small part of it by default, enough for lesson 3. Alarms need all of it (`UA_NAMESPACE_ZERO=FULL`), built from the OPC Foundation's node set, which the [Dockerfile](Dockerfile) downloads and checks. That makes the first build about two minutes longer, and the package about 1.3 MB instead of lesson 3's 0.5 MB. The app's start-up is no slower, on the test cameras under a second.
-
-### How we tested it
-
-The tests play the operator, with the asyncua library: they subscribe to the alarm events, switch virtual inputs over the camera's API, and acknowledge. They check the alarms' type, severity and names, raising and ending with their messages and times, acknowledging an ended alarm and an active one, that the same event can't be acknowledged twice, ConditionRefresh, any source, an event that is on at the start, a bad setting, and, on the AXIS P1465-LE with the track's control panel in front of it, tampering: the panel goes dark, and the alarm is raised and ended at once, and waits to be acknowledged.
-
-Testing changed the app twice. Its events had no time (the year 1601), until `set_state()` wrote one. And asyncua's own event filter for OffNormalAlarmType asks for fields open62541 doesn't have, which fails with `BadEventFilterInvalid`; `plant.sh opcua alarms` and the tests ask for the fields they show.
 
 ## Try it yourself
 

@@ -234,14 +234,6 @@ std::string url = std::string(OVERLAY_URL) + "?action=settext&text_index=" + std
 
 The call blocks (up to 5 seconds), so it runs on the polling thread, never on the main loop and never in a settings callback. The thread tells the main loop what to log with `g_idle_add()`, as in lesson 2.
 
-### How we tested it
-
-The tests are the hub's suite for this app, 10 steps. It installs the app, points it at the simulated PLC, and checks that the app reads four registers in one request. It makes the overlay with the documented `addText` call and sets the text with the app's own account. It sends `settext` as an operator (HTTP 200) and as a viewer (HTTP 401), sets a text with `%` and `#`, stops and starts the PLC, restarts the camera, and takes snapshots. We ran it on 2026-12-17 on an AXIS P1465-LE (AXIS OS 11.11) and an AXIS M3098-LV (AXIS OS 12.11).
-
-The first run failed step 5 on both cameras, because the text from step 4 was still in `#D1`. The suite now waits for the app's text, and the second run passed 10 of 10 on both. The app did not change.
-
-Some things the suite cannot check. It can't return the snapshots, so a person watched the live view of the P1465-LE: the text changed each second, with no flashing. Nobody watched the M3098-LV. An overlay made in the web interface (Video -> Overlays) worked on the P1465-LE. We did not look at what the video shows for `%%` and `##`.
-
 ## Try it yourself
 
 1. **The same text with Axoverlay 2.** On AXIS OS 12.10.68 or newer, ARTPEC-7, -8 and -9, an app can draw the text itself with the Axoverlay 2 API (`axoverlay2.h`) instead of calling the camera's VAPIX. Compare the two: what does each need, and does either flash?

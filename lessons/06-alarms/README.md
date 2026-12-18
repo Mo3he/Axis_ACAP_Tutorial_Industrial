@@ -180,10 +180,6 @@ The count is a 16-bit register, so after 65535 it starts again at 0. A PLC that 
 
 `answer()` is lesson 1's, cut down: function 2 reads states, packed 8 to a byte, and function 4 reads counts. An address past the last event gets exception 2, illegal address; any other function, such as a write, exception 1, illegal function. The alarms come from the camera, so a PLC has nothing to write.
 
-### How we tested it
-
-The tests play the PLC with pymodbus, and switch virtual inputs over the camera's API, so they know the right answer each time. They check the register map and its log, states and counts, any port, that a state at the start isn't counted, a new order of events, a setting that isn't name, topic, source and state, and the exceptions. On the AXIS P1465-LE with the track's control panel in front of it, a test makes the panel dark and waits for the camera's tampering alarm, which the app counts. Testing changed the app twice: with any virtual input, the start logged one line for each of 64 inputs, and now logs only those that are on; and a camera that lists its own **Any** for a source, as port -1, made the page offer Any twice, and now offers it once.
-
 ## Try it yourself
 
 1. **A door contact.** Wire a switch to the camera's input, or use a camera with an I/O loop, and add **Digital input port**. Open and close it, and watch `plant.sh alarms`.
