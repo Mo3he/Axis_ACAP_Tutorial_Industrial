@@ -11,14 +11,14 @@ FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
 #    address space (UA_NAMESPACE_ZERO=FULL), which has the alarm types. The
 #    full address space is built from the OPC Foundation's node set, which
 #    open62541 keeps as a git submodule, not in its download: so it's
-#    downloaded too, at the commit open62541 1.5.10 uses, and checked.
+#    downloaded too, at the commit open62541 1.5.11 uses, and checked.
 # A failed step in a pipe (|) stops the build.
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN apt-get update && \
     apt-get install -y --no-install-recommends cmake python3 && \
     rm -rf /var/lib/apt/lists/*
-ARG OPEN62541_VERSION=1.5.10
-ARG OPEN62541_SHA256=b05e47734e2e39c0b00511ed6dc22e71f1b5bf7864b86280653a5128d171c0ed
+ARG OPEN62541_VERSION=1.5.11
+ARG OPEN62541_SHA256=b7832a15e941e70f8e48475c2c6fbcaf8d82ff888822f7fce73177f3ad721f7d
 WORKDIR /opt/build
 RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archive/refs/tags/v$OPEN62541_VERSION.tar.gz" && \
     echo "$OPEN62541_SHA256  open62541.tar.gz" | sha256sum -c - && \

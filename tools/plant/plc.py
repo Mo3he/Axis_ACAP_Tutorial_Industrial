@@ -14,17 +14,17 @@ import asyncio
 import math
 import sys
 
-from pymodbus.datastore import ModbusDeviceContext, ModbusSequentialDataBlock, ModbusServerContext
 from pymodbus.server import ModbusTcpServer
+from pymodbus.simulator import DataType, SimData, SimDevice
 
 FILL, PUMP, ON_AT, OFF_AT = 1.0, 2.0, 90, 20
 
 
-async def tank(store):
+async def tank(server):
     level, pump = 50.0, False
     count = 0
     while True:
-        pump = bool(store.getValues(1, 0, 1)[0])  # an operator may have switched it
+        pump = bool((await server.async_getValues(1, 1, 0, 1))[0])  # an operator may have switched it
         level = min(100.0, max(0.0, level + FILL - (PUMP if pump else 0)))
         if level >= ON_AT:
             pump = True
@@ -32,8 +32,8 @@ async def tank(store):
             pump = False
         temperature = round(250 + 40 * math.sin(count / 20))  # 21.0 to 29.0 C, in tenths
         flow = 120 if pump else 0
-        store.setValues(3, 0, [round(level), temperature, flow, count])
-        store.setValues(1, 0, [pump])
+        await server.async_setValues(1, 3, 0, [round(level), temperature, flow, count])
+        await server.async_setValues(1, 1, 0, [pump])
         print(f"level {round(level):3d} %   pump {'on ' if pump else 'off'}   temperature {temperature / 10:.1f} C"
               f"   flow {flow:3d}   count {count}", flush=True)
         count = (count + 1) % 65536
@@ -42,12 +42,14 @@ async def tank(store):
 
 async def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 5020
-    store = ModbusDeviceContext(co=ModbusSequentialDataBlock(0, [0] * 10), hr=ModbusSequentialDataBlock(0, [0] * 10),
-                                di=ModbusSequentialDataBlock(0, [0] * 10), ir=ModbusSequentialDataBlock(0, [0] * 10))
-    server = ModbusTcpServer(ModbusServerContext(devices={1: store}, single=False), address=("0.0.0.0", port))
+    # Unit 1, with separate coils, discrete inputs, holding and input registers.
+    bits = [SimData(0, count=16, values=False, datatype=DataType.BITS)]
+    regs = [SimData(0, count=10, values=0, datatype=DataType.REGISTERS)]
+    device = SimDevice(id=1, simdata=(bits, list(bits), regs, list(regs)))
+    server = ModbusTcpServer(device, address=("0.0.0.0", port))
     print(f"A simulated PLC on port {port}: holding register 0 is the tank's level, coil 0 the pump; "
           "registers 1 to 3 are the temperature, the flow and a counter. Ctrl+C stops.")
-    await asyncio.gather(server.serve_forever(), tank(store))
+    await asyncio.gather(server.serve_forever(), tank(server))
 
 
 try:

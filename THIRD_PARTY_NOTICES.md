@@ -6,7 +6,7 @@ The lesson packages (`.eap`) link at run time against libraries that are part of
 
 | Component | License | In |
 | --- | --- | --- |
-| [open62541](https://github.com/open62541/open62541) 1.5.10, unchanged | MPL-2.0 | Lessons 3 to 5, and 7 |
+| [open62541](https://github.com/open62541/open62541) 1.5.11, unchanged | MPL-2.0 | Lessons 3 to 5, and 7 |
 | Libraries bundled with open62541 in its `deps/` folder: base64, cj5, dtoa, itoa, libc_time (musl), mp_printf, musl_inet_pton, parse_num, pcg_basic, utf8, yxml, ziptree, queue.h (OpenBSD) | BSD, MIT, Boost, Apache-2.0 (pcg_basic) and MPL-2.0; each file's notice is in the package's `LICENSE` | Lessons 3 to 5, and 7 |
 | [OPC Foundation UA-Nodeset](https://github.com/OPCFoundation/UA-Nodeset) at commit 257db9a, the standard address space that open62541 builds into lesson 7 (`UA_NAMESPACE_ZERO=FULL`) | OPC Foundation MIT License 1.00 | Lesson 7 |
 | [OpenCV](https://github.com/opencv/opencv) 4.11.0, modules core and imgproc, unchanged | Apache-2.0 | Lessons 4 and 5 |
