@@ -231,7 +231,7 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </tr>
 </tbody></table>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
-<p>Add <code>&nbsp;&nbsp;Cnt&nbsp;{4}</code> to the end of <code>OverlayText</code>, so the PLC&#39;s counter shows that the text changes every second. With the simulated PLC running, the app logs this:</p>
+<p>Add two spaces and <code>Cnt&nbsp;{4}</code> to the end of <code>OverlayText</code>, so the PLC&#39;s counter shows that the text changes every second. With the simulated PLC running, the app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
 2026-12-17T16:57:42.745+01:00 [ INFO    ] ind_overlay[7910]: Connected to the PLC at 192.168.2.12:55797
 2026-12-17T16:57:42.749+01:00 [ INFO    ] ind_overlay[7910]: Read 4 register(s) from 0: 52 253 0 0
