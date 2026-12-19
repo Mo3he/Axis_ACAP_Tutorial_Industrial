@@ -161,7 +161,7 @@ The settings and their defaults:
 
 ## What you should see
 
-Add `  Cnt {4}` to the end of `OverlayText`, so the PLC's counter shows that the text changes every second. With the simulated PLC running, the app logs this:
+Add two spaces and `Cnt {4}` to the end of `OverlayText`, so the PLC's counter shows that the text changes every second. With the simulated PLC running, the app logs this:
 
 ```text
 2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
