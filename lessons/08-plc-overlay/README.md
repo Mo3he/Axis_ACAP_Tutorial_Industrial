@@ -58,6 +58,8 @@ The documentation gives no answer body for `settext`, so the app trusts the HTTP
 
 **The overlay.** A text overlay whose text contains `#D1`. You make it in [Make the overlay](#make-the-overlay). The documentation's own `addText` example uses another modifier (`%c`); the documentation's *Overlay modifiers* section says that overlay texts expand modifiers.
 
+![1, every PollSeconds, the app's polling thread reads up to four holding registers in one request from the PLC, or the simulated one from plant.sh plc on your computer, and gets the values back. 2, the thread fills OverlayText with the values, and only when the text changed it sends it to the camera's own VAPIX API with the dynamicoverlay.cgi settext call, using the app's service account. 3, the camera puts the text into your text overlay that contains #D1, which updates in place on the video.](images/how-it-works.webp)
+
 ## Build, install and run
 
 ### Start the PLC
@@ -112,7 +114,7 @@ On our camera, the answer of the `addText` call was:
 
 ![The live view: a dark picture with the overlay text Tank 75 pct  Temp 26.9 C  Flow 0 in the top left corner.](images/live-view.webp)
 
-Load your camera settings, build the lesson, and tell the app where the PLC is. Then use the tab for your way of working:
+Load `camera.env` (it holds your camera's address and login), build the lesson, and tell the app where the PLC is. Then use the tab for your way of working:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -123,7 +125,7 @@ cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/08-plc-overlay
 ./build.sh
 cam.sh install build/Industrial_8_PLC_overlay_1_0_0_aarch64.eap
 cam.sh start ind_overlay
-cam.sh set ind_overlay PlcAddress 192.168.2.14
+cam.sh set ind_overlay PlcAddress 192.168.2.12
 cam.sh set ind_overlay PlcPort 5020
 cam.sh follow ind_overlay
 ```
@@ -139,7 +141,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_8_PLC_overl
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_overlay"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/param.cgi?action=update&root.Ind_overlay.PlcAddress=192.168.2.14&root.Ind_overlay.PlcPort=5020"
+  "http://$CAM/axis-cgi/param.cgi?action=update&root.Ind_overlay.PlcAddress=192.168.2.12&root.Ind_overlay.PlcPort=5020"
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i ind_overlay
@@ -164,10 +166,10 @@ The settings and their defaults:
 Add two spaces and `Cnt {4}` to the end of `OverlayText`, so the PLC's counter shows that the text changes every second. With the simulated PLC running, the app logs this:
 
 ```text
-2026-12-17T16:57:42.697+01:00 [ INFO    ] ind_overlay[7910]: PLC 192.168.2.12:55797, unit 1, registers from 0 every 1 s; text #D1 on channel 1
-2026-12-17T16:57:42.745+01:00 [ INFO    ] ind_overlay[7910]: Connected to the PLC at 192.168.2.12:55797
-2026-12-17T16:57:42.749+01:00 [ INFO    ] ind_overlay[7910]: Read 4 register(s) from 0: 52 253 0 0
-2026-12-17T16:57:42.954+01:00 [ INFO    ] ind_overlay[7910]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 0
+ind_overlay[268609]: PLC 192.168.2.12:5020, unit 1, registers from 0 every 1 s; text #D1 on channel 1
+ind_overlay[268609]: Connected to the PLC at 192.168.2.12:5020
+ind_overlay[268609]: Read 4 register(s) from 0: 21 219 120 108
+ind_overlay[268609]: Overlay text #D1 set (values): Tank 21 pct  Temp 21.9 C  Flow 120  Cnt 108
 ```
 
 The app logs the first value it reads, and the first overlay call that works. After that it sends the text again only when it changed: with the counter in the text, every second.
@@ -181,11 +183,12 @@ Stop the simulated PLC with Ctrl+C. The app can't read it, and shows `OfflineTex
 On our camera, the app logged this while the PLC was stopped, and then started again:
 
 ```text
-2026-12-17T17:00:19.488+01:00 [ WARNING ] ind_overlay[5596]: Can't reach the PLC at 192.168.2.12:58123: Could not connect to 192.168.2.12: Connection refused; trying again every 5 s
-2026-12-17T17:00:19.526+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (PLC offline): PLC offline
-2026-12-17T17:00:34.545+01:00 [ INFO    ] ind_overlay[5596]: Connected to the PLC at 192.168.2.12:58123
-2026-12-17T17:00:34.547+01:00 [ INFO    ] ind_overlay[5596]: Read 4 register(s) from 0: 52 253 0 4
-2026-12-17T17:00:34.587+01:00 [ INFO    ] ind_overlay[5596]: Overlay text #D1 set (values): Tank 52 pct  Temp 25.3 C  Flow 0  Cnt 4
+ind_overlay[268609]: Lost the PLC: Error sending data: Broken pipe
+ind_overlay[268609]: Overlay text #D1 set (PLC offline): PLC offline
+ind_overlay[268609]: Can't reach the PLC at 192.168.2.12:5020: Could not connect to 192.168.2.12: Connection refused; trying again every 5 s
+ind_overlay[268609]: Connected to the PLC at 192.168.2.12:5020
+ind_overlay[268609]: Read 4 register(s) from 0: 51 250 0 0
+ind_overlay[268609]: Overlay text #D1 set (values): Tank 51 pct  Temp 25.0 C  Flow 0  Cnt 0
 ```
 
 If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.
@@ -228,12 +231,12 @@ The call blocks (up to 5 seconds), so it runs on the polling thread, never on th
 
 ## Try it yourself
 
-1. **The same text with Axoverlay 2.** On AXIS OS 12.10.68 or newer, ARTPEC-7, -8 and -9, an app can draw the text itself with the Axoverlay 2 API (`axoverlay2.h`) instead of calling the camera's VAPIX. Compare the two: what does each need, and does either flash?
+1. **The same text with Axoverlay 2.** On AXIS OS 12.10.68 or newer, ARTPEC-7, -8 and -9, an app can draw the text itself with the Axoverlay 2 API (`axoverlay2.h`), which lets the app draw on the video itself, instead of calling the camera's VAPIX. Axis's [`axoverlay2`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2) example is a good place to start. Compare the two: what does each need, and does either flash?
 2. **A limit that changes the text.** Add settings `LimitAbove` and `LimitText`. When value 1 is above the limit, show `LimitText` (for example `TANK HIGH`) instead of the normal line.
 3. **Escape check.** Put `%` and `#` in `OverlayText` and see what the camera shows. The documentation says `%%` and `##` are a `%` and a `#` in overlay text. Does the dynamic text itself get the same treatment? Write down what you see.
 
 > [!WARNING]
-> A camera that *writes* to a real PLC can start pumps, motors and valves. This app only reads, and that is by design. Add writes only on equipment you are allowed to control, after the plant's owners agree, and never as the only protection.
+> An Axis device that *writes* to a real PLC can start pumps, motors and valves. This app only reads, and that is by design. Add writes only on equipment you are allowed to control, after the plant's owners agree, and never as the only protection.
 
 ## Build it with AI
 
@@ -299,8 +302,12 @@ The same as in [lesson 2](../02-modbus-client/README.md#if-something-goes-wrong)
 
 ## Axis's examples
 
+Axis's own example code for the parts, to compare with:
+
+- [`vapix`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vapix): an app that gets its VAPIX credentials over D-Bus and calls a VAPIX API on `127.0.0.12` with cURL, as this app does. It calls the basic device information API, not the overlay.
+- [`axoverlay2`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axoverlay2): draws an overlay on the video with the Axoverlay 2 API, the other way to do exercise 1 in *Try it yourself*.
 - The VAPIX [Overlay API](https://developer.axis.com/vapix/network-video/overlay-api/): the dynamic text call and the JSON overlay API used in this lesson.
 
 ## Next
 
-The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: this is the last lesson of the track so far.
+An Axis device reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: this is the last lesson of the track so far.

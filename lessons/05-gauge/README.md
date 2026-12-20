@@ -1,6 +1,6 @@
 ---
 title: A gauge over OPC UA
-summary: Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the camera is.
+summary: Read a dial gauge with the camera and serve the reading as a standard OPC UA analog value, with its range, its unit and a status that says how sure the app is.
 time: 1 to 2 hours
 needs: Lesson 4; the OpenCV track helps
 code: yes
@@ -49,7 +49,7 @@ The needle reading is [OpenCV lesson 3](https://axis.mohome.net/Axis_ACAP_Tutori
 
 ## Build, install and run
 
-Load your camera settings in the terminal, as in the earlier lessons:
+Load `camera.env` in the terminal, as in the earlier lessons:
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -89,19 +89,32 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
-At first the app looks for a needle in the middle of the picture, where there may be none. At first the app logs `No needle found (best ray 0% dark): check the three points`, and serves `BadNoData`. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.
+At first the app looks for a needle in the middle of the picture, where there may be none, so it logs `No needle found (best ray 0% dark): check the three points` and serves `BadNoData`. Something dark in the middle of the picture could even pass for a needle, and give a reading of nothing, so show it the gauge first.
 
 ## Show it the gauge
 
-You need a dial gauge in the camera's view, with a dark needle on a light face. A real one is best. Without one, open the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It has a pressure gauge of 0 to 10 bar: tap the screen for its controls and move the needle with the slider, or choose **Auto**, and the pressure drifts by itself, now and then into the red zone. Light the room, as in lesson 4. If your camera can zoom, or has view areas, frame the panel so the gauge is big in the picture: the more pixels the needle has, the closer the reading.
+You need a dial gauge in the camera's view, with a dark needle on a light face. A real one is best. Without one, use the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/). It has a pressure gauge of 0 to 10 bar.
 
-Open the app's settings page: in the camera's web page, go to **Apps**, and click **Open** on **Industrial 5 Gauge**. Or go straight to `http://<camera address>/local/ind_gauge/index.html`. Click three points on the gauge, as in OpenCV lesson 3: its center, the lowest mark, the highest mark. Then type the values at the lowest and highest marks, the unit, and the alarm limit, and save. The `Camera` setting (default 1) is the view the app reads; set it to 2 or more for a view area.
+1. Open the control panel on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera.
+2. Tap the screen for its controls. Move the needle with the slider, or choose **Auto**, and the pressure drifts by itself, now and then into the red zone.
+3. Light the room, as in lesson 4.
+4. If your camera can zoom, or has view areas, frame the panel so the gauge is big in the picture: the more pixels the needle has, the closer the reading.
+
+Then show the app the gauge:
+
+1. Open the app's settings page: in the camera's web page, go to **Apps**, and click **Open** on **Industrial 5 Gauge**. Or go straight to `http://<camera address>/local/ind_gauge/index.html`.
+2. Click three points on the gauge, as in OpenCV lesson 3: its center, the lowest mark, the highest mark.
+3. Type the values at the lowest and highest marks, the unit, and the alarm limit, and save.
+
+The `Camera` setting (default 1) is the view the app reads; set it to 2 or more for a view area.
 
 ![The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge of 0 to 10 bar and a display showing 1284. Three points are clicked on the gauge: Center on its middle, Min on the 0 mark and Max on the 10 mark. Below: lowest value 0, highest 10, unit BAR, AboveAlarm when above 8, and the app's latest log lines.](images/page.webp)
 
 The unit is a **UNECE code**, the United Nations' list of unit codes that OPC UA uses: `BAR` bar, `KPA` kilopascal, `PS` psi, `CEL` degree Celsius, `P1` percent, and many more. The page suggests the common ones. The panel's gauge says bar on its face, so the unit is `BAR`, and the red zone starts at 8, so the alarm limit is 8.
 
 ## What you should see
+
+The app logs this:
 
 ```text
 ind_gauge[1048605]: Scale 0 to 10 bar, clockwise; alarm above 8
@@ -128,6 +141,8 @@ Gauge/AlarmAbove              Double              8.00  writable ns=2;s=AlarmAbo
 ```sh
 tools/plant.sh opcua watch
 ```
+
+The watch prints this:
 
 ```text
 Watching 5 variables; Ctrl+C stops.
@@ -171,6 +186,8 @@ tools/plant.sh opcua write AlarmAbove 7.5
 tools/plant.sh opcua write AlarmAbove 12
 ```
 
+The client prints:
+
 ```text
 AlarmAbove is now 7.50
 The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
@@ -188,7 +205,7 @@ One change: it also looks 15 degrees past both ends, and says what it finds ther
 
 ### 2. The middle reading
 
-The video thread reads 5 frames a second and hands each reading to the main loop, as in lesson 4. `decide()` keeps the last second, 5 readings, and takes the **middle** one, the median:
+The video thread reads 5 frames a second and hands each reading to the main loop, as in lesson 4. `decide()` keeps the last second, 5 readings, and takes the **middle** one, the median. `std::nth_element()` puts the element that would be in the middle of a sorted list at that place, without sorting the rest:
 
 ```cpp
 std::nth_element(found.begin(), found.begin() + found.size() / 2, found.end());
@@ -232,7 +249,7 @@ Within 3% of the ends, the needle is on the scale, and the value is clamped to i
 
 ### 6. Rounding
 
-A camera reads a gauge to about a thousandth of its scale, so the app rounds to that, in decimal steps: 0.1 on a scale of 100. A value that doesn't change isn't sent to subscribers again, so a still needle doesn't flood the plant with new values.
+The app reads a gauge to about a thousandth of its scale, so the app rounds to that, in decimal steps: 0.1 on a scale of 100. A value that doesn't change isn't sent to subscribers again, so a still needle doesn't flood the plant with new values.
 
 ## Try it yourself
 
@@ -321,4 +338,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-The camera reads a light and a gauge. In [lesson 6](../06-alarms/README.md) it raises alarms: any of the camera's own events, such as an input or a tampered view, as Modbus inputs a PLC can act on.
+Your camera reads a light and a gauge. In [lesson 6](../06-alarms/README.md) it raises alarms: any of the device's own events, such as an input or a tampered view, as Modbus inputs a PLC can act on.

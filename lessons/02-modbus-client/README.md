@@ -1,6 +1,6 @@
 ---
 title: A Modbus client
-summary: The camera reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into a camera event that rules can act on.
+summary: Your Axis device reads a PLC. It asks for a holding register every second, as a SCADA system does, and turns the value into an event that rules can act on.
 time: 45 to 90 minutes
 needs: Lesson 1
 code: yes
@@ -17,9 +17,9 @@ code: yes
 
 ## The idea
 
-A plant's values live in its PLCs: tank levels, pressures, line speeds, counts. A SCADA system asks for them, over and over, and shows or acts on them. In lesson 1 the camera was asked; now it asks.
+A plant's values live in its PLCs: tank levels, pressures, line speeds, counts. A SCADA system asks for them, over and over, and shows or acts on them. In lesson 1 your Axis device was asked; now it asks.
 
-This app reads one holding register from a PLC every `PollSeconds`, and switches a camera event, **Value high**, on while the value is above `HighAbove`. Camera rules can then record video of the tank while it's nearly full, switch on a warning light, or show the level on the video.
+This app reads one holding register from a PLC every `PollSeconds`, and switches an event, **Value high**, on while the value is above `HighAbove`. Rules can then record video of the tank while it's nearly full, switch on a warning light, or show the level on the video.
 
 You don't need a PLC: `tools/plant.sh plc` runs a simulated one. Its program is a tank that fills by 1 % a second and a pump that empties it by 2 % a second, switched on at 90 % and off at 20 %, so the level goes up and down between them about every two minutes:
 
@@ -45,21 +45,37 @@ level  51 %   pump off
 level  52 %   pump off
 ```
 
-It listens on port **5020** of your computer: the container's port is published there (`-p 5020:5020`), so the camera can reach it.
+It listens on port **5020** of your computer: the container's port is published there (`-p 5020:5020`), so the Axis device can reach it.
 
 ### Your computer's address
 
-The camera connects to your computer, so it needs its IP address on the network:
+The Axis device connects to your computer, so it needs its IP address on the network:
 
-- **Windows:** `ipconfig` in PowerShell, the **IPv4 Address** of your Wi-Fi or Ethernet adapter. (Not the WSL one: Docker Desktop and Podman pass the port on from Windows.)
-- **macOS:** `ipconfig getifaddr en0`
-- **Linux:** `hostname -I`, the first address
+<!-- tabs:os -->
+### Windows
+
+`ipconfig` in PowerShell, the **IPv4 Address** of your Wi-Fi or Ethernet adapter. (Not the WSL one: Docker Desktop and Podman pass the port on from Windows.)
+
+### macOS
+
+```sh
+ipconfig getifaddr en0
+```
+
+### Linux
+
+```sh
+hostname -I
+```
+
+Use the first address.
+<!-- /tabs -->
 
 The examples use `192.168.2.14`; use yours.
 
 ## 2. Build, install and run
 
-In a second terminal, load your camera settings, build the lesson, and tell the app where the PLC is:
+In a second terminal, load `camera.env` (it holds your camera's address and login), build the lesson, and tell the app where the PLC is:
 
 <!-- tabs:install -->
 ### cam.sh
@@ -97,6 +113,8 @@ The other settings keep their defaults: `UnitId` 1, register 0, `HighAbove` 80, 
 
 ## What you should see
 
+The app logs this:
+
 ```text
 ind_plc[443396]: PLC (not set):502, unit 1, register 0 every 1 s; Value high above 80
 ind_plc[443396]: Set PlcAddress to the PLC's address
@@ -130,7 +148,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/axis-cgi/param.cgi?action=u
 ```
 <!-- /tabs -->
 
-Then stop the PLC with Ctrl+C, wait a few seconds, and start it again:
+Then stop the PLC with Ctrl+C, wait a few seconds, and start it again. The app logs this:
 
 ```text
 ind_plc[443396]: The PLC refused to read register 50: exception 2, illegal data address
@@ -219,13 +237,13 @@ The thread remembers the count it connected with. When the count moves on, a set
 
 ## Try it yourself
 
-1. **Hysteresis.** Near 80 % a noisy value would switch Value high on and off again and again. Add a setting `OffBelow`, and switch the event off only below it: on above 80, off below 75.
+1. **Hysteresis.** (Switching on and off at two different levels.) Near 80 % a noisy value would switch Value high on and off again and again. Add a setting `OffBelow`, and switch the event off only below it: on above 80, off below 75.
 2. **PLC lost.** While the PLC is gone, Value high keeps its last state, which may be wrong. Add a second stateful event, **PLC lost**, that's on while the app can't read the PLC. In a real plant, that one matters most.
 3. **Two registers.** Read registers 0 and 1 in one request (count 2), and log both. The simulated PLC's register 1 is 0; extend `tools/plant/plc.py` to fill it.
 4. **Take control.** Write coil 0, the pump, with function 5 when the level is above `HighAbove`. Before you do this with a real PLC, read the warning below.
 
 > [!WARNING]
-> A camera that *writes* to a real PLC can start pumps, motors and valves. Do it only on equipment you're allowed to control, after the plant's owners agree on what the camera may write and when, and never as the only protection: PLCs have their own safety logic for a reason.
+> An Axis device that *writes* to a real PLC can start pumps, motors and valves. Do it only on equipment you're allowed to control, after the plant's owners agree on what the device may write and when, and never as the only protection: PLCs have their own safety logic for a reason.
 
 ## Build it with AI
 
@@ -271,7 +289,7 @@ Nothing listens on that address and port: the PLC isn't running, or the port is 
 <details>
 <summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary>
 
-Nothing answers at that address. Check that `PlcAddress` is your computer's address on the network, not `localhost` or `127.0.0.1`: on the camera, those mean the camera itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.
+Nothing answers at that address. Check that `PlcAddress` is your computer's address on the network, not `localhost` or `127.0.0.1`: on the Axis device, those mean the device itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.
 
 </details>
 
@@ -297,4 +315,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-The camera reads and is read over Modbus. In [lesson 3](../03-opcua-server/README.md) it joins the plant's OPC UA address space: values with names, types and timestamps, that a SCADA system can browse.
+Your Axis device reads and is read over Modbus. In [lesson 3](../03-opcua-server/README.md) it joins the plant's OPC UA address space: values with names, types and timestamps, that a SCADA system can browse.

@@ -1,6 +1,6 @@
 ---
 title: A stack light over OPC UA
-summary: Read a machine's stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the camera is.
+summary: Read a machine's stack light with the camera, which lamp is lit, steady or blinking, and serve it over OPC UA as a standard multi-state value, with a status that says how sure the app is.
 time: 1 to 2 hours
 needs: Lesson 3; the OpenCV track helps
 code: yes
@@ -49,7 +49,7 @@ The vision part uses OpenCV, as in the [OpenCV track](https://axis.mohome.net/Ax
 
 ## Build, install and run
 
-Load your camera settings in the terminal, as in the earlier lessons:
+Load `camera.env` in the terminal, as in the earlier lessons:
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -88,15 +88,28 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## Show it the lamps
 
-You need a stack light in the camera's view. A real one is best. Without one, open the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera. It shows a machine's panel with a stack light tower: tap the screen for its controls, and choose the lit lamp, blinking, or **Auto**, which runs a machine by itself. Light the room: in a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white. If your camera can zoom, or has view areas, frame the panel so it fills the picture.
+You need a stack light in the camera's view. A real one is best. Without one, use the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/). It shows a machine's panel with a stack light tower.
 
-Open the app's settings page: in the camera's web page, go to **Apps**, and click **Open** on **Industrial 4 Stack light**. Or go straight to `http://<camera address>/local/ind_light/index.html`. Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp. Type the lamps' names, top first, and save. The `Camera` setting (default 1) is the view the app reads; set it to 2 or more for a view area.
+1. Open the control panel on a phone, a tablet or a second screen, about 1 to 2 m in front of the camera.
+2. Tap the screen for its controls, and choose the lit lamp, blinking, or **Auto**, which runs a machine by itself.
+3. Light the room. In a dark room the screen is the brightest thing the camera sees, its exposure follows the screen, and lit lamps turn white.
+4. If your camera can zoom, or has view areas, frame the panel so it fills the picture.
+
+Then tell the app where the lamps are:
+
+1. Open the app's settings page: in the camera's web page, go to **Apps**, and click **Open** on **Industrial 4 Stack light**. Or go straight to `http://<camera address>/local/ind_light/index.html`.
+2. Draw a box over each lamp, top first: choose the lamp, then drag over it in the picture. Keep each box inside its lamp.
+3. Type the lamps' names, top first, and save.
+
+The `Camera` setting (default 1) is the view the app reads; set it to 2 or more for a view area.
 
 ![The settings page: a picture from the camera of the control panel, with a stack light tower, a pressure gauge, pilot lights, buttons and a display showing 1284. A numbered box is drawn over each of the tower's three lamps; the bottom one, green, is lit. Above the picture, a choice of lamp 1 red, 2 amber, 3 green, or a new lamp.](images/page.webp)
 
 The names `red`, `amber` (or `orange`), `yellow`, `green` and `blue` are colors the app can check. `white`, and any other name, such as `stop`, work too, without the color check.
 
 ## What you should see
+
+The app logs this:
 
 ```text
 ind_light[1279111]: OPC UA server at opc.tcp://<camera>:4840, namespace https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial
@@ -106,7 +119,9 @@ ind_light[1279111]: Camera 1, frames: 1920x1080 NV12
 ind_light[1279111]: Stack light: green, steady (good)
 ```
 
-The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on our camera, that is 1920x1080. Any size is fine: the boxes are in percent of the picture.
+Any size is fine: the boxes are in percent of the picture. The app asks for the smallest frame size the camera offers from 640x360, as in the OpenCV track: on our camera, that is 1920x1080.
+
+Two words in the log lines come from the app's request for frames. `16:9` is the shape of the picture, its width to its height; the app lists only sizes of that shape. `NV12` is the format of the frames: the app asks for them with `VDO_FORMAT_YUV` and the subformat `NV12`, and converts them to color with OpenCV's `cv::COLOR_YUV2BGR_NV12`, as `measure()` does.
 
 Browse it, as in lesson 3:
 
@@ -124,11 +139,13 @@ StackLight/ColorMatches       Boolean             True  ns=2;s=ColorMatches
 StackLight/Contrast           Double              2.10  ns=2;s=Contrast
 ```
 
-`State` is 3, and its `EnumStrings` say what 3 means. Now watch it while the light changes: here from green to amber, then red blinking, then off.
+`State` is 3, and its `EnumStrings` say what 3 means. Now watch it while the light changes, here from green to amber, then red blinking, then off.
 
 ```sh
 tools/plant.sh opcua watch
 ```
+
+The watch prints this:
 
 ```text
 Watching 6 variables; Ctrl+C stops.
@@ -169,12 +186,14 @@ Each change starts with a moment of `UncertainLastUsableValue`: the light is cha
 
 Some clients, such as Python's asyncua, treat any status but `Good` as an error when they read, unless you ask them not to. That's a choice of the client: the value is there, with its status.
 
-Now name the lamps in the wrong order on the settings page, `green, amber, red`, with green lit:
+Now name the lamps in the wrong order on the settings page, `green, amber, red`, with green lit. The app logs this:
 
 ```text
 ind_light[1029767]: The red lamp looks the wrong color (hue 119 degrees): check the lamp boxes
 ind_light[1029767]: Stack light: red, steady (uncertain)
 ```
+
+`plant.sh opcua browse` shows the status after the value:
 
 ```text
 StackLight/StateName          String               red  ns=2;s=StateName  (Uncertain)
@@ -345,4 +364,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-The camera reads a light, a state. In [lesson 5](../05-gauge/README.md) it reads a number: a gauge's needle, served as a standard OPC UA analog value, with its range and unit.
+Your camera reads a light, a state. In [lesson 5](../05-gauge/README.md) it reads a number: a gauge's needle, served as a standard OPC UA analog value, with its range and unit.

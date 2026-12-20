@@ -1,6 +1,6 @@
 ---
 title: An OPC UA server
-summary: Make the camera an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.
+summary: Make your Axis device an OPC UA server, with the open62541 library. A SCADA system browses its temperature, load, inputs and limit by name, subscribes to changes, and writes the limit back.
 time: 1 to 2 hours
 needs: Lesson 1
 code: yes
@@ -46,7 +46,7 @@ The OPC UA standard is large: sessions, security, browsing, subscriptions, types
 
 Large standard, but not a heavy library. open62541 is written to be small and to run on devices with little computing power; its [documentation](https://open62541.org/doc/1.5/) says a server can be well under 100 KB, depending on its address space. It's also a safe choice for real plants: it's widely used in industrial automation, an example server built with it [was certified by the OPC Foundation](https://open62541.org/certification/) for the *Standard Server 2017* profile, and Axis's own OPC UA apps use it too (see [*Axis's examples*](#axiss-examples)).
 
-On a camera, you won't notice it: the whole package is under 0.5 MB.
+On an Axis device, you won't notice it: the whole package is under 0.5 MB.
 
 ![1, an OPC UA client, such as plant.sh opcua or UaExpert on your computer, connects to the camera's port 4840, browses the address space, reads, subscribes and writes. 2, inside the camera, the open62541 server holds the Camera object and its variables, and runs on the app's main loop, which gives it a turn every 50 ms and writes new readings every second. 3, a write to TooHotAbove is saved as the app's setting, and a change of the settings is applied. 4, the camera's digital input events become the Input variables.](images/how-it-works.webp)
 
@@ -88,7 +88,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 ## Browse it like a SCADA system
 
-`tools/plant.sh` has an OPC UA client too. In a second terminal (load `camera.env` there too), browse the camera:
+`tools/plant.sh` has an OPC UA client too. In a second terminal (load `camera.env` there too), browse the device:
 
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Industrial
@@ -108,7 +108,7 @@ Camera/Input1          Boolean       False  ns=2;s=Input1
 
 `ns=2` is the app's **namespace**, `s=` means the ID is a string. The client didn't know any of this before it asked: that's the difference from Modbus.
 
-Now watch it, as a SCADA screen would. The client **subscribes**, and the camera sends each change, with the time it happened:
+Now watch it, as a SCADA screen would. The client **subscribes**, and the server sends each change, with the time it happened:
 
 ```sh
 tools/plant.sh opcua watch
@@ -149,6 +149,8 @@ tools/plant.sh opcua write TooHotAbove 200
 tools/plant.sh opcua write Temperature 3
 ```
 
+The client prints the server's answers:
+
 ```text
 The camera said no: BadOutOfRange, The value was out of range.(BadOutOfRange)
 The camera said no: BadNotWritable, The access level does not allow writing to the Node.(BadNotWritable)
@@ -157,6 +159,8 @@ The camera said no: BadNotWritable, The access level does not allow writing to t
 Any OPC UA client works the same way, such as [UaExpert](https://www.unified-automation.com/products/development-tools/uaexpert.html), free from Unified Automation, or the OPC UA nodes in Node-RED. Connect to `opc.tcp://<camera address>:4840`, with security **None** and an **anonymous** user.
 
 ## What you should see
+
+The app logs this:
 
 ```text
 ind_opcua[528332]: open62541: AccessControl: Unconfigured AccessControl. Users have all permissions.
@@ -186,9 +190,11 @@ RUN curl -fsSL -o open62541.tar.gz "https://github.com/open62541/open62541/archi
     echo "$OPEN62541_SHA256  open62541.tar.gz" | sha256sum -c - && \
 ```
 
-The version is fixed, and the download is checked against its **checksum**, so the build is the same every time, and a changed file stops it. CMake builds a **static** library, `libopen62541.a`, into the SDK's sysroot. The [`Makefile`](app/Makefile) asks `pkg-config --static` for its flags, and the library becomes part of the app's program: there's no extra file to install on the camera.
+The version is fixed, and the download is checked against its **checksum**, so the build is the same every time, and a changed file stops it.
 
-Linking someone's code into your app means shipping their license. The camera shows the package's `LICENSE` file under **Apps**, so the Dockerfile appends open62541's license, and the notices of the small libraries it bundles, after the app's own, with the address of its source.
+**CMake**, a tool that generates a project's build and runs it, builds a **static** library, `libopen62541.a`, into the SDK's **sysroot**. That is the folder tree inside the container where the SDK keeps the headers and libraries it builds against; the Dockerfile installs into `$SDKTARGETSYSROOT/usr`. The [`Makefile`](app/Makefile) asks `pkg-config --static` for its flags (**pkg-config** is a tool that prints the compiler and linker options a library needs), and the library becomes part of the app's program: there's no extra file to install on the device.
+
+Linking someone's code into your app means shipping their license. The device shows the package's `LICENSE` file under **Apps**, so the Dockerfile appends open62541's license, and the notices of the small libraries it bundles, after the app's own, with the address of its source.
 
 **Static or dynamic?** This app links open62541 **statically**: the library's code is copied into the app's program. The other way is **dynamic** linking: the library stays a separate file (a `.so`) in the package, and the program loads it when it starts. For some licenses, that difference decides how much you must hand over:
 
@@ -252,7 +258,7 @@ The other variables have no write bit in their **access level**, so the server i
 
 ### 5. The inputs, from events
 
-The camera reports its digital inputs as events, as in Inputs and outputs [lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-input/). `subscribe_inputs()` subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the camera; later events change its value. The event counts ports from 0, and people from 1, so port 0 is `Input1`.
+An Axis device reports its digital inputs as events, as in Inputs and outputs [lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/01-read-input/). `subscribe_inputs()` subscribes to them. The first event from an input adds its variable, so the tree has as many inputs as the device; later events change its value. The event counts ports from 0, and people from 1, so port 0 is `Input1`.
 
 ### 6. The library's log
 
@@ -262,7 +268,7 @@ open62541 writes its own log lines, through a **logger** the app gives it. `log_
 
 OPC UA can sign and encrypt everything, with certificates, and ask for a user and a password. This server does neither: it's `setMinimal()`, the same as Modbus, and the warnings in the log say so. On a network you trust, such as a separate machine network behind a firewall, that's how many plants run. On any other network, anyone who reaches port 4840 can read the values and change the limit.
 
-A secure server needs open62541 built with encryption, a certificate for the camera, the plant's certificates as trusted, and users. That's a lesson of its own.
+A secure server needs open62541 built with encryption, a certificate for the device, the plant's certificates as trusted, and users. That's a lesson of its own.
 
 ## Try it yourself
 
@@ -399,7 +405,7 @@ The client sent a different type, such as a Double or a string. Write an Int32, 
 <details>
 <summary>There are no Input variables</summary>
 
-The camera has no digital inputs, or they haven't reported yet. They appear when the camera sends the input's first event, which it does at start for each input.
+The device has no digital inputs, or they haven't reported yet. They appear when the device sends the input's first event, which it does at start for each input.
 
 </details>
 
@@ -412,4 +418,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-The camera serves its own state over OPC UA. In [lesson 4](../04-stack-light/README.md) it serves what it *sees*: a machine's stack light, read from the video with OpenCV, with a status that says how sure it is.
+Your Axis device serves its own state over OPC UA. In [lesson 4](../04-stack-light/README.md) it serves what it *sees*: a machine's stack light, read from the video with OpenCV, with a status that says how sure it is.

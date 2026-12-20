@@ -1,6 +1,6 @@
 ---
 title: Camera alarms over Modbus
-summary: Serve any of the camera's events, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the camera's own events.
+summary: Serve any event of an Axis device, such as an input, tampering or a failed disk, to a PLC as Modbus discrete inputs and counters, chosen on a settings page that lists the device's own events.
 time: 1 to 2 hours
 needs: Lesson 1; Foundations lesson 3 (events)
 code: yes
@@ -10,17 +10,17 @@ code: yes
 
 ## What you'll learn
 
-- How to **subscribe** to any camera event with axevent: its topic, and a filter on its source, such as input port 1
-- Where the list of events comes from: the camera's **event service**, the same list its rule editor shows
+- How to **subscribe** to any event of the device with axevent: its topic, and a filter on its source, such as input port 1
+- Where the list of events comes from: the device's **event service**, the same list its rule editor shows
 - How to serve events to a PLC as Modbus **discrete inputs** (the state) and **input registers** (a count)
 - Why a **counter** is the safe way to hand a polling PLC an event that only lasts a moment
 - How to keep a **register map** a PLC programmer can rely on
 
 ## The idea
 
-A camera knows things a plant wants in its alarm list: a door contact on its input opened, someone covered or turned the camera, a disk failed, the network went down, the casing was opened. The camera's own rules can act on these, but a PLC or a SCADA system can't see them.
+An Axis device knows things a plant wants in its alarm list: a door contact on its input opened, someone covered or turned the camera, a disk failed, the network went down, the casing was opened. The device's own rules can act on these, but a PLC or a SCADA system can't see them.
 
-This app takes any events you choose and serves them over Modbus TCP, as lesson 1 served the camera's readings. Each chosen event gets the next address, from 0:
+This app takes any events you choose and serves them over Modbus TCP, as lesson 1 served the device's readings. Each chosen event gets the next address, from 0:
 
 | Event N | Function | What it holds |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ Some events have a state: an input is open or closed, a disk has failed or not. 
 
 ## Build, install and run
 
-Load your camera settings in the terminal, as in the earlier lessons:
+Load `camera.env` in the terminal, as in the earlier lessons:
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -82,11 +82,11 @@ ind_alarms[1084507]: Modbus TCP server on port 1502
 ind_alarms[1084507]: Live stream accessed is on: count 0
 ```
 
-A **virtual input** is an input with no wire: you switch it over the camera's API, which makes it the easiest event to try. **Live stream accessed** is on while something watches the camera's video; if something does, its count rises and its state is 1. **Camera tampering** happens when the view is blocked, covered or turned.
+A **virtual input** is an input with no wire: you switch it over the device's API, which makes it the easiest event to try. **Live stream accessed** is on while something watches the camera's video; if something does, its count rises and its state is 1. **Camera tampering** happens when the view is blocked, covered or turned.
 
 ## Read it like a PLC
 
-`tools/plant.sh alarms` polls the camera twice a second, as a PLC would, and prints what changed:
+`tools/plant.sh alarms` polls the device twice a second, as a PLC would, and prints what changed:
 
 ```sh
 cd ~/acap/Axis_ACAP_Tutorial_Industrial
@@ -133,7 +133,7 @@ Open the app's settings page: in the camera's web page, go to **Apps**, and clic
 
 ![The settings page. Under Choose an event: the event Device / Input ports / Digital input port, its Port 1 (0), and the name Digital input port, Port 1, with a note that the event has a state, and an Add button. Under The chosen events: a table of addresses 0 Virtual input 1, 1 Live stream accessed and 2 Camera tampering, with what each serves and Up, Down and Remove buttons, and a Save button. Below, the app's latest log lines.](images/page.webp)
 
-The list is the camera's own: the page asks the camera's event service for its events, as its rule editor does, so it shows what this camera has, including the events of apps installed on it. Choose an event, and where it has sources, such as ports, one of them or **Any**. Give it a name for the PLC programmer, add it, and save. Moving or removing an event changes the addresses after it: tell whoever programs the PLC, as you would for any change to a register map.
+The list is the device's own: the page asks the device's event service for its events, as its rule editor does, so it shows what this device has, including the events of apps installed on it. Choose an event, and where it has sources, such as ports, one of them or **Any**. Give it a name for the PLC programmer, add it, and save. Moving or removing an event changes the addresses after it: tell whoever programs the PLC, as you would for any change to a register map.
 
 ## How the code works
 
@@ -141,7 +141,7 @@ The app is [`app/main.cpp`](app/main.cpp), in C++17, with [`app/html/index.html`
 
 ### 1. The list of events
 
-The settings page posts one request to the camera's event service, `/vapix/services`, asking `GetEventInstances`. The answer is XML: one element per event, nested by topic, such as `tns1:Device`, then `tnsaxis:IO`, then `VirtualInput`. `loadEvents()` walks it. For each event it notes the topic, its **source**, such as `port`, with the values the camera lists, and whether it has a **state**: a true or false value marked as the event's state.
+The settings page posts one request to the device's event service, `/vapix/services`, asking `GetEventInstances`. The answer is XML: one element per event, nested by topic, such as `tns1:Device`, then `tnsaxis:IO`, then `VirtualInput`. `loadEvents()` walks it. For each event it notes the topic, its **source**, such as `port`, with the values the device lists, and whether it has a **state**: a true or false value marked as the event's state.
 
 ### 2. One setting for all the events
 
@@ -163,7 +163,9 @@ ax_event_key_value_set_add_key_value(set, key, nullptr, &number, AX_VALUE_TYPE_I
 ax_event_handler_subscribe(app.events, set, &alarm.subscription, on_event, &app, &error);
 ```
 
-A new `Events` setting ends the old subscriptions first. `ax_event_handler_unsubscribe()` waits for the main loop, so called on the main loop it blocks the app, for about 2 seconds per subscription on our camera. `unsubscribe()` uses `ax_event_handler_unsubscribe_and_notify()` instead, which returns at once and calls `on_unsubscribed()` when it's done. AXIS OS 11.11 doesn't have that function, so there the old one runs in a short thread of its own. The line `#pragma weak` lets the app start without the function, and check for it.
+A new `Events` setting ends the old subscriptions first. `ax_event_handler_unsubscribe()` waits for the main loop, so called on the main loop it blocks the app, for about 2 seconds per subscription on our camera. `unsubscribe()` uses `ax_event_handler_unsubscribe_and_notify()` instead, which returns at once and calls `on_unsubscribed()` when it's done.
+
+One detail you can skip on a first read: AXIS OS 11.11 doesn't have that function, so there the old one runs in a short thread of its own. The line `#pragma weak ax_event_handler_unsubscribe_and_notify` declares the function **weak**, which is what the GCC documentation says this pragma does. The app's comment says what that means here: "Weak means it is null there; otherwise the app couldn't start." So the app checks `if (ax_event_handler_unsubscribe_and_notify)` before it calls the function.
 
 An event from an old subscription can still arrive after the change. So `on_event()` looks up its alarm by the subscription's number, and skips an event that has none.
 
@@ -171,21 +173,21 @@ An event from an old subscription can still arrive after the change. So `on_even
 
 `on_event()` runs on the main loop for each event that arrives. An event without a state is counted. An event with one is counted when it turns on. Two details make the numbers right:
 
-- When the app subscribes, the camera reports each event's state as it is now. That isn't a change, so the first report from each source isn't counted.
+- When the app subscribes, the device reports each event's state as it is now. That isn't a change, so the first report from each source isn't counted.
 - With **Any** source, every port reports, so the app keeps each source's state, and the event is on while any of them is.
 
 The count is a 16-bit register, so after 65535 it starts again at 0. A PLC that subtracts the old count from the new one, as 16-bit numbers, gets the right answer across that step too.
 
 ### 5. Only reading
 
-`answer()` is lesson 1's, cut down: function 2 reads states, packed 8 to a byte, and function 4 reads counts. An address past the last event gets exception 2, illegal address; any other function, such as a write, exception 1, illegal function. The alarms come from the camera, so a PLC has nothing to write.
+`answer()` is lesson 1's, cut down: function 2 reads states, packed 8 to a byte, and function 4 reads counts. An address past the last event gets exception 2, illegal address; any other function, such as a write, exception 1, illegal function. The alarms come from the device, so a PLC has nothing to write.
 
 ## Try it yourself
 
-1. **A door contact.** Wire a switch to the camera's input, or use a camera with an I/O loop, and add **Digital input port**. Open and close it, and watch `plant.sh alarms`.
+1. **A door contact.** Wire a switch to the device's input, or use a device with an I/O loop, and add **Digital input port**. Open and close it, and watch `plant.sh alarms`.
 2. **How long it was on.** Add input registers after the counts, with how many seconds each event has been on in total. A plant uses that for downtime.
 3. **Acknowledge.** Many plants want an alarm to stay on until someone acknowledges it. Add a coil for each event (function 5): it turns on with the event, and stays on until the PLC writes 0.
-4. **Your own app's event.** Lesson 1 sends a camera event, **Too hot**. Run it on port 1503, and add its event here: one app's event, served by another.
+4. **Your own app's event.** Lesson 1 sends an event, **Too hot**. Run it on port 1503, and add its event here: one app's event, served by another.
 
 ## Build it with AI
 
@@ -231,7 +233,7 @@ Lesson 1's app, or something else on the device, already uses the port. Stop it 
 <details>
 <summary>An event never changes</summary>
 
-Check the event happens at all: make a rule in the camera's web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn't, check the source: a device can number its ports from 0. Choose the source from the list, not by hand.
+Check the event happens at all: make a rule in the device's web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn't, check the source: a device can number its ports from 0. Choose the source from the list, not by hand.
 
 </details>
 
@@ -259,4 +261,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-The camera's alarms reach a PLC as bits and counts. In [lesson 7](../07-opcua-alarms/README.md), they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system's alarm list can show them as they are.
+Your Axis device's alarms reach a PLC as bits and counts. In [lesson 7](../07-opcua-alarms/README.md), they reach OPC UA, where alarms have names, times, severities and messages, and a SCADA system's alarm list can show them as they are.

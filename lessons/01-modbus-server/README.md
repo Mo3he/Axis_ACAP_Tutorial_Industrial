@@ -1,6 +1,6 @@
 ---
 title: A Modbus TCP server
-summary: Make the camera a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends a camera event above it.
+summary: Make your Axis device a Modbus device a PLC can read. It serves its temperature, load and uptime as registers, takes a temperature limit back, and sends an event above it.
 time: 45 to 90 minutes
 needs: Foundations lessons 0 to 3
 code: yes
@@ -13,11 +13,11 @@ code: yes
 - What **Modbus** is: registers, coils, addresses and function codes, and what a request looks like on the wire
 - How to write a small **Modbus TCP server** yourself, with GLib's socket service and one thread per client
 - How to share data safely between those threads and the main loop
-- How a PLC can **change a setting** of your app, and how the camera then acts on it with an event
+- How a PLC can **change a setting** of your app, and how the device then acts on it with an event
 
 ## The idea
 
-Factories, water plants and buildings are run by **PLCs** (programmable logic controllers) and **SCADA** systems. Most of them speak **Modbus**, a protocol from 1979 that is still everywhere because it's so simple: a device has numbered **registers**, and a client asks for them by number. Modbus TCP is the same over a network, on port 502.
+Factories, water plants and buildings are run by **PLCs** (programmable logic controllers) and **SCADA** systems (supervisory control and data acquisition: the screens and servers that operators use to watch and control a plant). Most of them speak **Modbus**, a protocol from 1979 that is still everywhere because it's so simple: a device has numbered **registers**, and a client asks for them by number. Modbus TCP is the same over a network, on port 502.
 
 | Modbus has | It holds | A client may |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ There are no names, types or units on the wire, only numbers at addresses. What 
 | 0 | Holding register | `TooHotAbove`, the temperature limit in whole °C |
 | 0 | Discrete input | Too hot: the temperature is above the limit |
 
-Above the limit, the app also sends a stateful camera event, **Too hot**, so camera rules can act on it like any other event (Foundations lesson 3). A PLC can read the temperature, change the limit, and see the result, all in Modbus.
+Above the limit, the app also sends a stateful event, **Too hot**, so rules can act on it like any other event (Foundations lesson 3). A PLC can read the temperature, change the limit, and see the result, all in Modbus.
 
 ![1, a PLC, a SCADA system or plant.sh on your computer sends a Modbus request to the camera's port 1502 and gets an answer. 2, inside the camera, the app, ind_modbus, serves each client on its own thread and reads or writes the registers: input registers 0 to 3, holding register 0 and discrete input 0. 3, once a second the app reads the temperature, load and uptime from /sys and /proc into the input registers. 4, a write to holding register 0 is saved as the TooHotAbove setting. 5, above that limit, the Too hot event switches on, for camera rules.](images/how-it-works.webp)
 
@@ -94,32 +94,36 @@ tools/plant.sh read
 It reads all the registers once a second, and shows both what's on the wire and what it means:
 
 ```text
-input registers [520, 43, 1, 52891]  holding [69]  discrete [0]  ->  52.0 °C, load 0.43, up 118427 s, too hot above 69 °C: no
+input registers [370, 57, 1, 15636]  holding [70]  discrete [0]  ->  37.0 °C, load 0.57, up 81172 s, too hot above 70 °C: no
 ```
 
-Stop it with Ctrl+C. Now be the PLC that changes the limit. Set it a few degrees below the temperature it read, here 47, and the camera is too hot:
+Stop it with Ctrl+C. Now be the PLC that changes the limit. Set it a few degrees below the temperature it read, here 30, and the device is too hot:
 
 ```sh
-tools/plant.sh write 47
+tools/plant.sh write 30
 tools/plant.sh write 70
 ```
 
-Any Modbus TCP client works the same way, such as the one in your PLC's programming tool or a free one on your computer. Give it the camera's address, port **1502** and unit ID 1. Some tools number registers from 1 instead of 0, or as 30001 and 40001: in those, the app's input register 0 is 1 or 30001.
+Any Modbus TCP client works the same way, such as the one in your PLC's programming tool or a free one on your computer. Give it the device's address, port **1502** and unit ID 1. Some tools number registers from 1 instead of 0, or as 30001 and 40001: in those, the app's input register 0 is 1 or 30001.
 
 ## What you should see
 
+The app logs this while `plant.sh` reads and writes:
+
 ```text
-ind_modbus[432648]: Modbus TCP server on port 1502
-ind_modbus[432648]: Too hot above 70 °C
-ind_modbus[432648]: 192.168.1.1 connected
-ind_modbus[432648]: TooHotAbove set to 47 °C by 192.168.1.1
-ind_modbus[432648]: Too hot is now ON (52.0 °C)
-ind_modbus[432648]: TooHotAbove set to 70 °C by 192.168.1.1
-ind_modbus[432648]: Too hot is now OFF (52.0 °C)
-ind_modbus[432648]: 192.168.1.1 disconnected
+ind_modbus[266827]: Modbus TCP server on port 1502
+ind_modbus[266827]: Too hot above 70 °C
+ind_modbus[266827]: 192.168.1.1 connected
+ind_modbus[266827]: 192.168.1.1 disconnected
+ind_modbus[266827]: TooHotAbove set to 30 °C by 192.168.1.1
+ind_modbus[266827]: Too hot is now ON (37.0 °C)
+ind_modbus[266827]: 192.168.1.1 connected
+ind_modbus[266827]: 192.168.1.1 disconnected
+ind_modbus[266827]: TooHotAbove set to 70 °C by 192.168.1.1
+ind_modbus[266827]: Too hot is now OFF (37.0 °C)
 ```
 
-The address is your computer's, as the camera sees it. The limit also shows on the app's settings page, under **Apps**, because a write from Modbus *is* the setting. To use the event, make a rule as in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/), with **Industrial 1 Modbus server: Too hot** as its condition.
+The address is your computer's, as the device sees it. The limit also shows on the app's settings page, under **Apps**, because a write from Modbus *is* the setting. To use the event, make a rule as in [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/), with **Industrial 1 Modbus server: Too hot** as its condition.
 
 Devices without a chip temperature sensor read 0 °C, so they're never too hot.
 
@@ -129,7 +133,7 @@ The app is [`app/main.cpp`](app/main.cpp), in C++17. It uses GLib and the ACAP l
 
 ### 1. A request on the wire
 
-Every Modbus TCP request is a 7-byte header, the **MBAP header**, then the request itself, the **PDU**. This is `plant.sh` asking for input registers 0 to 3, and the camera's answer, as captured from the camera:
+Every Modbus TCP request is a 7-byte header, the **MBAP header**, then the request itself, the **PDU**. This is `plant.sh` asking for input registers 0 to 3, and the device's answer, as captured from the device:
 
 ```text
 request  00 01 00 00 00 06 01 04 00 00 00 04
@@ -141,7 +145,7 @@ reply    00 01 00 00 00 0b 01 04 08 02 08 00 c3 00 01 cf 35
 | `00 01` | Transaction ID: the client's number for this request; the answer repeats it |
 | `00 00` | Protocol ID: always 0 for Modbus |
 | `00 06`, `00 0b` | Length of what follows: 6 bytes in the request, 11 in the answer |
-| `01` | Unit ID: which device behind a gateway; a camera answers to any |
+| `01` | Unit ID: which device behind a gateway; an Axis device answers to any |
 | `04` | Function 4: read input registers |
 | `00 00 00 04` | Start at address 0, read 4 registers |
 | `08` | The answer has 8 bytes of data |
@@ -169,7 +173,7 @@ g_signal_connect(app.service, "run", G_CALLBACK(on_client), &app);
 
 ### 3. Sharing the registers
 
-The main loop writes the readings once a second; the client threads read them at the same moment. Without care, a client could read the temperature from one second and the load from the next, or worse. The `Registers` class keeps them behind a mutex:
+The main loop writes the readings once a second; the client threads read them at the same moment. Without care, a client could read the temperature from one second and the load from the next, or worse. The `Registers` class keeps them behind a **mutex**, a lock that only one thread can hold at a time, so the others wait their turn:
 
 ```cpp
 Values get() const {
@@ -199,7 +203,7 @@ reply    00 02 00 00 00 03 01 84 02
 
 ### 5. A write becomes a setting
 
-`TooHotAbove` is both holding register 0 and an app setting. When a PLC writes it, the client thread stores the new value in the registers at once, but saving the setting belongs to the main loop, like everything that touches the camera's settings (Foundations lesson 2). `g_idle_add()` hands the job over:
+`TooHotAbove` is both holding register 0 and an app setting. When a PLC writes it, the client thread stores the new value in the registers at once, but saving the setting belongs to the main loop, like everything that touches the device's settings (Foundations lesson 2). `g_idle_add()` hands the job over:
 
 ```cpp
 app.registers.set_too_hot_above(value);
@@ -218,16 +222,16 @@ There is a well-known C library for Modbus, [libmodbus](https://libmodbus.org/),
 
 - **You see the protocol.** Modbus TCP is small: a 7-byte header, a function code, an address and a count. Packing and reading those bytes yourself, as `answer()` does, shows exactly what a PLC sends and what it gets back. With a library, all of that is one call, and the bytes stay hidden.
 - **Nothing extra to build.** libmodbus isn't part of the ACAP SDK, so the build would first have to download and compile it, as the OPC UA lessons do with open62541.
-- **Its license.** libmodbus is under the LGPL. You may use it in an app, but an app that has it built in must let people swap in their own copy of the library, which needs some care to get right.
+- **Its license.** libmodbus is under the LGPL, a license for libraries. You may use it in an app, but an app that has it built in must let people swap in their own copy of the library, which needs some care to get right.
 
 OPC UA is a different story. It's a large protocol, with sessions, security, browsing and subscriptions, and nobody writes it by hand, so lessons 3 to 5 and 7 use a library.
 
-A library earns its place for **Modbus RTU** on a serial **RS-485** line, where the timing between bytes matters and libmodbus already handles it well. A later serial lesson is the natural place to use it.
+A library earns its place for **Modbus RTU** on a serial **RS-485** line (a two-wire cable that many PLCs and sensors use), where the timing between bytes matters and libmodbus already handles it well. A later serial lesson is the natural place to use it.
 
 ## Try it yourself
 
 1. **More registers.** Add input register 4: free memory in MB, from `/proc/meminfo`. Update the register map in the comment at the top, and read it with `plant.sh` (it reads 4 registers; change `count`).
-2. **A real output.** Add coil 0 that switches the camera's output port, with function 5. Inputs and outputs [lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/02-drive-output/) shows the VAPIX request.
+2. **A real output.** Add coil 0 that switches the device's output port, with function 5. Inputs and outputs [lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorial_IO/02-drive-output/) shows the VAPIX request.
 3. **A float.** Many devices send a temperature as a 32-bit float in two registers. Add input registers 5 and 6 with the temperature as an IEEE 754 float, and decode it on the PLC side. Which order do the two halves go in? (There's no standard: that's why PLC tools have a "swap words" option.)
 4. **Five clients.** Start `plant.sh read` in five terminals. What does the fifth one do, and when does it start?
 
@@ -331,7 +335,7 @@ plant.sh shows this error:
 <details>
 <summary><code>Could not connect to ... Is the app running, and is the port right?</code></summary>
 
-Check that the app runs (`cam.sh list` shows it as running) and that its log says `Modbus TCP server on port 1502`. If you changed `Port`, give `plant.sh` the new one: `tools/plant.sh read 1503`. A firewall between your computer and the camera can also block the port.
+Check that the app runs (`cam.sh list` shows it as running) and that its log says `Modbus TCP server on port 1502`. If you changed `Port`, give `plant.sh` the new one: `tools/plant.sh read 1503`. A firewall between your computer and the device can also block the port.
 
 </details>
 
@@ -352,7 +356,7 @@ The tool probably numbers registers from 1. Ask for register 1 (or 30001) to get
 <details>
 <summary>The temperature reads 0 °C</summary>
 
-The camera has no chip temperature sensor that the app can read. The load and uptime still work.
+The device has no chip temperature sensor that the app can read. The load and uptime still work.
 
 </details>
 
@@ -371,4 +375,4 @@ Axis's own example code for the same thing, to compare with:
 
 ## Next
 
-The camera answers a PLC. In [lesson 2](../02-modbus-client/README.md) it turns around and asks: it reads a PLC's registers, and turns a value into a camera event.
+Your Axis device answers a PLC. In [lesson 2](../02-modbus-client/README.md) it turns around and asks: it reads a PLC's registers, and turns a value into an event.

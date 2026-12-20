@@ -1,6 +1,6 @@
 ---
 title: Camera alarms over OPC UA
-summary: Serve the camera's events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system's alarm list until an operator acknowledges them.
+summary: Serve an Axis device's events as real OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system's alarm list until an operator acknowledges them.
 time: 1 to 2 hours
 needs: Lessons 3 and 6
 code: yes
@@ -12,13 +12,13 @@ code: yes
 
 - What OPC UA **Alarms and Conditions** are, and how they differ from a value or a plain event
 - How an alarm lives: **active** while its cause is on, **acknowledged** by an operator, and **retained** on the alarm list until both are done
-- How to make each camera event an **OffNormalAlarm** with open62541, with its own **severity**
+- How to make each event of the device an **OffNormalAlarm** with open62541, with its own **severity**
 - How a client finds the alarms that are already on the list: **ConditionRefresh**
 - Why open62541 needs its **full address space** for alarms, and what that costs
 
 ## The idea
 
-Lesson 6 gave a PLC the camera's events as bits and counts. That is what a PLC wants. An operator at a SCADA system wants something else: an **alarm list**. Each line is an alarm with a time, a severity and a message. It stays on the list until someone has seen it and acknowledged it, even if its cause has gone away, so nothing that happened at night is lost by the morning.
+Lesson 6 gave a PLC the device's events as bits and counts. That is what a PLC wants. An operator at a SCADA system wants something else: an **alarm list**. Each line is an alarm with a time, a severity and a message. It stays on the list until someone has seen it and acknowledged it, even if its cause has gone away, so nothing that happened at night is lost by the morning.
 
 OPC UA has this built in, as **Alarms and Conditions** (A&C). Lesson 3's variables were values a client reads or watches. An alarm is a node too, but it also sends an **event** each time it changes, with all its fields: its name, time, severity, message, and its states. A SCADA system subscribes to these events and builds its list from them.
 
@@ -36,7 +36,7 @@ An alarm has two states that matter, and a third that follows from them:
 
 | State | Means | Changed by |
 | --- | --- | --- |
-| **Active** | its event is on now | the camera's event |
+| **Active** | its event is on now | the device's event |
 | **Acked** | an operator has seen it | the operator, with the method Acknowledge |
 | **Retain** | it's on the alarm list | the app: true until it is inactive and acknowledged |
 
@@ -48,7 +48,7 @@ An event without a state, such as tampering, has no "off": the app raises its al
 
 ## Build, install and run
 
-Load your camera settings in the terminal, as in the earlier lessons:
+Load `camera.env` in the terminal, as in the earlier lessons:
 
 ```sh
 . ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -104,7 +104,7 @@ ind_uaalarms[1263348]: Alarm: Camera tampering (severity 800, happens)
 
 The two warnings are lesson 3's: anyone who can reach the port may read, write and acknowledge, and nothing is encrypted. See lesson 3's [*Security*](../03-opcua-server/README.md#7-security).
 
-A **virtual input** is an input with no wire: you switch it over the camera's API. **Live stream accessed** is on while something watches the camera's video: if something does, its alarm is raised at once. **Camera tampering** happens when the view is blocked, covered or turned.
+A **virtual input** is an input with no wire: you switch it over the device's API. **Live stream accessed** is on while something watches the camera's video: if something does, its alarm is raised at once. **Camera tampering** happens when the view is blocked, covered or turned.
 
 ## Watch it like a SCADA system
 
@@ -144,7 +144,7 @@ Watching for alarm events; Ctrl+C stops.
 13:58:01 UTC  Camera tampering  severity 800  inactive, acknowledged  'The alarm was acknowledged'  (off the list)
 ```
 
-Each line is one event of an alarm. The virtual input's alarm went active, then inactive, and stayed on the list, not acknowledged, until `plant.sh opcua ack`. Tampering has no state, so its alarm was raised and ended in the same second, and waited on the list. The times are UTC, from the camera's clock. The app logs the same:
+Each line is one event of an alarm. The virtual input's alarm went active, then inactive, and stayed on the list, not acknowledged, until `plant.sh opcua ack`. Tampering has no state, so its alarm was raised and ended in the same second, and waited on the list. The times are UTC, from the device's clock. The app logs the same:
 
 ```text
 ind_uaalarms[1263348]: Virtual input 1 (port 1) is on
@@ -154,7 +154,7 @@ ind_uaalarms[1263348]: Camera tampering (channel 1) happened: alarm
 ind_uaalarms[1263348]: Camera tampering: acknowledged
 ```
 
-`plant.sh opcua ack` acknowledges an alarm's latest event, with the comment "Acknowledged from plant.sh". A second `ack` of the same alarm is refused: it's off the list. Tampering needs the camera's tampering detection, as in lesson 6.
+`plant.sh opcua ack` acknowledges an alarm's latest event, with the comment "Acknowledged from plant.sh". A second `ack` of the same alarm is refused: it's off the list. Tampering needs the device's tampering detection, as in lesson 6.
 
 A real SCADA system does the same: it subscribes to the server's events, asks for the list with ConditionRefresh (a call that sends the current alarms again) when it connects, and calls Acknowledge when the operator clicks.
 
@@ -164,7 +164,7 @@ Open the app's settings page: in the camera's web page, go to **Apps**, and clic
 
 ![The settings page. Under Choose an event: the event Device / Input ports / Virtual input, its port number 2, the name Virtual input 2, the severity High (800), a note that the event has a state, and an Add button. Under The chosen events: a table of Virtual input 1, Medium (500), Live stream accessed, Low (200), and Camera tampering, High (800), with what kind each is and Up, Down and Remove buttons, and a Save button. Below, the app's latest log lines.](images/page.webp)
 
-It is lesson 6's page, with a severity for each event. The list is the camera's own events. Saving restarts the OPC UA server with the new alarms, so clients reconnect, as a SCADA system does by itself.
+It is lesson 6's page, with a severity for each event. The list is the device's own events. Saving restarts the OPC UA server with the new alarms, so clients reconnect, as a SCADA system does by itself.
 
 ## How the code works
 
@@ -224,7 +224,7 @@ Every event of an alarm has a new EventId. An Acknowledge with an old one fails 
 
 ### 5. One thread
 
-As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` every 50 ms, and the camera's events arrive on the same loop. So `on_event()` changes the alarms directly, with no locks. The one exception is lesson 6's `unsubscribe()`: on some AXIS OS versions it ends an old subscription in a short thread (see lesson 6), which doesn't touch the alarms.
+As in lesson 3, the server runs on the main loop, `UA_Server_run_iterate()` every 50 ms, and the device's events arrive on the same loop. So `on_event()` changes the alarms directly, with no locks. The one exception is lesson 6's `unsubscribe()`: on some AXIS OS versions it ends an old subscription in a short thread (see lesson 6), which doesn't touch the alarms.
 
 ### Why the build is bigger
 
@@ -233,9 +233,9 @@ The alarm types, such as OffNormalAlarmType, are part of OPC UA's standard addre
 ## Try it yourself
 
 1. **Confirm.** Some plants want a second step after Acknowledge: **Confirm**, when the cause has been fixed. Look up `ConfirmedState` in open62541's `UA_ENABLE_SUBSCRIPTIONS_ALARMS_CONDITIONS` examples, and keep the alarm on the list until it is confirmed.
-2. **Severity from the camera.** Make tampering at night more serious than in the day: raise its severity to 900 while the camera is in night mode (the event **Day night vision**).
+2. **Severity from the device.** Make tampering at night more serious than in the day: raise its severity to 900 while the camera is in night mode (the event **Day night vision**).
 3. **A comment.** `plant.sh opcua ack` sends the comment "Acknowledged from plant.sh". Log the comment the operator wrote: it's the alarm's `Comment` field after the acknowledgement.
-4. **Shelving.** Look up `ShelvedStateMachine` in the OPC UA specification: how an operator silences an alarm for an hour while someone works on the camera. Which parts would the app need?
+4. **Shelving.** Look up `ShelvedStateMachine` in the OPC UA specification: how an operator silences an alarm for an hour while someone works on the device. Which parts would the app need?
 
 ## Build it with AI
 
@@ -305,8 +305,8 @@ Axis's own example code for the parts, to compare with:
 
 - [`opc-ua-vmd-events-acap`](https://github.com/AxisCommunications/opc-ua-vmd-events-acap): the alarm states of Axis's analytics apps as OPC UA values, which a client reads or watches.
 - [`opc-ua-plugin-server`](https://github.com/AxisCommunications/opc-ua-plugin-server): an OPC UA server with plugins; its `ioports` plugin sends a plain OPC UA event for each change of an I/O port, with a time, severity and message. This lesson goes one step further: alarms that stay on a list until acknowledged.
-- [`axevent`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent): subscribing to the camera's events.
+- [`axevent`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent): subscribing to the device's events.
 
 ## Next
 
-This is the last lesson of the track so far. The camera now speaks both of a plant's languages: Modbus to a PLC, and OPC UA to a SCADA system, with values, readings from its picture, and alarms.
+This is the last lesson of the track so far. Your Axis device now speaks both of a plant's languages: Modbus to a PLC, and OPC UA to a SCADA system, with values, readings from its picture, and alarms.
