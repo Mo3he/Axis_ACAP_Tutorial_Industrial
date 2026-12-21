@@ -172,6 +172,32 @@ for spec in "${CAMS[@]}"; do
 			check 'shows the offline text' log_has ind_overlay 'Overlay text #D1 set (PLC offline): PLC offline'
 			set_param ind_overlay PlcAddress ''
 			;;
+		ind_uaclient)
+			# The overlay call is checked through the app's log, as for ind_overlay;
+			# the plant's tank is rising or falling, so "Value high" is not checked here.
+			host=$(host_ip)
+			"$(dirname "$0")/plant.sh" opcua-plc >/dev/null 2>&1 &
+			server=$!
+			sleep 8
+			mark_log ind_uaclient
+			set_param ind_uaclient Endpoint "opc.tcp://$host:4840"
+			check 'connects to the server' log_has ind_uaclient "Connected to the OPC UA server at opc.tcp://$host:4840" 30
+			check 'gets a Good value' log_has ind_uaclient 'Level (ns=2;s=Tank/Level) = [0-9]*, Good'
+			check 'sets the overlay text (settext)' log_has ind_uaclient 'Overlay text #D1 set (values): Level [0-9]*  Temp [0-9.]*  Count [0-9]*'
+			mark_log ind_uaclient
+			set_param ind_uaclient Nodes 'Level=ns=2;s=Tank/Level|Pressure=ns=2;s=Tank/Pressure|Ghost=ns=2;s=Tank/Missing'
+			check 'shows a Bad node as --' log_has ind_uaclient 'Pressure (ns=2;s=Tank/Pressure) has status BadSensorFailure'
+			check 'reports a missing node' log_has ind_uaclient 'Ghost (ns=2;s=Tank/Missing): BadNodeIdUnknown'
+			check 'leaves the Bad value out of the text' log_has ind_uaclient 'Overlay text #D1 set (values): Level [0-9]*  Pressure --  Ghost --'
+			mark_log ind_uaclient
+			kill "$server"
+			wait "$server" 2>/dev/null
+			check 'notices the server is gone' log_has ind_uaclient "Lost the OPC UA server\|Can't reach the OPC UA server" 60
+			check 'shows the offline text' log_has ind_uaclient 'Overlay text #D1 set (OPC UA offline): OPC UA offline'
+			set_param ind_uaclient Nodes 'Level=ns=2;s=Tank/Level|Temp=ns=2;s=Tank/Temperature|Count=ns=2;s=Counter'
+			set_param ind_uaclient Endpoint ''
+			check 'declares its event' event_declared ind_uaclient
+			;;
 		ind_opcua)
 			plant="$(dirname "$0")/plant.sh"
 			check 'listens on its port' log_has ind_opcua 'OPC UA server at opc.tcp://<camera>:4840'

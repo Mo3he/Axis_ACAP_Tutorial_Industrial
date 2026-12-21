@@ -303,4 +303,4 @@ The same as in [lesson 2](../02-modbus-client/README.md#if-something-goes-wrong)
 
 ## Next
 
-The camera reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: this is the last lesson of the track so far.
+The camera reads a PLC over Modbus and shows it on the video. A PLC may speak OPC UA instead: in [lesson 9](../09-opcua-client/README.md) the camera is the OPC UA client.
