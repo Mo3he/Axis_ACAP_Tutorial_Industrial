@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ind_uaclient",
+      "friendlyName": "Industrial 9 OPC UA client",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "paramConfig": [
+        { "name": "Endpoint", "default": "", "type": "string" },
+        {
+          "name": "Nodes",
+          "default": "Level=ns=2;s=Tank/Level|Temp=ns=2;s=Tank/Temperature|Count=ns=2;s=Counter",
+          "type": "string"
+        },
+        { "name": "PublishMs", "default": "500", "type": "int:min=100;max=60000" },
+        { "name": "HighAbove", "default": "80", "type": "int:min=0;max=65535" },
+        { "name": "OfflineText", "default": "OPC UA offline", "type": "string" },
+        { "name": "TextIndex", "default": "1", "type": "int:min=1;max=16" },
+        { "name": "Channel", "default": "1", "type": "int:min=1;max=16" }
+      ]
+    }
+  },
+  "resources": {
+    "dbus": {
+      "requiredMethods": ["com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"]
+    }
+  }
+}

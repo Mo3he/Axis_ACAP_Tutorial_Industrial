@@ -28,7 +28,7 @@ Every lesson in this track is also published as a **signed, ready-to-install pac
 
 ## Modbus or OPC UA?
 
-| | Modbus TCP (lessons 1, 2, 6) | OPC UA (lessons 3 to 5, 7) |
+| | Modbus TCP (lessons 1, 2, 6, 8) | OPC UA (lessons 3 to 5, 7, 9) |
 | --- | --- | --- |
 | What's on the wire | Numbers at addresses; meaning comes from a register map | Named, typed values with units and timestamps, browsable |
 | Found in | Almost every PLC, meter and drive, old and new | Newer PLCs, SCADA, MES and Industry 4.0 systems |

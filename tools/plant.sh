@@ -13,6 +13,7 @@
 #   plant.sh opcua write NAME VALUE [PORT]  write a variable, such as TooHotAbove
 #   plant.sh opcua alarms [PORT] [--once]  lesson 7: the alarm list, then each alarm event
 #   plant.sh opcua ack NAME [PORT]  lesson 7: acknowledge an alarm
+#   plant.sh opcua-plc            a simulated OPC UA server on port 4840, for lesson 9
 #
 # The first run builds the image (a minute); later runs start at once.
 
@@ -33,7 +34,7 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 [ $# -ge 1 ] || {
-	sed -n '7,17p' "$self" | sed 's/^# \{0,1\}//'
+	sed -n '7,18p' "$self" | sed 's/^# \{0,1\}//'
 	exit 1
 }
 
@@ -63,6 +64,10 @@ opcua)
 plc)
 	# The camera connects to this computer, so the PLC's port is published.
 	exec "$RUNTIME" run --rm --init -i $tty -p 5020:5020 "$image" plc.py
+	;;
+opcua-plc)
+	# The camera connects to this computer, so the server's port is published.
+	exec "$RUNTIME" run --rm --init -i $tty -p 4840:4840 "$image" opcua_plc.py
 	;;
 *)
 	echo "Unknown command: $command" >&2

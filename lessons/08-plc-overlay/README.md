@@ -310,4 +310,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-An Axis device reads a PLC over Modbus and shows it on the video. The PLC may speak other protocols: this is the last lesson of the track so far.
+An Axis device reads a PLC over Modbus and shows it on the video. A PLC may speak OPC UA instead: in [lesson 9](../09-opcua-client/README.md) the camera is the OPC UA client.
