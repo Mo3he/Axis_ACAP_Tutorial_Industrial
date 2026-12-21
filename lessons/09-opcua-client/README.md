@@ -206,8 +206,8 @@ On our camera, the app logged this:
 If Value high is on when the server goes away, the app turns it off: there is no good value any more. With `HighAbove` set to 0, our camera logged this when we stopped the server:
 
 ```text
-2026-12-21T07:59:15.814+01:00 [ INFO    ] ind_uaclient[606823]: Value high is now OFF (no good value)
-2026-12-21T07:59:15.815+01:00 [ INFO    ] ind_uaclient[606823]: Overlay text #D1 set (OPC UA offline): OPC UA offline
+2026-12-21T08:05:53.458+01:00 [ INFO    ] ind_uaclient[614193]: Value high is now OFF (no good value)
+2026-12-21T08:05:53.473+01:00 [ INFO    ] ind_uaclient[614193]: Overlay text #D1 set (OPC UA offline): OPC UA offline
 ```
 
 ## How the code works
@@ -383,7 +383,7 @@ The camera has no text overlay that contains `#D1` (or `#D<TextIndex>`). See [le
 Axis's own example code for the parts, to compare with:
 
 - The VAPIX [Overlay API](https://developer.axis.com/vapix/network-video/overlay-api/): the dynamic text call.
-- open62541's [client examples](https://github.com/open62541/open62541/tree/v1.5.10/examples): `client_connect.c` and `tutorial_client_firststeps.c` show a connection and a read, and `client_subscription_loop.c` a subscription like this one.
+- open62541's [client examples](https://github.com/open62541/open62541/tree/v1.5.11/examples): `client_connect.c` and `tutorial_client_firststeps.c` show a connection and a read, and `client_subscription_loop.c` a subscription like this one.
 
 ## Next
 

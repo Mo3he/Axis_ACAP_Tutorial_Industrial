@@ -271,8 +271,8 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 <li>A change of a setting makes the app connect again with the new settings at once. It doesn&#39;t restart. In the log, the new limit of 50 switched Value high on straight away.</li>
 </ul>
 <p>If Value high is on when the server goes away, the app turns it off: there is no good value any more. With <code>HighAbove</code> set to 0, our camera logged this when we stopped the server:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-21T07:59:15.814+01:00 [ INFO    ] ind_uaclient[606823]: Value high is now OFF (no good value)
-2026-12-21T07:59:15.815+01:00 [ INFO    ] ind_uaclient[606823]: Overlay text #D1 set (OPC UA offline): OPC UA offline</code></pre></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-21T08:05:53.458+01:00 [ INFO    ] ind_uaclient[614193]: Value high is now OFF (no good value)
+2026-12-21T08:05:53.473+01:00 [ INFO    ] ind_uaclient[614193]: Overlay text #D1 set (OPC UA offline): OPC UA offline</code></pre></div>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/09-opcua-client/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, with the <code>Nodes</code> setting and the text formatting in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/09-opcua-client/app/nodes.h" target="_blank" rel="noopener"><code>app/nodes.h</code></a>. It has no OPC UA code of its own for the protocol: it uses the open62541 library, which you built into lesson 3&#39;s server. The overlay call and the event are lesson 8&#39;s and lesson 2&#39;s. A host test of <code>nodes.h</code> is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/09-opcua-client/test/nodes_test.cpp" target="_blank" rel="noopener"><code>test/</code></a>.</p>
 <h3 id="1-the-library"><a class="anchor" href="#1-the-library" aria-hidden="true">#</a>1. The library</h3>
@@ -372,7 +372,7 @@ if (session.lost || channel != UA_SECURECHANNELSTATE_OPEN || session_state != UA
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>
 <li>The VAPIX <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">Overlay API</a>: the dynamic text call.</li>
-<li>open62541&#39;s <a href="https://github.com/open62541/open62541/tree/v1.5.10/examples" target="_blank" rel="noopener">client examples</a>: <code>client_connect.c</code> and <code>tutorial_client_firststeps.c</code> show a connection and a read, and <code>client_subscription_loop.c</code> a subscription like this one.</li>
+<li>open62541&#39;s <a href="https://github.com/open62541/open62541/tree/v1.5.11/examples" target="_blank" rel="noopener">client examples</a>: <code>client_connect.c</code> and <code>tutorial_client_firststeps.c</code> show a connection and a read, and <code>client_subscription_loop.c</code> a subscription like this one.</li>
 </ul>
 <h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>The camera reads a PLC over Modbus and over OPC UA, and shows the values on the video. Rockwell PLCs speak neither: in <a href="../10-enip-tags/">lesson 10</a> your Axis device reads a ControlLogix PLC&#39;s tags by name, over EtherNet/IP.</p>
