@@ -387,4 +387,4 @@ Axis's own example code for the parts, to compare with:
 
 ## Next
 
-The camera reads a PLC over Modbus and over OPC UA, and shows the values on the video. Rockwell PLCs speak neither: in [lesson 10](../10-enip-tags/README.md) the camera reads a ControlLogix PLC's tags by name, over EtherNet/IP.
+The camera reads a PLC over Modbus and over OPC UA, and shows the values on the video. Rockwell PLCs speak neither: in [lesson 10](../10-enip-tags/README.md) your Axis device reads a ControlLogix PLC's tags by name, over EtherNet/IP.
