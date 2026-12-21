@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "ind_enip",
+      "friendlyName": "Industrial 10 EtherNet-IP tags",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.0",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "paramConfig": [
+        { "name": "PlcAddress", "default": "", "type": "string" },
+        { "name": "PlcPort", "default": "44818", "type": "int:min=1;max=65535" },
+        { "name": "Path", "default": "1,0", "type": "string" },
+        { "name": "Tags", "default": "Tank_Level:DINT;Temp:REAL;Pump:BOOL;Counter:DINT", "type": "string" },
+        { "name": "PollSeconds", "default": "1", "type": "int:min=1;max=60" }
+      ]
+    }
+  }
+}

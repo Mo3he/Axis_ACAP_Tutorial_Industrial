@@ -18,7 +18,7 @@ Seven apps that connect the camera to factory and building systems:
 
 Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. Lessons 4 and 5 reuse the [OpenCV track](https://axis.mohome.net/Axis_ACAP_Tutorial_OpenCV/), and look at the track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) if you have no machine in view.
 
-You don't need a PLC. `tools/plant.sh` runs the plant side, a Modbus client, a simulated PLC and an OPC UA client, in a container with the Docker or Podman you already have.
+You don't need a PLC. `tools/plant.sh` runs the plant side, a Modbus client, simulated PLCs (Modbus, OPC UA and EtherNet/IP) and an OPC UA client, in a container with the Docker or Podman you already have.
 
 Any Axis device with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use `https://` and `-k` in the `curl` commands, as [Foundations lesson 0](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) explains.
 

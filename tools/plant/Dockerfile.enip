@@ -1,0 +1,24 @@
+# The simulated ControlLogix of Industrial lesson 10: libplctag's ab_server
+# emulator, built from the same pinned source as the lesson's app, and tag_rw2,
+# the tool the script uses to change the tags' values. tools/plant.sh enip
+# builds and runs it with Docker or Podman.
+FROM docker.io/library/python:3.12-slim AS build
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends build-essential cmake curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+ARG LIBPLCTAG_VERSION=2.7.3
+ARG LIBPLCTAG_SHA256=e7d4b6571c1e71ab64daecb933a053feb3f898a5397b80e72363b9dc90e7aae4
+WORKDIR /build
+RUN curl -fsSL -o libplctag.tar.gz "https://github.com/libplctag/libplctag/archive/refs/tags/v$LIBPLCTAG_VERSION.tar.gz" && \
+    echo "$LIBPLCTAG_SHA256  libplctag.tar.gz" | sha256sum -c - && \
+    tar -xzf libplctag.tar.gz
+RUN cmake -S "libplctag-$LIBPLCTAG_VERSION" -B out -D CMAKE_BUILD_TYPE=MinSizeRel \
+        -D BUILD_EXAMPLES=OFF -D BUILD_TESTS=OFF -D USE_MEM_SANITIZERS=OFF -D USE_SERVER_MEM_SANITIZERS=OFF && \
+    cmake --build out --target ab_server tag_rw2 -j "$(nproc)" && \
+    find out -type f \( -name ab_server -o -name tag_rw2 \) -exec cp {} /usr/local/bin/ \;
+
+FROM docker.io/library/python:3.12-slim
+COPY --from=build /usr/local/bin/ab_server /usr/local/bin/tag_rw2 /usr/local/bin/
+WORKDIR /plant
+COPY enip.py ./
+ENTRYPOINT ["python", "-u"]

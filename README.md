@@ -30,6 +30,7 @@ This is the Industrial track of the [ACAP tutorials](https://github.com/Mo3he/Ax
 | [7. Camera alarms over OPC UA](lessons/07-opcua-alarms/README.md) | Serve camera events as OPC UA alarms, with a time, a severity and a message, that stay on a SCADA system's alarm list until an operator acknowledges them |
 | [8. PLC values on the video](lessons/08-plc-overlay/README.md) | Read several PLC values in one Modbus request and show them as one line of text on the video with the camera's dynamic text, once a second. The overlay call is documented by Axis but not yet device-tested |
 | [9. An OPC UA client](lessons/09-opcua-client/README.md) | Connect to an OPC UA server, subscribe to named nodes, show their values on the video, and never show a node with a Bad status as a number |
+| [10. EtherNet/IP tags](lessons/10-enip-tags/README.md) | Read named tags (DINT, REAL, BOOL) from a ControlLogix PLC over EtherNet/IP with the libplctag library, and log the values when they change. Tested against libplctag's simulated ControlLogix, not a real PLC |
 
 The vision lessons need something to look at. The track's [control panel](https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/panel/) is a machine's panel on a phone, a tablet or a second screen, with a stack light, a pressure gauge and a display, and an Auto mode that runs a machine by itself.
 
@@ -88,7 +89,7 @@ Axis_ACAP_Tutorial_Industrial/
 ├── tools/
 │   ├── cam.sh            install, start, stop, logs and settings over VAPIX
 │   ├── devtest.sh        installs every lesson on real cameras and checks it works
-│   ├── plant.sh          the plant side, in a container: a Modbus client, a simulated PLC and an OPC UA client
+│   ├── plant.sh          the plant side, in a container: a Modbus client, simulated PLCs and an OPC UA client
 │   ├── plant/            its Dockerfile and Python scripts
 │   └── build-site.mjs    builds the website in docs/ from the lesson READMEs
 ├── site/                 website config, start page and styles
