@@ -1,6 +1,6 @@
 ---
 title: EtherNet/IP tags
-summary: The camera reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.
+summary: Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.
 time: 60 to 90 minutes
 needs: Lesson 2
 code: yes
@@ -39,7 +39,7 @@ You don't need a PLC: `tools/plant.sh enip` runs libplctag's own test program, `
 | `Counter` | DINT | Goes up once a second |
 
 > [!IMPORTANT]
-> This lesson was run only against that simulated PLC, not against a real ControlLogix. A real PLC has its own tag names, its own security settings and its own limits on how many connections it accepts. Test on a spare PLC or with the plant's owners before you point the camera at a real one.
+> This lesson was run only against that simulated PLC, not against a real ControlLogix. A real PLC has its own tag names, its own security settings and its own limits on how many connections it accepts. Test on a spare PLC or with the plant's owners before you point the device at a real one.
 
 ![1, the settings PlcAddress, PlcPort, Path and Tags go to the main loop, which hands them to the polling thread. 2, every PollSeconds the polling thread asks the simulated ControlLogix from plant.sh enip, or a real PLC, for each tag by name with libplctag, over EtherNet/IP on port 44818, and gets the value and its type back. 3, the thread writes the values to the system log whenever one has changed.](images/how-it-works.webp)
 
@@ -58,7 +58,7 @@ Tank_Level  51   Temp 25.0   Pump off   Counter 0
 Tank_Level  52   Temp 25.2   Pump off   Counter 1
 ```
 
-It listens on port **44818** of your computer, and the camera reaches it there. Find your computer's address as in [lesson 2](../02-modbus-client/README.md#your-computers-address). The examples use `192.168.2.14`; use yours.
+It listens on port **44818** of your computer, and the device reaches it there. Find your computer's address as in [lesson 2](../02-modbus-client/README.md#your-computers-address). The examples use `192.168.2.14`; use yours.
 
 ## 2. Build, install and run
 
@@ -187,7 +187,7 @@ The app is [`app/main.cpp`](app/main.cpp), built on the same plan as lesson 2: a
 
 ### 1. Building libplctag
 
-The camera's SDK has no EtherNet/IP library, so the [`Dockerfile`](Dockerfile) builds libplctag from source: a fixed version, checked against its SHA-256 checksum, so you always get the code that was tested. The result is a static library, `libplctag_static.a`, which the linker copies into the app. Nothing extra is installed on the camera.
+The ACAP SDK has no EtherNet/IP library, so the [`Dockerfile`](Dockerfile) builds libplctag from source: a fixed version, checked against its SHA-256 checksum, so you always get the code that was tested. The result is a static library, `libplctag_static.a`, which the linker copies into the app. Nothing extra is installed on the device.
 
 ```dockerfile
 ARG LIBPLCTAG_VERSION=2.7.3
@@ -197,7 +197,7 @@ RUN curl -fsSL -o libplctag.tar.gz "https://github.com/libplctag/libplctag/archi
     tar -xzf libplctag.tar.gz
 ```
 
-libplctag can be used under either of two licenses. This package uses the Mozilla Public License 2.0, and the `Dockerfile` adds its text to the package's `LICENSE` file, after the app's own, because the camera shows only that file. The `Makefile` links the library with `-lplctag_static`.
+libplctag can be used under either of two licenses. This package uses the Mozilla Public License 2.0, and the `Dockerfile` adds its text to the package's `LICENSE` file, after the app's own, because the device shows only that file. The `Makefile` links the library with `-lplctag_static`.
 
 ### 2. A tag is a text with attributes
 
@@ -249,7 +249,7 @@ As in lesson 2, `poll_plc()` runs on a thread of its own, and `SharedConfig` han
 4. **Show it on the video.** Lesson 8 puts PLC values on the video as text. Replace its Modbus reading with this lesson's tag reading.
 
 > [!WARNING]
-> This app only reads tags. A camera that *writes* tags in a real PLC can start pumps, motors and valves. Do that only on equipment you are allowed to control, as in the warning in lesson 2.
+> This app only reads tags. A device that *writes* tags in a real PLC can start pumps, motors and valves. Do that only on equipment you are allowed to control, as in the warning in lesson 2.
 
 ## Build it with AI
 
@@ -285,7 +285,7 @@ The build fails with this error:
 <details>
 <summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary>
 
-Nothing answers at that address and port, or something drops the connection. Check that `plant.sh enip` runs, that `PlcAddress` is your computer's address on the network, not `localhost` (on the camera, that means the camera itself), and that your firewall allows incoming connections on port 44818.
+Nothing answers at that address and port, or something drops the connection. Check that `plant.sh enip` runs, that `PlcAddress` is your computer's address on the network, not `localhost` or `127.0.0.1` (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.
 
 </details>
 
@@ -319,4 +319,4 @@ The `Dockerfile` builds libplctag with the SDK's compiler, which warns about one
 
 ## Next
 
-The camera now reads a PLC in three ways: registers by number over Modbus, nodes over OPC UA, and tags by name over EtherNet/IP. This is the last lesson of the track so far. To show tag values on the video, take the app from [lesson 8](../08-plc-overlay/README.md) and replace its Modbus reading with this lesson's tag reading (exercise 4 in *Try it yourself*).
+Your Axis device now reads a PLC in three ways: registers by number over Modbus, nodes over OPC UA, and tags by name over EtherNet/IP. This is the last lesson of the track so far. To show tag values on the video, take the app from [lesson 8](../08-plc-overlay/README.md) and replace its Modbus reading with this lesson's tag reading (exercise 4 in *Try it yourself*).

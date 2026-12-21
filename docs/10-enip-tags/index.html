@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EtherNet/IP tags | Industrial</title>
-  <meta name="description" content="The camera reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.">
+  <meta name="description" content="Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.">
   <link rel="canonical" href="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/">
   <meta property="og:title" content="EtherNet/IP tags | Industrial">
-  <meta property="og:description" content="The camera reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.">
+  <meta property="og:description" content="Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.">
   <meta property="og:image" content="https://axis.mohome.net/Axis_ACAP_Tutorial_Industrial/10-enip-tags/images/og-image.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
@@ -36,7 +36,7 @@
   <header class="lesson-hero">
     <div class="kicker"><span class="k">Industrial &middot; Lesson 10</span></div>
     <h1>EtherNet/IP tags</h1>
-    <p>The camera reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.</p>
+    <p>Your Axis device reads named tags, such as Tank_Level and Temp, from a ControlLogix PLC over EtherNet/IP, with the libplctag library, and logs the values when they change.</p>
     <div class="facts"><span>&#9201; 60 to 90 minutes</span><span>Needs: Lesson 2</span><a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/tree/main/lessons/10-enip-tags" target="_blank" rel="noopener">Code on GitHub</a></div>
   </header>
   </div></div>
@@ -114,7 +114,7 @@
 <td>Goes up once a second</td>
 </tr>
 </tbody></table>
-<div class="callout important"><strong>Important</strong><p>This lesson was run only against that simulated PLC, not against a real ControlLogix. A real PLC has its own tag names, its own security settings and its own limits on how many connections it accepts. Test on a spare PLC or with the plant&#39;s owners before you point the camera at a real one.</p>
+<div class="callout important"><strong>Important</strong><p>This lesson was run only against that simulated PLC, not against a real ControlLogix. A real PLC has its own tag names, its own security settings and its own limits on how many connections it accepts. Test on a spare PLC or with the plant&#39;s owners before you point the device at a real one.</p>
 </div>
 <figure class="diagram"><svg class="diagram-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" role="img" aria-label="1, the settings PlcAddress, PlcPort, Path and Tags go to the main loop, which hands them to the polling thread. 2, every PollSeconds the polling thread asks the simulated ControlLogix from plant.sh enip, or a real PLC, for each tag by name with libplctag, over EtherNet/IP on port 44818, and gets the value and its type back. 3, the thread writes the values to the system log whenever one has changed.">
   
@@ -164,7 +164,7 @@ tools/plant.sh enip</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>A simulated ControlLogix on port 44818, path 1,0: Tank_Level (DINT), Temp (REAL), Pump (BOOL), Counter (DINT). Ctrl+C stops.
 Tank_Level  51   Temp 25.0   Pump off   Counter 0
 Tank_Level  52   Temp 25.2   Pump off   Counter 1</code></pre></div>
-<p>It listens on port <strong>44818</strong> of your computer, and the camera reaches it there. Find your computer&#39;s address as in <a href="../02-modbus-client/#your-computers-address">lesson 2</a>. The examples use <code>192.168.2.14</code>; use yours.</p>
+<p>It listens on port <strong>44818</strong> of your computer, and the device reaches it there. Find your computer&#39;s address as in <a href="../02-modbus-client/#your-computers-address">lesson 2</a>. The examples use <code>192.168.2.14</code>; use yours.</p>
 <h2 id="2-build-install-and-run"><a class="anchor" href="#2-build-install-and-run" aria-hidden="true">#</a>2. Build, install and run</h2>
 <p>In a second terminal, load your camera settings, build the lesson, and tell the app where the PLC is:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -233,13 +233,13 @@ ind_enip[322770]: Tank_Level 54, Pump off</code></pre></div>
 </div></div><h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, built on the same plan as lesson 2: a polling thread that may wait on the network, and settings that arrive on the main loop. This lesson keeps the parts that are the same short, and shows what is new.</p>
 <h3 id="1-building-libplctag"><a class="anchor" href="#1-building-libplctag" aria-hidden="true">#</a>1. Building libplctag</h3>
-<p>The camera&#39;s SDK has no EtherNet/IP library, so the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> builds libplctag from source: a fixed version, checked against its SHA-256 checksum, so you always get the code that was tested. The result is a static library, <code>libplctag_static.a</code>, which the linker copies into the app. Nothing extra is installed on the camera.</p>
+<p>The ACAP SDK has no EtherNet/IP library, so the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> builds libplctag from source: a fixed version, checked against its SHA-256 checksum, so you always get the code that was tested. The result is a static library, <code>libplctag_static.a</code>, which the linker copies into the app. Nothing extra is installed on the device.</p>
 <div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ARG LIBPLCTAG_VERSION=2.7.3
 ARG LIBPLCTAG_SHA256=e7d4b6571c1e71ab64daecb933a053feb3f898a5397b80e72363b9dc90e7aae4
 RUN curl -fsSL -o libplctag.tar.gz &quot;https://github.com/libplctag/libplctag/archive/refs/tags/v$LIBPLCTAG_VERSION.tar.gz&quot; &amp;&amp; \
     echo &quot;$LIBPLCTAG_SHA256  libplctag.tar.gz&quot; | sha256sum -c - &amp;&amp; \
     tar -xzf libplctag.tar.gz</code></pre></div>
-<p>libplctag can be used under either of two licenses. This package uses the Mozilla Public License 2.0, and the <code>Dockerfile</code> adds its text to the package&#39;s <code>LICENSE</code> file, after the app&#39;s own, because the camera shows only that file. The <code>Makefile</code> links the library with <code>-lplctag_static</code>.</p>
+<p>libplctag can be used under either of two licenses. This package uses the Mozilla Public License 2.0, and the <code>Dockerfile</code> adds its text to the package&#39;s <code>LICENSE</code> file, after the app&#39;s own, because the device shows only that file. The <code>Makefile</code> links the library with <code>-lplctag_static</code>.</p>
 <h3 id="2-a-tag-is-a-text-with-attributes"><a class="anchor" href="#2-a-tag-is-a-text-with-attributes" aria-hidden="true">#</a>2. A tag is a text with attributes</h3>
 <p>In libplctag, you describe a tag with one string of <code>name=value</code> pairs, separated by <code>&amp;</code>, and ask the library to create it:</p>
 <div class="code"><span class="lang">cpp</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>std::string attributes = &quot;protocol=ab-eip&amp;plc=controllogix&amp;gateway=&quot; + config.address + &quot;:&quot; +
@@ -269,7 +269,7 @@ plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off</code></pre></div>
 <li><strong>Deadband.</strong> <code>Temp</code> changes a little all the time. Add a setting <code>Deadband</code>, and log a REAL tag again only when it moves by more than that from the value last logged.</li>
 <li><strong>Show it on the video.</strong> Lesson 8 puts PLC values on the video as text. Replace its Modbus reading with this lesson&#39;s tag reading.</li>
 </ol>
-<div class="callout warning"><strong>Warning</strong><p>This app only reads tags. A camera that <em>writes</em> tags in a real PLC can start pumps, motors and valves. Do that only on equipment you are allowed to control, as in the warning in lesson 2.</p>
+<div class="callout warning"><strong>Warning</strong><p>This app only reads tags. A device that <em>writes</em> tags in a real PLC can start pumps, motors and valves. Do that only on equipment you are allowed to control, as in the warning in lesson 2.</p>
 </div>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
@@ -288,7 +288,7 @@ plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off</code></pre></div>
 &lt;paste the lines&gt;</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary><p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> (on the camera, that means the camera itself), and that your firewall allows incoming connections on port 44818.</p>
+<summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary><p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code> (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.</p>
 </details><details>
 <summary><code>Can't open tag ...: PLCTAG_ERR_BAD_PARAM</code> or <code>PLCTAG_ERR_NOT_FOUND</code></summary><p>The PLC has no tag with that name. Check the name in the PLC&#39;s programming software, letter for letter. A tag that belongs to one program, not to the whole PLC, has a longer name, such as <code>Program:MainProgram.Tank_Level</code>. The app accepts that form, and splits the entry at the last colon: <code>Program:MainProgram.Tank_Level:DINT</code>. We haven&#39;t tried program tags, because the simulated PLC has only global ones.</p>
 </details><details>
@@ -298,7 +298,7 @@ plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off</code></pre></div>
 </details><details>
 <summary>The build stops with an error from libplctag's own code</summary><p>The <code>Dockerfile</code> builds libplctag with the SDK&#39;s compiler, which warns about one line in its <code>debug.c</code>. The build turns that one warning back into a warning (<code>-Wno-error=format-security</code>). If a newer SDK stops the build for another warning, check that line in the <code>Dockerfile</code> first.</p>
 </details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
-<p>The camera now reads a PLC in three ways: registers by number over Modbus, nodes over OPC UA, and tags by name over EtherNet/IP. This is the last lesson of the track so far. To show tag values on the video, take the app from <a href="../08-plc-overlay/">lesson 8</a> and replace its Modbus reading with this lesson&#39;s tag reading (exercise 4 in <em>Try it yourself</em>).</p>
+<p>Your Axis device now reads a PLC in three ways: registers by number over Modbus, nodes over OPC UA, and tags by name over EtherNet/IP. This is the last lesson of the track so far. To show tag values on the video, take the app from <a href="../08-plc-overlay/">lesson 8</a> and replace its Modbus reading with this lesson&#39;s tag reading (exercise 4 in <em>Try it yourself</em>).</p>
 
       <nav class="pager" aria-label="Lesson navigation">
         <a class="prev" href="../08-plc-overlay/"><small>Previous</small>PLC values on the video</a>
