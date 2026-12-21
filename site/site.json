@@ -8,7 +8,7 @@
   "shortTitle": "Industrial",
   "kicker": "Learn ACAP · Industrial track",
   "heroTitle": "The camera in the <span>plant</span>",
-  "description": "Make the camera talk to PLCs and SCADA systems: serve its readings over Modbus TCP and OPC UA, read a PLC, and send what the camera sees and its alarms to the plant. No PLC needed: a simulated one runs in a container.",
+  "description": "Make the camera talk to PLCs and SCADA systems: serve its readings over Modbus TCP and OPC UA, read a PLC over Modbus TCP, OPC UA or EtherNet/IP, show its values on the video, and send what the camera sees and its alarms to the plant. No PLC needed: a simulated one runs in a container.",
   "startButton": "Start lesson 1: a Modbus server",
   "lessonsHeading": "Lessons"
 }
