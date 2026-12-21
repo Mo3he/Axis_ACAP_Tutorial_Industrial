@@ -172,6 +172,26 @@ for spec in "${CAMS[@]}"; do
 			check 'shows the offline text' log_has ind_overlay 'Overlay text #D1 set (PLC offline): PLC offline'
 			set_param ind_overlay PlcAddress ''
 			;;
+		ind_enip)
+			host=$(host_ip)
+			"$(dirname "$0")/plant.sh" enip >/dev/null 2>&1 &
+			plc=$!
+			sleep 20
+			mark_log ind_enip
+			set_param ind_enip PlcAddress "$host"
+			check 'connects to the PLC' log_has ind_enip "Connected to the PLC at $host:44818" 30
+			check 'reads the tags' log_has ind_enip 'Tank_Level [0-9]*, Temp [0-9.]*, Pump o[nf]*, Counter [0-9]'
+			mark_log ind_enip
+			set_param ind_enip Tags 'Tank_Level:DINT;Nope:DINT'
+			check 'reports a tag the PLC does not have' log_has ind_enip "Can't open tag Nope"
+			check 'still reads the other tag' log_has ind_enip '^Tank_Level [0-9]*$\|ind_enip.*: Tank_Level [0-9]*$'
+			set_param ind_enip Tags 'Tank_Level:DINT;Temp:REAL;Pump:BOOL;Counter:DINT'
+			mark_log ind_enip
+			kill "$plc"
+			wait "$plc" 2>/dev/null
+			check 'notices the PLC is gone' log_has ind_enip "Lost the PLC\|Can't reach the PLC"
+			set_param ind_enip PlcAddress ''
+			;;
 		ind_opcua)
 			plant="$(dirname "$0")/plant.sh"
 			check 'listens on its port' log_has ind_opcua 'OPC UA server at opc.tcp://<camera>:4840'

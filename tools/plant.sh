@@ -13,8 +13,9 @@
 #   plant.sh opcua write NAME VALUE [PORT]  write a variable, such as TooHotAbove
 #   plant.sh opcua alarms [PORT] [--once]  lesson 7: the alarm list, then each alarm event
 #   plant.sh opcua ack NAME [PORT]  lesson 7: acknowledge an alarm
+#   plant.sh enip                 a simulated ControlLogix on port 44818, for lesson 10
 #
-# The first run builds the image (a minute); later runs start at once.
+# The first run builds the image (a minute; plant.sh enip a few minutes); later runs start at once.
 
 set -eu
 
@@ -33,9 +34,19 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 [ $# -ge 1 ] || {
-	sed -n '7,17p' "$self" | sed 's/^# \{0,1\}//'
+	sed -n '7,18p' "$self" | sed 's/^# \{0,1\}//'
 	exit 1
 }
+
+# Lesson 10's PLC is a C program built from source (libplctag's ab_server), so it
+# has its own image; the first run takes a few minutes.
+if [ "$1" = enip ]; then
+	"$RUNTIME" build -q -t acap-tutorial-plant-enip -f Dockerfile.enip . >/dev/null
+	tty=
+	[ -t 0 ] && tty=-t
+	# The camera connects to this computer, so the PLC's port is published.
+	exec "$RUNTIME" run --rm --init -i $tty -p 44818:44818 acap-tutorial-plant-enip enip.py
+fi
 
 image=acap-tutorial-plant
 # Rebuilds only when the files here changed; otherwise the cached image is used.
