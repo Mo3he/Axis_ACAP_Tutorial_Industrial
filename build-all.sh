@@ -26,11 +26,27 @@ for script in $scripts; do
 	}
 done
 
+# GitHub sometimes limits the downloads of a library's source (429): wait and build again.
+log=$(mktemp)
+trap 'rm -f "$log" "$log.failed"' EXIT
+build() {
+	for wait in ${RETRY_WAITS:-60 180 300} no; do
+		rm -f "$log.failed"
+		{ ARCH=$2 "$1" 2>&1 || touch "$log.failed"; } | tee "$log"
+		[ -e "$log.failed" ] || return 0
+		if [ "$wait" = no ] || ! grep -q 'returned error: 429' "$log"; then
+			return 1
+		fi
+		echo "GitHub limits the downloads: building $1 for $2 again in $wait s"
+		sleep "$wait"
+	done
+}
+
 rm -rf out
 mkdir -p out
 for script in $scripts; do
 	for arch in $ARCHES; do
-		ARCH=$arch "$script"
+		build "$script" "$arch"
 		cp "$(dirname "$script")"/build/*.eap out/
 	done
 done
