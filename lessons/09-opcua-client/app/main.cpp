@@ -51,6 +51,7 @@
 #define TIMEOUT_S 5
 #define RETRY_S 5
 #define NODE_RETRY_S 10
+#define CHECK_S 10  // how often to ask the server if it is still there
 #define OVERLAY_URL "http://127.0.0.12/axis-cgi/dynamicoverlay.cgi"
 #define VAPIX_ACCOUNT "ind-uaclient"
 #define OVERLAY_MAX 512  // the documented limit for one text overlay, in characters
@@ -482,6 +483,11 @@ static void monitor(UA_Client* client, UA_UInt32 subscription, Reading& reading,
     UA_MonitoredItemCreateResult_clear(&result);
 }
 
+// The server didn't answer the question whether it's still there.
+static void on_no_answer(UA_Client* client) {
+    static_cast<Session*>(UA_Client_getContext(client))->lost = true;
+}
+
 static UA_Client* new_client(App& app, Session& session) {
     UA_ClientConfig client_config;
     memset(&client_config, 0, sizeof(client_config));
@@ -490,6 +496,10 @@ static UA_Client* new_client(App& app, Session& session) {
     client_config.clientContext = &session;
     // If the server sends nothing for a while, the callback says so.
     client_config.subscriptionInactivityCallback = on_inactive;
+    // That can take ten times PublishMs. So also ask the server for its state
+    // every CHECK_S seconds, to notice a power cut or a pulled cable sooner.
+    client_config.inactivityCallback        = on_no_answer;
+    client_config.connectivityCheckInterval = CHECK_S * 1000;
     if (UA_ClientConfig_setDefault(&client_config) != UA_STATUSCODE_GOOD) {
         return nullptr;
     }
@@ -530,11 +540,18 @@ static gpointer run_client(gpointer data) {
     std::string shown;
     bool logged         = false;
     bool showing_values = false;  // the text on the video is values, not the offline text
+    Config used;                  // the settings before the ones in use
 
     while (!g_atomic_int_get(&app.stopping)) {
         unsigned changes = 0;
         Config config    = app.config.get(changes);
         if (changes != seen_changes) {  // new settings: send the text again
+            if (showing_values && (used.text_index != config.text_index || used.channel != config.channel)) {
+                logged = false;  // another place: don't leave the last numbers in the old one
+                show(app, overlay, used, config.offline_text, "OPC UA offline", shown, logged);
+                showing_values = false;
+            }
+            used = config;
             seen_changes = changes;
             shown.clear();
             logged = false;
@@ -682,6 +699,10 @@ static gpointer run_client(gpointer data) {
         tell_first(app, false);
         show(app, overlay, config, config.offline_text, "OPC UA offline", shown, logged);
         wait(app, RETRY_S, changes);
+    }
+    if (showing_values) {  // nobody updates the numbers any more: don't leave the last ones on the video
+        logged = false;
+        show(app, overlay, used, used.offline_text, "OPC UA offline", shown, logged);
     }
     return nullptr;
 }

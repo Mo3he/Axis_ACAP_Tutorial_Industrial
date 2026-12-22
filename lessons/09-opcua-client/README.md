@@ -280,13 +280,24 @@ UA_Client_getState(client, &channel, &session_state, &connect_status);
 if (session.lost || channel != UA_SECURECHANNELSTATE_OPEN || session_state != UA_SESSIONSTATE_ACTIVATED) {
 ```
 
-When the connection is gone, the thread deletes the client, shows `OfflineText`, waits 5 seconds and builds a new client and a new subscription. Starting over is simpler than repairing a half-dead session, and it also handles a server that restarted and forgot the subscription. The `subscriptionInactivityCallback` covers a server that stays connected but sends nothing.
+When the connection is gone, the thread deletes the client, shows `OfflineText`, waits 5 seconds and builds a new client and a new subscription. Starting over is simpler than repairing a half-dead session, and it also handles a server that restarted and forgot the subscription.
+
+A server that loses its power, or a cable that is pulled out, closes nothing: the connection just goes quiet. But a healthy server is quiet too when no value changes. So `new_client()` has open62541 ask the server for its state every 10 seconds:
+
+```cpp
+client_config.inactivityCallback        = on_no_answer;
+client_config.connectivityCheckInterval = CHECK_S * 1000;
+```
+
+Without an answer within 5 seconds, `on_no_answer()` marks the connection as lost. The `subscriptionInactivityCallback` covers a server that still answers but sends nothing for the subscription any more.
 
 ### 6. The video and the event
 
 `Overlay::set_text()` and `show()` are lesson 8's: the documented `dynamicoverlay.cgi?action=settext` call, with the app's own VAPIX service account, only when the text changed. The text waits until every node has a first answer, a value or a refusal, so it doesn't show `--` for a moment each time the app connects. The event is lesson 2's: `check_high()` on the main loop compares the first node's last good value with `HighAbove`. Unlike lesson 2, it doesn't keep that value when it can't be trusted: when the first node turns Bad or the server is lost, the event goes off and the log says `Value high is now OFF (no good value)`.
 
 A subscription only sends changes, so `show()` alone would not try a failed overlay call again while the values stay the same. The listen loop tries it again every 5 seconds until it works.
+
+When the app stops, or `TextIndex` or `Channel` changes, the thread puts `OfflineText` in the place of the values. Otherwise the last numbers would stay on the video, and nobody could see that they are old.
 
 ### 7. Which thread
 

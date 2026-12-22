@@ -113,7 +113,7 @@ ind_enip[322770]: Tank_Level 59, Temp 26.6, Pump off, Counter 8
 ind_enip[322770]: Tank_Level 60, Temp 26.7, Pump off, Counter 9
 ```
 
-The app logs its settings, and tells you that `PlcAddress` isn't set yet. Once it is, the app connects and logs one line with all four tags. The next line comes when a value has changed. Here `Counter` goes up every second, so you get a line every second. Real tags don't all change like that: with only `Tank_Level` in `Tags`, the app logs only when the level moves. Note that `Temp` is logged as `26`, not `26.0`: the app prints the number with the shortest text that keeps its value.
+The app logs its settings, and tells you that `PlcAddress` isn't set yet. Once it is, the app connects and logs one line with all four tags. The next line comes when a value has changed. Here `Counter` goes up every second, so you get a line every second. Real tags don't all change like that: with only `Tank_Level` in `Tags`, the app logs only when the level moves. Note that `Temp` is logged as `26`, not `26.0`: the app prints up to 7 digits, about what a REAL holds, and leaves out zeros at the end.
 
 ## 3. Make it fail on purpose
 
@@ -223,19 +223,34 @@ plc_tag_get_float32(tag.handle, 0)  // a REAL
 plc_tag_get_uint8(tag.handle, 0)    // a BOOL: 0 is off
 ```
 
-`plc_tag_read()` asks the PLC and waits for the answer. The data then sits in the tag's buffer in your app, and the `plc_tag_get_...()` functions read it. The second argument is the offset in bytes, 0 for a single value. The type isn't sent by the PLC for you to check: you must ask for the type the tag has. That is why `Tags` has `NAME:TYPE`.
+`plc_tag_read()` asks the PLC and waits for the answer. The data then sits in the tag's buffer in your app, and the `plc_tag_get_...()` functions read it. The second argument is the offset in bytes, 0 for a single value.
+
+You must call the function for the type the tag has, which is why `Tags` has `NAME:TYPE`. libplctag doesn't stop you from calling the wrong one: the same bytes then make another number, which looks real and is wrong. But the PLC sends the type along, as a number, and libplctag keeps it. So `type_matches()` compares it with the type in `Tags` first:
+
+```cpp
+plc_tag_get_byte_array_attribute(tag.handle, "raw_tag_type_bytes", type, sizeof(type))
+...
+return type[0] == 0xC4;  // a DINT
+```
 
 ### 4. A tag problem, or a PLC problem
 
 libplctag gives a negative status for every problem, and `plc_tag_decode_error()` turns it into text such as `PLCTAG_ERR_TIMEOUT`. Some statuses mean this tag is wrong, and others that the PLC or the network is:
 
 ```cpp
-static bool is_tag_problem(int status) {
-    return status == PLCTAG_ERR_NOT_FOUND || status == PLCTAG_ERR_BAD_PARAM || status == PLCTAG_ERR_BAD_DATA;
+static bool is_connection_problem(int status) {
+    switch (status) {
+        case PLCTAG_ERR_TIMEOUT:
+        case PLCTAG_ERR_BAD_CONNECTION:
+        ...
+            return true;
+        default:
+            return false;
+    }
 }
 ```
 
-A tag problem is logged once, and that tag is skipped and tried again every `RETRY_S`; the other tags keep their one-second rhythm. Any other problem means the PLC is gone: the app closes every tag with `plc_tag_destroy()`, logs it once, and starts again from the connection after `RETRY_S`. Our simulated PLC answers a missing tag with `PLCTAG_ERR_BAD_PARAM`. A real PLC may use another status, such as `PLCTAG_ERR_NOT_FOUND`; the app treats both as a tag problem.
+A tag problem is logged once, and that tag is skipped and tried again every `RETRY_S`; the other tags keep their one-second rhythm. A connection problem means the PLC is gone: the app closes every tag with `plc_tag_destroy()`, logs it once, and starts again from the connection after `RETRY_S`. Our simulated PLC answers a missing tag with `PLCTAG_ERR_BAD_PARAM`. A real PLC may use another status, such as `PLCTAG_ERR_NOT_FOUND`, or `PLCTAG_ERR_OUT_OF_BOUNDS` for an array index past the end. That is why the function lists the connection's problems and not the tag's: whatever else the PLC says about a tag, it did answer.
 
 ### 5. The thread and the settings
 
@@ -244,7 +259,7 @@ As in lesson 2, `poll_plc()` runs on a thread of its own, and `SharedConfig` han
 ## Try it yourself
 
 1. **Confirm.** Set `Tags` to `Tank_Level:DINT` only. The app now logs only when the level changes. Then set `PollSeconds` to 5: how often does the log change now?
-2. **Wrong type.** Set `Tags` to `Tank_Level:REAL`. The simulated PLC holds a DINT. On our camera, the app logged tiny numbers such as `Tank_Level 6.02558e-44`, and no error: libplctag doesn't check the type for you, so the same bytes are read as the wrong type. Set it back to DINT.
+2. **Wrong type.** Set `Tags` to `Tank_Level:REAL`. The simulated PLC holds a DINT. What does the app log? Now let `type_matches()` always return `true`, build and install again. On our camera, the app then logged tiny numbers such as `Tank_Level 6.02558e-44`, and no error: the same bytes, read as the wrong type. Undo the change, and set the tag back to DINT.
 3. **Deadband.** `Temp` changes a little all the time. Add a setting `Deadband`, and log a REAL tag again only when it moves by more than that from the value last logged.
 4. **Show it on the video.** Lesson 8 puts PLC values on the video as text. Replace its Modbus reading with this lesson's tag reading.
 
@@ -294,6 +309,8 @@ Nothing answers at that address and port, or something drops the connection. Che
 
 The PLC has no tag with that name. Check the name in the PLC's programming software, letter for letter. A tag that belongs to one program, not to the whole PLC, has a longer name, such as `Program:MainProgram.Tank_Level`. The app accepts that form, and splits the entry at the last colon: `Program:MainProgram.Tank_Level:DINT`. We haven't tried program tags, because the simulated PLC has only global ones.
 
+If every tag has this problem, check `Path` too: libplctag uses `PLCTAG_ERR_BAD_PARAM` also when the PLC says that the slot isn't there.
+
 </details>
 
 <details>
@@ -304,9 +321,9 @@ The app knows three types. Add one in `parse_tags()` and `read_tags()`: INT, for
 </details>
 
 <details>
-<summary>The values look wrong, such as huge or tiny numbers</summary>
+<summary><code>Can't read tag ...: it has another type in the PLC</code></summary>
 
-The type in `Tags` isn't the tag's real type. libplctag gives you the bytes as the type you ask for. Check the tag's type in the PLC's programming software.
+The type in `Tags` isn't the tag's real type. Check it in the PLC's programming software.
 
 </details>
 
