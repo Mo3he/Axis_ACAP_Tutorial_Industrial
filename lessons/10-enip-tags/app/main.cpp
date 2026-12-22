@@ -138,10 +138,48 @@ struct OpenTag {
     std::string problem;  // the last problem, so it is logged once, not every second
 };
 
-// Tells a problem with one tag (a wrong name) from a problem with the PLC or
-// the network. libplctag answers both with a negative status.
-static bool is_tag_problem(int status) {
-    return status == PLCTAG_ERR_NOT_FOUND || status == PLCTAG_ERR_BAD_PARAM || status == PLCTAG_ERR_BAD_DATA;
+// Is the PLC or the network the problem? libplctag answers every problem with
+// a negative status. The others are about one tag, such as a wrong name: the
+// PLC did answer.
+static bool is_connection_problem(int status) {
+    switch (status) {
+        case PLCTAG_ERR_TIMEOUT:
+        case PLCTAG_ERR_BAD_CONNECTION:
+        case PLCTAG_ERR_BAD_GATEWAY:
+        case PLCTAG_ERR_BAD_DEVICE:
+        case PLCTAG_ERR_BAD_REPLY:
+        case PLCTAG_ERR_BAD_STATUS:
+        case PLCTAG_ERR_NO_RESOURCES:
+        case PLCTAG_ERR_REMOTE_ERR:
+        case PLCTAG_ERR_ABORT:
+        case PLCTAG_ERR_OPEN:
+        case PLCTAG_ERR_CLOSE:
+        case PLCTAG_ERR_READ:
+        case PLCTAG_ERR_WRITE:
+            return true;
+        default:
+            return false;
+    }
+}
+
+// The PLC sends each value's data type along, as a number: is it the type in
+// Tags? Read as another type, the bytes make a number that looks real and is
+// wrong.
+static bool type_matches(const OpenTag& tag) {
+    uint8_t type[64] = {};
+    if (plc_tag_get_byte_array_attribute(tag.handle, "raw_tag_type_bytes", type, sizeof(type)) < 1) {
+        return true;  // no type came along
+    }
+    switch (tag.spec.type) {
+        case Type::Dint:
+            return type[0] == 0xC4;
+        case Type::Real:
+            return type[0] == 0xCA;
+        case Type::Bool:
+            // One bit of a number, such as Status.3, has the number's type.
+            return type[0] == 0xC1 || tag.spec.name.find('.') != std::string::npos;
+    }
+    return false;
 }
 
 static void close_tags(std::vector<OpenTag>& tags) {
@@ -165,7 +203,7 @@ static bool open_tags(const Config& config, std::vector<OpenTag>& tags, std::str
                                  std::to_string(config.port) + "&path=" + config.path + "&name=" + tag.spec.name;
         int32_t handle = plc_tag_create(attributes.c_str(), TIMEOUT_MS);
         if (handle < 0) {
-            if (!is_tag_problem(handle)) {
+            if (is_connection_problem(handle)) {
                 std::string problem = "Can't reach the PLC at " + config.address + ":" + std::to_string(config.port) + ": " +
                                       plc_tag_decode_error(handle) + "; trying again every " + std::to_string(RETRY_S) + " s";
                 if (problem != last_problem) {
@@ -195,12 +233,13 @@ static bool read_tags(std::vector<OpenTag>& tags, std::string& line, std::string
             continue;
         }
         int status = plc_tag_read(tag.handle, TIMEOUT_MS);
-        if (status != PLCTAG_STATUS_OK) {
-            if (!is_tag_problem(status)) {
-                problem = plc_tag_decode_error(status);
-                return false;
-            }
-            std::string text = std::string("Can't read tag ") + tag.spec.name + ": " + plc_tag_decode_error(status);
+        if (is_connection_problem(status)) {
+            problem = plc_tag_decode_error(status);
+            return false;
+        }
+        if (status != PLCTAG_STATUS_OK || !type_matches(tag)) {
+            std::string text = std::string("Can't read tag ") + tag.spec.name + ": " +
+                               (status != PLCTAG_STATUS_OK ? plc_tag_decode_error(status) : "it has another type in the PLC");
             if (text != tag.problem) {
                 syslog(LOG_WARNING, "%s", text.c_str());
                 tag.problem = text;
@@ -217,7 +256,7 @@ static bool read_tags(std::vector<OpenTag>& tags, std::string& line, std::string
                 value = g_strdup_printf("%d", plc_tag_get_int32(tag.handle, 0));
                 break;
             case Type::Real:
-                value = g_strdup_printf("%g", plc_tag_get_float32(tag.handle, 0));
+                value = g_strdup_printf("%.7g", plc_tag_get_float32(tag.handle, 0));
                 break;
             case Type::Bool:
                 value = g_strdup(plc_tag_get_uint8(tag.handle, 0) ? "on" : "off");
