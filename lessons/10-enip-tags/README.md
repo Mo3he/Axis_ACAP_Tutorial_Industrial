@@ -295,6 +295,9 @@ The build fails with this error:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Claude's change built and worked without a fix from us. With `Temp:REAL;Pump:BOOL` and a `Deadband` of 0.5, our camera logged a falling `Temp` as 28.7, 28.1, 27.4, 26.7 and 26.1, every three to six seconds instead of every second. The deadband counts from the value last logged, so a slow drift still shows. When the pump switched on, the line had the new `Temp` too, although it had moved by only 0.1: all tags share one line, and Claude explained that it chose this so the log never shows an old value. `Deadband` is a `string` in the manifest, because the `int` type has no decimals, so the app itself checks that it is a number.
+
 ## If something goes wrong
 
 <details>
