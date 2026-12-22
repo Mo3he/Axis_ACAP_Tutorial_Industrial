@@ -345,6 +345,9 @@ The app logs this:
 <paste the lines>
 ```
 
+> [!NOTE]
+> **What we saw.** Claude's change built and worked without a fix from us. With the default, our camera showed `Pressure --` as before. With `BadText` set to `no data`, it showed `Level 61  Pressure no data  Ghost no data`: the failed node and the missing one both use the new text. Claude also put the text in a log line, which now says `shown as no data, not as a number`. The prompt didn't ask for that, but the old line would have been wrong. It didn't add a check for another `BadText` to the host test in `test/`, and it said so.
+
 ## If something goes wrong
 
 <details>
