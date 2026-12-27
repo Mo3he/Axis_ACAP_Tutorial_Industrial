@@ -315,6 +315,11 @@ class Overlay {
             }
             return false;
         }
+        // Some refusals come with HTTP 200, and {"error": ...} as the answer.
+        if (body.rfind("{\"error\"", 0) == 0) {
+            problem = "The camera refused the overlay text: " + body.substr(0, 100);
+            return false;
+        }
         return true;
     }
 
@@ -821,8 +826,9 @@ int main() {
 
     g_atomic_int_set(&app.stopping, 1);
     g_thread_join(client);
-    ax_event_handler_undeclare(app.events, app.high_event, nullptr);
-    ax_event_handler_free(app.events);
+    // The events are not undeclared here, nor the handler freed: with the main
+    // loop stopped, those calls wait 2 seconds for each event. The camera
+    // removes the events when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     curl_global_cleanup();

@@ -65,7 +65,7 @@ cam.sh stop ind_light
 cam.sh stop ind_gauge
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/07-opcua-alarms
 ./build.sh
-cam.sh install build/Industrial_7_OPC_UA_alarms_1_0_0_aarch64.eap
+cam.sh install build/Industrial_7_OPC_UA_alarms_1_0_1_aarch64.eap
 cam.sh start ind_uaalarms
 cam.sh follow ind_uaalarms
 ```
@@ -79,7 +79,7 @@ for app in ind_opcua ind_light ind_gauge; do
 done
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/07-opcua-alarms
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_7_OPC_UA_alarms_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_7_OPC_UA_alarms_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_uaalarms"

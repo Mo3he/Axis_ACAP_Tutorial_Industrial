@@ -48,7 +48,7 @@ Lesson 1's app uses the same port, 1502, so stop it first.
 cam.sh stop ind_modbus
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/06-alarms
 ./build.sh
-cam.sh install build/Industrial_6_Alarms_1_0_0_aarch64.eap
+cam.sh install build/Industrial_6_Alarms_1_0_1_aarch64.eap
 cam.sh start ind_alarms
 cam.sh follow ind_alarms
 ```
@@ -60,7 +60,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=ind_modbus"
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/06-alarms
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_6_Alarms_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_6_Alarms_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_alarms"

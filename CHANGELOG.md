@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Lessons 1 to 7 are now version 1.0.1.
+- Lessons 1, 2 and 9 and the lesson 1 exercise: the apps stop about 2 seconds sooner. They no longer undeclare their event at stop, which waits 2 seconds.
+- Lessons 8 and 9: the app notices when the camera refuses the text with HTTP 200 and an error in the answer, such as "Invalid index". Before, it logged the text as set. It now logs the reason and tries again.
 - Lesson 10: the app compares each tag's type with the type in `Tags`, because the PLC sends it along, and reports a wrong one instead of logging a meaningless number. One tag the PLC refuses, such as an array index past the end, no longer counts as a lost PLC. A REAL is logged with 7 digits, not 6.
 - Lesson 9: a server that disappears without a goodbye, as in a power cut, is noticed within about 15 seconds, also with a high `PublishMs`. When the app stops, or another text number is chosen, the last values no longer stay on the video.
 - open62541 updated from 1.5.10 to 1.5.11 (lessons 3, 4, 5, 7 and 9, and the lesson 3 exercise), with the new SHA-256 of the release archive. Lessons 3, 4, 5 and 7 build; lesson 3 ran on an AXIS P1465-LE (AXIS OS 11.11) and an OPC UA client read its Camera variables.

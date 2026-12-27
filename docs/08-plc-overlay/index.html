@@ -288,7 +288,7 @@ ind_overlay[268609]: Can&#39;t reach the PLC at 192.168.2.12:5020: Could not con
 ind_overlay[268609]: Connected to the PLC at 192.168.2.12:5020
 ind_overlay[268609]: Read 4 register(s) from 0: 51 250 0 0
 ind_overlay[268609]: Overlay text #D1 set (values): Tank 51 pct  Temp 25.0 C  Flow 0  Cnt 0</code></pre></div>
-<p>If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.</p>
+<p>If the camera refuses the overlay call, the app logs the reason once, and tries again at the next poll. A camera can refuse with HTTP 200 too: then the answer starts with <code>{&quot;error&quot;</code>, so the app looks at the answer as well as the status.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, with the text formatting in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/08-plc-overlay/app/format.h" target="_blank" rel="noopener"><code>app/format.h</code></a>. It starts from lesson 2: the same polling thread, <code>SharedConfig</code> and log-once messages.</p>
 <h3 id="1-a-block-read"><a class="anchor" href="#1-a-block-read" aria-hidden="true">#</a>1. A block read</h3>
@@ -334,6 +334,8 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary><p>The camera refused the app&#39;s service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app&#39;s own account is normally accepted.</p>
+</details><details>
+<summary><code>The camera refused the overlay text: {"error": {"message": "Invalid index", "code": "2104"}}</code></summary><p>The camera has no place for this dynamic text at the moment. Check that <code>TextIndex</code> is 1 to 16 and that a text overlay with that number exists, such as <code>#D1</code>. The app tries again by itself.</p>
 </details><details>
 <summary><code>Could not get a VAPIX account 'ind-overlay'</code></summary><p>The camera didn&#39;t give the app an account. Check that <code>manifest.json</code> still has the <code>resources</code> -&gt; <code>dbus</code> entry, and that the app was installed, not started by hand.</p>
 </details><details>

@@ -12,9 +12,10 @@
 // says (GET only, security level Operator):
 //   GET /axis-cgi/dynamicoverlay.cgi?action=settext&text=<string>&text_index=<1..16>[&camera=<n>]
 // and that text_index=3&text=Hello maps "Hello" to the modifier #D3. The
-// documentation lists no answer body for settext, so the app trusts HTTP 200
-// and nothing else. The app doesn't create the overlay: an operator makes a
-// text overlay that contains #D1 (see the lesson).
+// documentation lists no answer body for settext. Cameras answer some
+// refusals with HTTP 200 and {"error": ...}, so the app checks for both. The
+// app doesn't create the overlay: an operator makes a text overlay that
+// contains #D1 (see the lesson).
 //
 // Settings (on the camera's settings page, or with cam.sh set):
 //   PlcAddress     the PLC's IP address or host name
@@ -321,6 +322,11 @@ class Overlay {
             if (!body.empty()) {
                 problem += ", " + body.substr(0, 100);
             }
+            return false;
+        }
+        // Some refusals come with HTTP 200, and {"error": ...} as the answer.
+        if (body.rfind("{\"error\"", 0) == 0) {
+            problem = "The camera refused the overlay text: " + body.substr(0, 100);
             return false;
         }
         return true;

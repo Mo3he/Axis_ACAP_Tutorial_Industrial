@@ -54,7 +54,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial.git
 cd Axis_ACAP_Tutorial_Industrial/lessons/01-modbus-server
 ./build.sh
-cam.sh install build/Industrial_1_Modbus_server_1_0_0_aarch64.eap
+cam.sh install build/Industrial_1_Modbus_server_1_0_1_aarch64.eap
 cam.sh start ind_modbus
 ```
 

@@ -84,7 +84,7 @@ In a second terminal, load `camera.env` (it holds your camera's address and logi
 . ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/02-modbus-client
 ./build.sh
-cam.sh install build/Industrial_2_Modbus_client_1_0_0_aarch64.eap
+cam.sh install build/Industrial_2_Modbus_client_1_0_1_aarch64.eap
 cam.sh start ind_plc
 cam.sh set ind_plc PlcAddress 192.168.2.14
 cam.sh set ind_plc PlcPort 5020
@@ -97,7 +97,7 @@ cam.sh follow ind_plc
 . ~/acap/Axis_ACAP_Tutorials/camera.env
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/02-modbus-client
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_2_Modbus_client_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_2_Modbus_client_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_plc"

@@ -160,7 +160,7 @@
 cam.sh stop ind_light
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/05-gauge
 ./build.sh
-cam.sh install build/Industrial_5_Gauge_1_0_0_aarch64.eap
+cam.sh install build/Industrial_5_Gauge_1_0_1_aarch64.eap
 cam.sh start ind_gauge
 cam.sh follow ind_gauge</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>for app in ind_opcua ind_light; do
@@ -169,7 +169,7 @@ cam.sh follow ind_gauge</code></pre></div>
 done
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/05-gauge
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_5_Gauge_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/Industrial_5_Gauge_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=ind_gauge&quot;

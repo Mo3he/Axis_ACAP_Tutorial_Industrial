@@ -64,7 +64,7 @@ The first build takes a few minutes: it builds OpenCV and open62541 before the a
 cam.sh stop ind_opcua
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/04-stack-light
 ./build.sh
-cam.sh install build/Industrial_4_Stack_light_1_0_0_aarch64.eap
+cam.sh install build/Industrial_4_Stack_light_1_0_1_aarch64.eap
 cam.sh start ind_light
 cam.sh follow ind_light
 ```
@@ -76,7 +76,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=ind_opcua"
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/04-stack-light
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_4_Stack_light_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_4_Stack_light_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_light"

@@ -191,7 +191,7 @@ ind_overlay[268609]: Read 4 register(s) from 0: 51 250 0 0
 ind_overlay[268609]: Overlay text #D1 set (values): Tank 51 pct  Temp 25.0 C  Flow 0  Cnt 0
 ```
 
-If the camera answers the overlay call with anything other than HTTP 200, the app logs the status once, and tries again at the next poll.
+If the camera refuses the overlay call, the app logs the reason once, and tries again at the next poll. A camera can refuse with HTTP 200 too: then the answer starts with `{"error"`, so the app looks at the answer as well as the status.
 
 ## How the code works
 
@@ -276,6 +276,13 @@ The app logs this:
 <summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary>
 
 The camera refused the app's service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app's own account is normally accepted.
+
+</details>
+
+<details>
+<summary><code>The camera refused the overlay text: {"error": {"message": "Invalid index", "code": "2104"}}</code></summary>
+
+The camera has no place for this dynamic text at the moment. Check that `TextIndex` is 1 to 16 and that a text overlay with that number exists, such as `#D1`. The app tries again by itself.
 
 </details>
 

@@ -394,8 +394,9 @@ int main() {
     g_socket_service_stop(app.service);
     g_socket_listener_close(G_SOCKET_LISTENER(app.service));
     g_object_unref(app.service);
-    ax_event_handler_undeclare(app.events, app.too_hot_event, nullptr);
-    ax_event_handler_free(app.events);
+    // The events are not undeclared here, nor the handler freed: with the main
+    // loop stopped, those calls wait 2 seconds for each event. The camera
+    // removes the events when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");

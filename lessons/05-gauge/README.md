@@ -65,7 +65,7 @@ cam.sh stop ind_opcua
 cam.sh stop ind_light
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/05-gauge
 ./build.sh
-cam.sh install build/Industrial_5_Gauge_1_0_0_aarch64.eap
+cam.sh install build/Industrial_5_Gauge_1_0_1_aarch64.eap
 cam.sh start ind_gauge
 cam.sh follow ind_gauge
 ```
@@ -79,7 +79,7 @@ for app in ind_opcua ind_light; do
 done
 cd ~/acap/Axis_ACAP_Tutorial_Industrial/lessons/05-gauge
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_5_Gauge_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/Industrial_5_Gauge_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=ind_gauge"
