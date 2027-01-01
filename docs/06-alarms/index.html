@@ -140,7 +140,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_alarms</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app starts with three events, and logs the register map a PLC programmer needs:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_alarms[1084507]: Address 0: Virtual input 1 (state and count, port 1)
 ind_alarms[1084507]: Address 1: Live stream accessed (state and count)
@@ -228,14 +229,22 @@ ax_event_handler_subscribe(app.events, set, &amp;alarm.subscription, on_event, &
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not listen on port 1502</code></summary><p>Lesson 1&#39;s app, or something else on the device, already uses the port. Stop it with <code>cam.sh&nbsp;stop&nbsp;ind_modbus</code>, or set <code>Port</code> to another number. The app keeps running and listens on the new port at once.</p>
-</details><details>
-<summary>An event never changes</summary><p>Check the event happens at all: make a rule in the device&#39;s web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn&#39;t, check the source: a device can number its ports from 0. Choose the source from the list, not by hand.</p>
-</details><details>
-<summary><code>Skipping '...': not name|topic|source|state</code></summary><p>The <code>Events</code> setting has an entry with a bad topic or source. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.</p>
-</details><details>
-<summary>The PLC gets exception 2</summary><p>It asks for more addresses than there are events. The log&#39;s <code>Address</code> lines, or <code>plant.sh&nbsp;alarms</code>, say how many there are.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Could not listen on port 1502</code></summary>
+<p>Lesson 1&#39;s app, or something else on the device, already uses the port. Stop it with <code>cam.sh&nbsp;stop&nbsp;ind_modbus</code>, or set <code>Port</code> to another number. The app keeps running and listens on the new port at once.</p>
+</details>
+<details>
+<summary>An event never changes</summary>
+<p>Check the event happens at all: make a rule in the device&#39;s web page with the same event, and an action you can see, such as sending a notification. If the rule fires and the app doesn&#39;t, check the source: a device can number its ports from 0. Choose the source from the list, not by hand.</p>
+</details>
+<details>
+<summary><code>Skipping '...': not name|topic|source|state</code></summary>
+<p>The <code>Events</code> setting has an entry with a bad topic or source. Choose the events on the settings page, which writes them correctly, or fix the entry by hand.</p>
+</details>
+<details>
+<summary>The PLC gets exception 2</summary>
+<p>It asks for more addresses than there are events. The log&#39;s <code>Address</code> lines, or <code>plant.sh&nbsp;alarms</code>, say how many there are.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: sending and subscribing to events; <code>subscribe_to_events</code> subscribes to several, as this app does.</li>

@@ -186,7 +186,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_enip</code></pre></div>
-</div></div><p>The first build also builds libplctag, so it takes a few minutes. The other settings keep their defaults: port 44818, path <code>1,0</code>, the four tags, once a second.</p>
+</div></div>
+<p>The first build also builds libplctag, so it takes a few minutes. The other settings keep their defaults: port 44818, path <code>1,0</code>, the four tags, once a second.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_enip[322770]: PLC (not set):44818, path 1,0, 4 tag(s) every 1 s
@@ -204,7 +205,8 @@ ind_enip[322770]: Tank_Level 60, Temp 26.7, Pump off, Counter 9</code></pre></di
 <div class="tabs" data-group="fail"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_enip Tags &#39;Tank_Level:DINT;Nope:DINT;Pump:BOOL;Level:INT&#39;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_enip.Tags=Tank_Level:DINT;Nope:DINT;Pump:BOOL;Level:INT&quot;</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_enip[322770]: Tags: Level has type &quot;INT&quot;; use DINT, REAL or BOOL
+</div></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_enip[322770]: Tags: Level has type &quot;INT&quot;; use DINT, REAL or BOOL
 ind_enip[322770]: PLC 192.168.2.12:44818, path 1,0, 3 tag(s) every 1 s
 ind_enip[322770]: Can&#39;t open tag Nope: PLCTAG_ERR_BAD_PARAM
 ind_enip[322770]: Connected to the PLC at 192.168.2.12:44818
@@ -230,7 +232,8 @@ ind_enip[322770]: Tank_Level 54, Pump off</code></pre></div>
 <div class="tabs" data-group="restore"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set ind_enip Tags &#39;Tank_Level:DINT;Temp:REAL;Pump:BOOL;Counter:DINT&#39;</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_enip.Tags=Tank_Level:DINT;Temp:REAL;Pump:BOOL;Counter:DINT&quot;</code></pre></div>
-</div></div><h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
+</div></div>
+<h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>The app is <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/app/main.cpp" target="_blank" rel="noopener"><code>app/main.cpp</code></a>, built on the same plan as lesson 2: a polling thread that may wait on the network, and settings that arrive on the main loop. This lesson keeps the parts that are the same short, and shows what is new.</p>
 <h3 id="1-building-libplctag"><a class="anchor" href="#1-building-libplctag" aria-hidden="true">#</a>1. Building libplctag</h3>
 <p>The ACAP SDK has no EtherNet/IP library, so the <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_Industrial/blob/main/lessons/10-enip-tags/Dockerfile" target="_blank" rel="noopener"><code>Dockerfile</code></a> builds libplctag from source: a fixed version, checked against its SHA-256 checksum, so you always get the code that was tested. The result is a static library, <code>libplctag_static.a</code>, which the linker copies into the app. Nothing extra is installed on the device.</p>
@@ -301,17 +304,27 @@ return type[0] == 0xC4;  // a DINT</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary><p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code> (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.</p>
-</details><details>
-<summary><code>Can't open tag ...: PLCTAG_ERR_BAD_PARAM</code> or <code>PLCTAG_ERR_NOT_FOUND</code></summary><p>The PLC has no tag with that name. Check the name in the PLC&#39;s programming software, letter for letter. A tag that belongs to one program, not to the whole PLC, has a longer name, such as <code>Program:MainProgram.Tank_Level</code>. The app accepts that form, and splits the entry at the last colon: <code>Program:MainProgram.Tank_Level:DINT</code>. We haven&#39;t tried program tags, because the simulated PLC has only global ones.</p>
+<summary><code>Can't reach the PLC at ...: PLCTAG_ERR_TIMEOUT</code></summary>
+<p>Nothing answers at that address and port, or something drops the connection. Check that <code>plant.sh&nbsp;enip</code> runs, that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code> (on the Axis device, those mean the device itself), and that your firewall allows incoming connections on port 44818.</p>
+</details>
+<details>
+<summary><code>Can't open tag ...: PLCTAG_ERR_BAD_PARAM</code> or <code>PLCTAG_ERR_NOT_FOUND</code></summary>
+<p>The PLC has no tag with that name. Check the name in the PLC&#39;s programming software, letter for letter. A tag that belongs to one program, not to the whole PLC, has a longer name, such as <code>Program:MainProgram.Tank_Level</code>. The app accepts that form, and splits the entry at the last colon: <code>Program:MainProgram.Tank_Level:DINT</code>. We haven&#39;t tried program tags, because the simulated PLC has only global ones.</p>
 <p>If every tag has this problem, check <code>Path</code> too: libplctag uses <code>PLCTAG_ERR_BAD_PARAM</code> also when the PLC says that the slot isn&#39;t there.</p>
-</details><details>
-<summary><code>Tags: ... has type "INT"; use DINT, REAL or BOOL</code></summary><p>The app knows three types. Add one in <code>parse_tags()</code> and <code>read_tags()</code>: INT, for example, is read with <code>plc_tag_get_int16()</code>.</p>
-</details><details>
-<summary><code>Can't read tag ...: it has another type in the PLC</code></summary><p>The type in <code>Tags</code> isn&#39;t the tag&#39;s real type. Check it in the PLC&#39;s programming software.</p>
-</details><details>
-<summary>The build stops with an error from libplctag's own code</summary><p>The <code>Dockerfile</code> builds libplctag with the SDK&#39;s compiler, which warns about one line in its <code>debug.c</code>. The build turns that one warning back into a warning (<code>-Wno-error=format-security</code>). If a newer SDK stops the build for another warning, check that line in the <code>Dockerfile</code> first.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+</details>
+<details>
+<summary><code>Tags: ... has type "INT"; use DINT, REAL or BOOL</code></summary>
+<p>The app knows three types. Add one in <code>parse_tags()</code> and <code>read_tags()</code>: INT, for example, is read with <code>plc_tag_get_int16()</code>.</p>
+</details>
+<details>
+<summary><code>Can't read tag ...: it has another type in the PLC</code></summary>
+<p>The type in <code>Tags</code> isn&#39;t the tag&#39;s real type. Check it in the PLC&#39;s programming software.</p>
+</details>
+<details>
+<summary>The build stops with an error from libplctag's own code</summary>
+<p>The <code>Dockerfile</code> builds libplctag with the SDK&#39;s compiler, which warns about one line in its <code>debug.c</code>. The build turns that one warning back into a warning (<code>-Wno-error=format-security</code>). If a newer SDK stops the build for another warning, check that line in the <code>Dockerfile</code> first.</p>
+</details>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>Your Axis device now reads a PLC in three ways: registers by number over Modbus, nodes over OPC UA, and tags by name over EtherNet/IP. This is the last lesson of the track so far. To show tag values on the video, take the app from <a href="../08-plc-overlay/">lesson 8</a> and replace its Modbus reading with this lesson&#39;s tag reading (exercise 4 in <em>Try it yourself</em>).</p>
 
       <nav class="pager" aria-label="Lesson navigation">

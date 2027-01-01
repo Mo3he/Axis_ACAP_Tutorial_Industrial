@@ -155,7 +155,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_uaalarms</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app starts with three alarms, one for each event it has by default:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_uaalarms[1263348]: open62541: AccessControl: Unconfigured AccessControl. Users have all permissions.
 ind_uaalarms[1263348]: open62541: x509 Certificate Authentication configured, but no encrypting SecurityPolicy. This can leak credentials on the network.
@@ -262,14 +263,22 @@ if (!alarm.active) {
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not start the OPC UA server on port 4840</code></summary><p>Lesson 3, 4 or 5&#39;s app, or something else on the device, already uses the port. Stop it, or set <code>Port</code> to another number. The app keeps running and starts the server on the new port at once.</p>
-</details><details>
-<summary>The SCADA system shows no alarms</summary><p>Check it subscribes to <strong>events</strong>, not only values, from the Server object or the Camera object. Many clients need alarms turned on per server or per area. Then check with <code>plant.sh&nbsp;opcua&nbsp;alarms</code>, which shows what the camera sends.</p>
-</details><details>
-<summary><code>BadEventFilterInvalid</code></summary><p>The client asked for fields the server doesn&#39;t have. Ask for fewer: the fields of BaseEventType and ConditionType, such as <code>Message</code>, <code>Severity</code>, <code>Retain</code>, <code>ActiveState/Id</code> and <code>AckedState/Id</code>, are enough for an alarm list.</p>
-</details><details>
-<summary><code>BadEventIdUnknown</code> when acknowledging</summary><p>The alarm has changed since the client saw it: each event has a new EventId. Acknowledge the alarm&#39;s latest event. <code>plant.sh&nbsp;opcua&nbsp;ack</code> does that.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Could not start the OPC UA server on port 4840</code></summary>
+<p>Lesson 3, 4 or 5&#39;s app, or something else on the device, already uses the port. Stop it, or set <code>Port</code> to another number. The app keeps running and starts the server on the new port at once.</p>
+</details>
+<details>
+<summary>The SCADA system shows no alarms</summary>
+<p>Check it subscribes to <strong>events</strong>, not only values, from the Server object or the Camera object. Many clients need alarms turned on per server or per area. Then check with <code>plant.sh&nbsp;opcua&nbsp;alarms</code>, which shows what the camera sends.</p>
+</details>
+<details>
+<summary><code>BadEventFilterInvalid</code></summary>
+<p>The client asked for fields the server doesn&#39;t have. Ask for fewer: the fields of BaseEventType and ConditionType, such as <code>Message</code>, <code>Severity</code>, <code>Retain</code>, <code>ActiveState/Id</code> and <code>AckedState/Id</code>, are enough for an alarm list.</p>
+</details>
+<details>
+<summary><code>BadEventIdUnknown</code> when acknowledging</summary>
+<p>The alarm has changed since the client saw it: each event has a new EventId. Acknowledge the alarm&#39;s latest event. <code>plant.sh&nbsp;opcua&nbsp;ack</code> does that.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/opc-ua-vmd-events-acap" target="_blank" rel="noopener"><code>opc-ua-vmd-events-acap</code></a>: the alarm states of Axis&#39;s analytics apps as OPC UA values, which a client reads or watches.</li>

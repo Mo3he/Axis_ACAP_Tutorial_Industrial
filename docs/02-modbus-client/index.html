@@ -134,7 +134,8 @@ level  52 %   pump off</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="macos" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ipconfig getifaddr en0</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="linux" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>hostname -I</code></pre></div>
 <p>Use the first address.</p>
-</div></div><p>The examples use <code>192.168.2.14</code>; use yours.</p>
+</div></div>
+<p>The examples use <code>192.168.2.14</code>; use yours.</p>
 <h2 id="2-build-install-and-run"><a class="anchor" href="#2-build-install-and-run" aria-hidden="true">#</a>2. Build, install and run</h2>
 <p>In a second terminal, load <code>camera.env</code> (it holds your camera&#39;s address and login), build the lesson, and tell the app where the PLC is:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env
@@ -157,7 +158,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_plc</code></pre></div>
-</div></div><p>The other settings keep their defaults: <code>UnitId</code> 1, register 0, <code>HighAbove</code> 80, once a second. <code>PlcPort</code> defaults to 502, the port real PLCs use. The simulated PLC uses 5020, so you set it above. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
+</div></div>
+<p>The other settings keep their defaults: <code>UnitId</code> 1, register 0, <code>HighAbove</code> 80, once a second. <code>PlcPort</code> defaults to 502, the port real PLCs use. The simulated PLC uses 5020, so you set it above. The app connects <em>out</em>, so unlike the server in lesson 1, it may use a port below 1024.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: PLC (not set):502, unit 1, register 0 every 1 s; Value high above 80
@@ -175,7 +177,8 @@ ind_plc[443396]: Value high is now ON (81, limit 80)</code></pre></div>
 cam.sh set ind_plc Register 0</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.Register=50&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/axis-cgi/param.cgi?action=update&amp;root.Ind_plc.Register=0&quot;</code></pre></div>
-</div></div><p>Then stop the PLC with Ctrl+C, wait a few seconds, and start it again. The app logs this:</p>
+</div></div>
+<p>Then stop the PLC with Ctrl+C, wait a few seconds, and start it again. The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>ind_plc[443396]: The PLC refused to read register 50: exception 2, illegal data address
 ind_plc[443396]: Read 62
 ind_plc[443396]: Lost the PLC: the PLC closed the connection
@@ -249,14 +252,22 @@ put16(request, 1);  // one register</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Can't reach the PLC at ...: Connection refused</code></summary><p>Nothing listens on that address and port: the PLC isn&#39;t running, or the port is wrong. Check that <code>plant.sh&nbsp;plc</code> runs, and that <code>PlcPort</code> is 5020 for it.</p>
-</details><details>
-<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary><p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the Axis device, those mean the device itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.</p>
-</details><details>
-<summary><code>The PLC refused to read register ...: exception 2</code></summary><p>The PLC has no such register. Check its register map, and whether it numbers registers from 1, or as 40001: then the app&#39;s register 0 is the map&#39;s 1 or 40001.</p>
-</details><details>
-<summary>Value high switches on and off again and again</summary><p>The value is right at the limit, or noisy. Exercise 1, hysteresis, is the cure.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Can't reach the PLC at ...: Connection refused</code></summary>
+<p>Nothing listens on that address and port: the PLC isn&#39;t running, or the port is wrong. Check that <code>plant.sh&nbsp;plc</code> runs, and that <code>PlcPort</code> is 5020 for it.</p>
+</details>
+<details>
+<summary><code>Can't reach the PLC at ...: No route to host</code>, or a timeout</summary>
+<p>Nothing answers at that address. Check that <code>PlcAddress</code> is your computer&#39;s address on the network, not <code>localhost</code> or <code>127.0.0.1</code>: on the Axis device, those mean the device itself. If the address is right but the connection times out, a firewall on your computer drops it; allow incoming connections on port 5020 in your firewall settings. On Windows and macOS you may get a question about it the first time.</p>
+</details>
+<details>
+<summary><code>The PLC refused to read register ...: exception 2</code></summary>
+<p>The PLC has no such register. Check its register map, and whether it numbers registers from 1, or as 40001: then the app&#39;s register 0 is the map&#39;s 1 or 40001.</p>
+</details>
+<details>
+<summary>Value high switches on and off again and again</summary>
+<p>The value is right at the limit, or noisy. Exercise 1, hysteresis, is the cure.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/modbus-acap" target="_blank" rel="noopener"><code>modbus-acap</code></a>: in client mode, it writes AXIS Object Analytics events to a Modbus server, with the libmodbus library.</li>

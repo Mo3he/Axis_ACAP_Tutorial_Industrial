@@ -179,7 +179,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_uaclient</code></pre></div>
-</div></div><p>The settings and their defaults:</p>
+</div></div>
+<p>The settings and their defaults:</p>
 <table>
 <thead>
 <tr>
@@ -246,7 +247,8 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get \
   --data-urlencode &#39;root.Ind_uaclient.Nodes=Level=ns=2;s=Tank/Level|Pressure=ns=2;s=Tank/Pressure|Ghost=ns=2;s=Tank/Missing&#39; \
   &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot;</code></pre></div>
-</div></div><p><strong>The server goes away.</strong> Stop the simulated server with Ctrl+C, wait a few seconds, and start it again. Change a setting while the app runs, such as <code>HighAbove</code>, with <code>cam.sh set ind_uaclient HighAbove 50</code>.</p>
+</div></div>
+<p><strong>The server goes away.</strong> Stop the simulated server with Ctrl+C, wait a few seconds, and start it again. Change a setting while the app runs, such as <code>HighAbove</code>, with <code>cam.sh set ind_uaclient HighAbove 50</code>.</p>
 <p>On our camera, the app logged this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>2026-12-18T17:33:22.466+01:00 [ INFO    ] ind_uaclient[1218795]: OPC UA server opc.tcp://192.168.2.12:4840, 3 node(s), every 500 ms; Value high above 80; text #D1 on channel 1
 2026-12-18T17:33:22.647+01:00 [ INFO    ] ind_uaclient[1218795]: Connected to the OPC UA server at opc.tcp://192.168.2.12:4840, subscribed every 500 ms
@@ -364,18 +366,30 @@ client_config.connectivityCheckInterval = CHECK_S * 1000;</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Can't reach the OPC UA server at ...: BadConnectionRejected</code></summary><p>The log has an open62541 line before it, <code>Could not open a TCP connection to the Endpoint</code>. Nothing answers at that address and port: the wrong port answers at once, and a wrong address after a few seconds. Check that <code>plant.sh&nbsp;opcua-plc</code> runs, that <code>Endpoint</code> has your computer&#39;s address on the network, not <code>localhost</code> (on the camera, that means the camera itself), and that your firewall lets in port 4840.</p>
-</details><details>
-<summary><code>Can't watch ...: BadNodeIdUnknown</code></summary><p>The server has no node with that ID. Check the namespace number (<code>ns=2</code>) and the spelling: a string ID is case sensitive. Browse the server with an OPC UA client such as UaExpert to see the IDs.</p>
-</details><details>
-<summary><code>'...' is not a node ID</code></summary><p>The text after <code>=</code> isn&#39;t an OPC UA node ID. Write it like <code>ns=2;s=Tank/Level</code>, or <code>ns=2;i=1234</code> for a numeric ID.</p>
-</details><details>
-<summary><code>Nodes setting: Skipped '...': write each node as label=nodeid</code></summary><p>An entry has no label, or no <code>=</code>. Separate entries with <code>|</code>, not <code>;</code>.</p>
-</details><details>
-<summary>The log says <code>... has status Bad...</code> for a node that works in another client</summary><p>Look at the name of the status code. <code>BadNodeIdUnknown</code> is a wrong ID. A code such as <code>BadSensorFailure</code> comes from the server itself: ask who runs it. This lesson uses no login, so a server that wants one refuses.</p>
-</details><details>
-<summary>The overlay call works, but no text shows</summary><p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). See <a href="../08-plc-overlay/#make-the-overlay">lesson 8</a>.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>Can't reach the OPC UA server at ...: BadConnectionRejected</code></summary>
+<p>The log has an open62541 line before it, <code>Could not open a TCP connection to the Endpoint</code>. Nothing answers at that address and port: the wrong port answers at once, and a wrong address after a few seconds. Check that <code>plant.sh&nbsp;opcua-plc</code> runs, that <code>Endpoint</code> has your computer&#39;s address on the network, not <code>localhost</code> (on the camera, that means the camera itself), and that your firewall lets in port 4840.</p>
+</details>
+<details>
+<summary><code>Can't watch ...: BadNodeIdUnknown</code></summary>
+<p>The server has no node with that ID. Check the namespace number (<code>ns=2</code>) and the spelling: a string ID is case sensitive. Browse the server with an OPC UA client such as UaExpert to see the IDs.</p>
+</details>
+<details>
+<summary><code>'...' is not a node ID</code></summary>
+<p>The text after <code>=</code> isn&#39;t an OPC UA node ID. Write it like <code>ns=2;s=Tank/Level</code>, or <code>ns=2;i=1234</code> for a numeric ID.</p>
+</details>
+<details>
+<summary><code>Nodes setting: Skipped '...': write each node as label=nodeid</code></summary>
+<p>An entry has no label, or no <code>=</code>. Separate entries with <code>|</code>, not <code>;</code>.</p>
+</details>
+<details>
+<summary>The log says <code>... has status Bad...</code> for a node that works in another client</summary>
+<p>Look at the name of the status code. <code>BadNodeIdUnknown</code> is a wrong ID. A code such as <code>BadSensorFailure</code> comes from the server itself: ask who runs it. This lesson uses no login, so a server that wants one refuses.</p>
+</details>
+<details>
+<summary>The overlay call works, but no text shows</summary>
+<p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). See <a href="../08-plc-overlay/#make-the-overlay">lesson 8</a>.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>
 <li>The VAPIX <a href="https://developer.axis.com/vapix/network-video/overlay-api/" target="_blank" rel="noopener">Overlay API</a>: the dynamic text call.</li>

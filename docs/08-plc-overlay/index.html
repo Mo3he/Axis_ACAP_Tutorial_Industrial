@@ -221,7 +221,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
 # cam.sh follow repeats this every 2 seconds and prints only new lines
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i ind_overlay</code></pre></div>
-</div></div><p>The settings and their defaults:</p>
+</div></div>
+<p>The settings and their defaults:</p>
 <table>
 <thead>
 <tr>
@@ -333,16 +334,26 @@ put16(request, static_cast&lt;uint16_t&gt;(count));</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary><p>The camera refused the app&#39;s service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app&#39;s own account is normally accepted.</p>
-</details><details>
-<summary><code>The camera refused the overlay text: {"error": {"message": "Invalid index", "code": "2104"}}</code></summary><p>The camera has no place for this dynamic text at the moment. Check that <code>TextIndex</code> is 1 to 16 and that a text overlay with that number exists, such as <code>#D1</code>. The app tries again by itself.</p>
-</details><details>
-<summary><code>Could not get a VAPIX account 'ind-overlay'</code></summary><p>The camera didn&#39;t give the app an account. Check that <code>manifest.json</code> still has the <code>resources</code> -&gt; <code>dbus</code> entry, and that the app was installed, not started by hand.</p>
-</details><details>
-<summary>The overlay call works, but no text shows</summary><p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). Make one as in <a href="#make-the-overlay">Make the overlay</a>.</p>
-</details><details>
-<summary><code>Can't reach the PLC at ...</code>, or <code>The PLC refused ...</code></summary><p>The same as in <a href="../02-modbus-client/#if-something-goes-wrong">lesson 2</a>.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>The camera refused the overlay call: HTTP 401</code> or <code>403</code></summary>
+<p>The camera refused the app&#39;s service account. The documentation says the call needs the Operator role, and a plain viewer account gets 401. The app&#39;s own account is normally accepted.</p>
+</details>
+<details>
+<summary><code>The camera refused the overlay text: {"error": {"message": "Invalid index", "code": "2104"}}</code></summary>
+<p>The camera has no place for this dynamic text at the moment. Check that <code>TextIndex</code> is 1 to 16 and that a text overlay with that number exists, such as <code>#D1</code>. The app tries again by itself.</p>
+</details>
+<details>
+<summary><code>Could not get a VAPIX account 'ind-overlay'</code></summary>
+<p>The camera didn&#39;t give the app an account. Check that <code>manifest.json</code> still has the <code>resources</code> -&gt; <code>dbus</code> entry, and that the app was installed, not started by hand.</p>
+</details>
+<details>
+<summary>The overlay call works, but no text shows</summary>
+<p>The camera has no text overlay that contains <code>#D1</code> (or <code>#D&lt;TextIndex&gt;</code>). Make one as in <a href="#make-the-overlay">Make the overlay</a>.</p>
+</details>
+<details>
+<summary><code>Can't reach the PLC at ...</code>, or <code>The PLC refused ...</code></summary>
+<p>The same as in <a href="../02-modbus-client/#if-something-goes-wrong">lesson 2</a>.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the parts, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/vapix" target="_blank" rel="noopener"><code>vapix</code></a>: an app that gets its VAPIX credentials over D-Bus and calls a VAPIX API on <code>127.0.0.12</code> with cURL, as this app does. It calls the basic device information API, not the overlay.</li>
